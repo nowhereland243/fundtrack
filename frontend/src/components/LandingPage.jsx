@@ -491,7 +491,7 @@ function renderChapterVisual(chapterId, totalSpend, monthsCount, txCount) {
 
 export function LandingPage({
   summary,
-  themeId = 'forest',
+  themeId = 'obsidian',
   onSelectTheme,
   copyTone = 'pro',
   onChangeCopyTone,

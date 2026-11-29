@@ -10,7 +10,7 @@ export function Navbar({
   onOpenAskAi,
   onOpenProfileModal,
   hasProfileNumbers = false,
-  themeId = 'forest',
+  themeId = 'obsidian',
   onSelectTheme,
   onGoHome,
   onOpenCsvModal,

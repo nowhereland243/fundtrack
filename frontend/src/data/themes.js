@@ -1,5 +1,11 @@
 export const FUNDTRACK_THEMES = [
   {
+    id: 'obsidian',
+    name: 'Pure Obsidian',
+    subtitle: 'True OLED black & platinum contrast',
+    swatches: ['#000000', '#0D0D10', '#E2E8F0'],
+  },
+  {
     id: 'forest',
     name: 'Forest Emerald',
     subtitle: 'Signature dark pine & electric lime',
@@ -12,12 +18,6 @@ export const FUNDTRACK_THEMES = [
     swatches: ['#070D1F', '#0F1B38', '#38BDF8'],
   },
   {
-    id: 'obsidian',
-    name: 'Pure Obsidian',
-    subtitle: 'True OLED black & platinum contrast',
-    swatches: ['#000000', '#0D0D10', '#E2E8F0'],
-  },
-  {
     id: 'champagne',
     name: 'Champagne Noir',
     subtitle: 'Private-bank graphite & warm gold',
@@ -25,7 +25,7 @@ export const FUNDTRACK_THEMES = [
   },
 ];
 
-const THEME_STORAGE_KEY = 'fundtrack_theme';
+const THEME_STORAGE_KEY = 'fundtrack_theme_v2';
 
 export function getInitialTheme() {
   try {
@@ -36,11 +36,11 @@ export function getInitialTheme() {
   } catch {
     // Ignore storage access errors in restricted environments.
   }
-  return 'forest';
+  return 'obsidian';
 }
 
 export function applyTheme(themeId) {
-  const valid = FUNDTRACK_THEMES.some((t) => t.id === themeId) ? themeId : 'forest';
+  const valid = FUNDTRACK_THEMES.some((t) => t.id === themeId) ? themeId : 'obsidian';
   if (typeof document !== 'undefined') {
     document.documentElement.dataset.theme = valid;
   }
