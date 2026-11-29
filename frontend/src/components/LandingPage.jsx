@@ -919,18 +919,19 @@ export function LandingPage({
             <div className="flex items-center gap-2.5">
               <button
                 type="button"
-                onClick={onOpenCsvModal}
+                onClick={onOpenSetupWizard}
                 className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-lime-400 hover:bg-lime-300 text-xs font-bold text-neutral-950 transition-all cursor-pointer"
               >
-                <Upload className="w-3.5 h-3.5" />
-                <span>Try Your Own CSV</span>
+                <Terminal className="w-3.5 h-3.5" />
+                <span>Open Setup Wizard</span>
               </button>
               <button
                 type="button"
-                onClick={onOpenSetupWizard}
+                onClick={onOpenCsvModal}
                 className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-semibold text-white transition-all cursor-pointer"
               >
-                <span>Open Setup Wizard</span>
+                <Upload className="w-3.5 h-3.5 text-lime-400" />
+                <span>Statement Sandbox</span>
               </button>
             </div>
           </div>

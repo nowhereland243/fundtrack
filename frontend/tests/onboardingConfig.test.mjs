@@ -51,8 +51,11 @@ test('SAFETY_CERTIFICATIONS lists all 6 verifiable safety/security badges', () =
   });
 });
 
-test('SETUP_PATHS includes estimatedTime, needs, and recommended flags', () => {
-  assert.equal(SETUP_PATHS.length, 3);
+test('SETUP_PATHS leads with automated cloud and docker before sandbox', () => {
+  assert.deepEqual(
+    SETUP_PATHS.map((p) => p.id),
+    ['cloud', 'docker', 'sandbox']
+  );
   SETUP_PATHS.forEach((p) => {
     assert.ok(p.estimatedTime.length > 0);
     assert.ok(Array.isArray(p.needs) && p.needs.length >= 2);
@@ -62,7 +65,7 @@ test('SETUP_PATHS includes estimatedTime, needs, and recommended flags', () => {
   assert.equal(SETUP_PATHS.filter((p) => p.recommended).length, 2);
 });
 
-test('LANDING_COPY has complete pro and eli5 dictionaries with zero luxury or gen-z wording', () => {
+test('LANDING_COPY has complete pro and eli5 dictionaries with zero awkward phrasing', () => {
   ['pro', 'eli5'].forEach((tone) => {
     const c = LANDING_COPY[tone];
     assert.ok(c.heroTitleLead.length > 0);
@@ -71,6 +74,9 @@ test('LANDING_COPY has complete pro and eli5 dictionaries with zero luxury or ge
     const serialized = JSON.stringify(c).toLowerCase();
     assert.ok(!serialized.includes('luxury'));
     assert.ok(!serialized.includes('gen-z'));
+    assert.ok(!serialized.includes('selling your soul'));
+    assert.ok(!serialized.includes('fake money'));
+    assert.ok(!serialized.includes('nice bonus'));
   });
   assert.ok(LANDING_COPY.pro.eyebrow.includes('Data Sovereignty'));
 });

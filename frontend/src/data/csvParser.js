@@ -695,3 +695,92 @@ export const SAMPLE_CSV_CONTENT = `Transaction Date,Post Date,Description,Catego
 2026-09-14,2026-09-15,TRADER JOE'S #104,Groceries,Sale,-98.60
 2026-09-09,2026-09-10,OSTERIA DEL BIO,Food & Drink,Sale,-112.40
 `;
+
+/**
+ * Generates a realistic zero-PII 3-month synthetic bank statement object
+ * for the Interactive Statement Sandbox (both visual PDF preview & draggable payload).
+ */
+export function generateSyntheticStatement(seed = 1) {
+  const parsed = parseBankCsv(SAMPLE_CSV_CONTENT, { filename: 'chase_sapphire_synthetic.csv' });
+  const txs = parsed.transactions || [];
+  const totalSpend = Math.round(
+    txs.reduce((sum, tx) => sum + (Number(tx.amount) || 0), 0) * 100
+  ) / 100;
+
+  return {
+    id: `synthetic_stmt_${seed}`,
+    filename: 'chase_sapphire_synthetic_statement.csv',
+    pdfFilename: 'chase_sapphire_synthetic_statement.pdf',
+    accountName: 'Chase Sapphire •••• 0000 (Synthetic)',
+    statementPeriod: '2026-09-01 to 2026-11-30',
+    txCount: txs.length,
+    totalSpend,
+    rows: txs.slice(0, 8),
+    allRows: txs,
+    csvText: SAMPLE_CSV_CONTENT,
+  };
+}
+
+function escapePdfText(str) {
+  return String(str || '')
+    .replace(/[^\x20-\x7E]/g, ' ')
+    .replace(/\\/g, '\\\\')
+    .replace(/\(/g, '\\(')
+    .replace(/\)/g, '\\)');
+}
+
+/**
+ * Pure JS zero-dependency PDF 1.4 generator for synthetic bank statements.
+ * Produces a valid `application/pdf` Blob that opens in any PDF viewer.
+ */
+export function buildSyntheticStatementPdfBlob(statement) {
+  const stmt = statement || generateSyntheticStatement();
+  const lines = [
+    'FUNDTRACK SYNTHETIC BANK STATEMENT (ZERO REAL PII)',
+    `Account: Chase Sapphire **** 0000 (Synthetic)`,
+    `Statement Period: ${stmt.statementPeriod}`,
+    `Transactions: ${stmt.txCount}   Total Consumer Spend: $${stmt.totalSpend.toFixed(2)}`,
+    '------------------------------------------------------------------------',
+    'DATE        MERCHANT                               CATEGORY         AMOUNT',
+  ];
+
+  (stmt.allRows || stmt.rows || []).slice(0, 18).forEach((tx) => {
+    const d = String(tx.date || '').padEnd(12, ' ');
+    const p = String(tx.payee || '').slice(0, 36).padEnd(38, ' ');
+    const c = String(tx.category || '').slice(0, 15).padEnd(16, ' ');
+    const a = `$${Number(tx.amount || 0).toFixed(2)}`;
+    lines.push(`${d}${p}${c}${a}`);
+  });
+
+  const streamOps = ['BT', '/F1 10 Tf', '42 745 Td', '15 TL'];
+  lines.forEach((ln, idx) => {
+    const safe = escapePdfText(ln);
+    streamOps.push(idx === 0 ? `(${safe}) Tj` : `T* (${safe}) Tj`);
+  });
+  streamOps.push('ET');
+  const streamContent = streamOps.join('\n');
+
+  const objs = [
+    '1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n',
+    '2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n',
+    '3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>\nendobj\n',
+    '4 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Courier >>\nendobj\n',
+    `5 0 obj\n<< /Length ${streamContent.length} >>\nstream\n${streamContent}\nendstream\nendobj\n`,
+  ];
+
+  let pdf = '%PDF-1.4\n';
+  const offsets = [0];
+  objs.forEach((obj) => {
+    offsets.push(pdf.length);
+    pdf += obj;
+  });
+
+  const xrefOffset = pdf.length;
+  pdf += `xref\n0 ${objs.length + 1}\n0000000000 65535 f \n`;
+  for (let i = 1; i < offsets.length; i++) {
+    pdf += `${String(offsets[i]).padStart(10, '0')} 00000 n \n`;
+  }
+  pdf += `trailer\n<< /Size ${objs.length + 1} /Root 1 0 R >>\nstartxref\n${xrefOffset}\n%%EOF\n`;
+
+  return new Blob([pdf], { type: 'application/pdf' });
+}

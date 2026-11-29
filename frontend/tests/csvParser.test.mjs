@@ -6,6 +6,8 @@ import {
   classifyCsvTransaction,
   parseBankCsv,
   buildAnalyticsDataFromCsvFiles,
+  generateSyntheticStatement,
+  buildSyntheticStatementPdfBlob,
   SAMPLE_CSV_CONTENT,
 } from '../src/data/csvParser.js';
 
@@ -111,4 +113,18 @@ test('buildAnalyticsDataFromCsvFiles deduplicates across files and builds full a
   assert.ok(data.summary.totalSpend > 1800);
   assert.ok(Array.isArray(data.months) && data.months.length === 3);
   assert.ok(Array.isArray(data.recurringSubscriptions));
+});
+
+test('generateSyntheticStatement and buildSyntheticStatementPdfBlob produce valid PDF 1.4', async () => {
+  const stmt = generateSyntheticStatement(42);
+  assert.equal(stmt.txCount, 17);
+  assert.ok(stmt.totalSpend > 1800);
+  assert.ok(stmt.accountName.includes('Synthetic'));
+
+  const pdfBlob = buildSyntheticStatementPdfBlob(stmt);
+  assert.equal(pdfBlob.type, 'application/pdf');
+  const pdfText = await pdfBlob.text();
+  assert.ok(pdfText.startsWith('%PDF-1.4'));
+  assert.ok(pdfText.includes('FUNDTRACK SYNTHETIC BANK STATEMENT'));
+  assert.ok(pdfText.trim().endsWith('%%EOF'));
 });

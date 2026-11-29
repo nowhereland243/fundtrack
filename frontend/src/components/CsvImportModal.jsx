@@ -3,23 +3,26 @@ import {
   X,
   Upload,
   ShieldCheck,
-  FileSpreadsheet,
+  FileText,
   Sparkles,
   Download,
   CheckCircle2,
   AlertCircle,
   ArrowRight,
   Trash2,
+  GripVertical,
 } from 'lucide-react';
 import {
   buildAnalyticsDataFromCsvFiles,
-  SAMPLE_CSV_CONTENT,
+  generateSyntheticStatement,
+  buildSyntheticStatementPdfBlob,
 } from '../data/csvParser';
 
 const MAX_FILE_SIZE_BYTES = 10 * 1024 * 1024; // 10 MB per file
 
 export function CsvImportModal({ isOpen, onClose, onImportComplete }) {
-  const [isDragging, setIsDragging] = useState(false);
+  const [isDraggingOverDropzone, setIsDraggingOverDropzone] = useState(false);
+  const [syntheticStatement, setSyntheticStatement] = useState(null);
   const [parsedResult, setParsedResult] = useState(null);
   const [errorMsg, setErrorMsg] = useState('');
   const [isReading, setIsReading] = useState(false);
@@ -38,7 +41,7 @@ export function CsvImportModal({ isOpen, onClose, onImportComplete }) {
       const validFiles = [];
       for (const f of incoming) {
         if (!f.name.toLowerCase().endsWith('.csv') && f.type !== 'text/csv') {
-          throw new Error(`Unsupported file "${f.name}". Please upload .csv bank exports.`);
+          throw new Error(`Unsupported file "${f.name}". Please drop .csv exports or drag the generated Synthetic Statement card.`);
         }
         if (f.size > MAX_FILE_SIZE_BYTES) {
           throw new Error(`"${f.name}" exceeds the 10 MB in-browser safety limit.`);
@@ -63,30 +66,53 @@ export function CsvImportModal({ isOpen, onClose, onImportComplete }) {
     }
   };
 
-  const handleLoadSample = () => {
+  const handleGenerateStatement = () => {
+    setErrorMsg('');
+    const stmt = generateSyntheticStatement(Date.now());
+    setSyntheticStatement(stmt);
+  };
+
+  const handleParseSynthetic = (stmtOverride = null) => {
+    const stmt = stmtOverride || syntheticStatement || generateSyntheticStatement();
+    if (!syntheticStatement) setSyntheticStatement(stmt);
     setErrorMsg('');
     const analytics = buildAnalyticsDataFromCsvFiles([
-      { name: 'chase_sapphire_sample.csv', content: SAMPLE_CSV_CONTENT },
+      { name: stmt.filename, content: stmt.csvText },
     ]);
     setParsedResult(analytics);
   };
 
-  const handleDownloadSample = () => {
-    const blob = new Blob([SAMPLE_CSV_CONTENT], { type: 'text/csv;charset=utf-8;' });
+  const handleDownloadPdf = () => {
+    const stmt = syntheticStatement || generateSyntheticStatement();
+    const blob = buildSyntheticStatementPdfBlob(stmt);
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = 'fundtrack_sample_chase.csv';
+    link.download = stmt.pdfFilename;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
     URL.revokeObjectURL(url);
   };
 
+  const handleStatementDragStart = (e) => {
+    if (!syntheticStatement) return;
+    e.dataTransfer.setData('application/x-fundtrack-synthetic', syntheticStatement.id);
+    e.dataTransfer.setData('text/plain', syntheticStatement.filename);
+    e.dataTransfer.effectAllowed = 'copy';
+  };
+
   const handleDrop = (e) => {
     e.preventDefault();
     e.stopPropagation();
-    setIsDragging(false);
+    setIsDraggingOverDropzone(false);
+
+    const syntheticId = e.dataTransfer?.getData('application/x-fundtrack-synthetic');
+    if (syntheticId) {
+      handleParseSynthetic();
+      return;
+    }
+
     if (e.dataTransfer?.files?.length) {
       processFiles(e.dataTransfer.files);
     }
@@ -115,25 +141,25 @@ export function CsvImportModal({ isOpen, onClose, onImportComplete }) {
       aria-modal="true"
       aria-labelledby="csv-import-title"
     >
-      <div className="relative w-full max-w-2xl rounded-[28px] border border-white/15 bg-[#0D1A10]/95 shadow-2xl backdrop-blur-2xl overflow-hidden">
+      <div className="relative w-full max-w-3xl rounded-[28px] border border-white/15 bg-[#0D1A10]/95 shadow-2xl backdrop-blur-2xl overflow-hidden">
         {/* Header */}
         <div className="flex items-start justify-between gap-4 px-6 pt-6 pb-4 border-b border-white/10">
           <div>
             <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-950/80 border border-lime-400/30 text-[11px] font-mono text-lime-300 mb-2">
               <ShieldCheck className="w-3.5 h-3.5 text-lime-400" />
-              <span>100% Local in Browser &bull; Never Uploaded &bull; Zero Network Requests</span>
+              <span>100% In-Browser &bull; Zero Real Data Required &bull; Never Uploaded</span>
             </div>
             <h2 id="csv-import-title" className="text-xl font-bold text-white tracking-tight">
-              Try FundTrack With Your Own CSV
+              Interactive Statement Sandbox
             </h2>
             <p className="text-xs text-emerald-200/70 mt-1">
-              Drop one or more Chase, Amex, Bank of America, or generic bank CSV exports. Everything parses in memory on your device.
+              In production, FundTrack syncs automatically via Plaid or SimpleFIN. Want to test ingestion safely first? Generate a synthetic bank statement PDF below and drag it in.
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close CSV import modal"
+            aria-label="Close statement sandbox modal"
             className="p-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-emerald-200/80 hover:text-white transition-colors cursor-pointer"
           >
             <X className="w-4 h-4" />
@@ -141,18 +167,116 @@ export function CsvImportModal({ isOpen, onClose, onImportComplete }) {
         </div>
 
         {/* Body */}
-        <div className="p-6 space-y-5 max-h-[75vh] overflow-y-auto">
-          {/* Dropzone */}
+        <div className="p-6 space-y-5 max-h-[74vh] overflow-y-auto">
+          {/* Step 1: 1-Click Synthetic PDF Statement Generator */}
+          <div className="rounded-2xl border border-white/15 bg-black/30 p-4 space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5">
+                <div className="p-2 rounded-xl bg-lime-400/15 border border-lime-400/30 text-lime-400">
+                  <FileText className="w-4 h-4" />
+                </div>
+                <div>
+                  <div className="text-xs font-bold text-white">
+                    Step 1: Generate a Synthetic Bank Statement (Zero PII)
+                  </div>
+                  <div className="text-[11px] text-emerald-200/65">
+                    Creates a realistic 3-month statement preview + downloadable PDF without touching your real bank data.
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2 flex-shrink-0">
+                <button
+                  type="button"
+                  onClick={handleGenerateStatement}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-lime-400 hover:bg-lime-300 text-xs font-bold text-neutral-950 transition-all cursor-pointer"
+                >
+                  <Sparkles className="w-3.5 h-3.5" />
+                  <span>{syntheticStatement ? 'Regenerate Statement' : 'Generate Synthetic Statement'}</span>
+                </button>
+              </div>
+            </div>
+
+            {/* Visual PDF Statement Preview (Draggable!) */}
+            {syntheticStatement && (
+              <div
+                data-testid="synthetic-pdf-preview"
+                draggable
+                onDragStart={handleStatementDragStart}
+                className="rounded-2xl border border-lime-400/40 bg-slate-100 text-slate-900 p-4 shadow-xl cursor-grab active:cursor-grabbing select-none space-y-3"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-300">
+                  <div className="flex items-center gap-2">
+                    <GripVertical className="w-4 h-4 text-slate-500" />
+                    <span className="text-[10px] font-mono font-bold uppercase px-2 py-0.5 rounded bg-slate-900 text-lime-300">
+                      PDF &bull; SYNTHETIC STATEMENT
+                    </span>
+                    <span className="text-xs font-bold text-slate-900">
+                      {syntheticStatement.accountName}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={handleDownloadPdf}
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-200 hover:bg-slate-300 text-[11px] font-semibold text-slate-800 transition-colors cursor-pointer"
+                    >
+                      <Download className="w-3 h-3" />
+                      <span>Download PDF</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleParseSynthetic(syntheticStatement)}
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-[11px] font-semibold text-white transition-colors cursor-pointer"
+                    >
+                      <span>Parse Statement</span>
+                      <ArrowRight className="w-3 h-3" />
+                    </button>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-slate-600">
+                  <span>Period: {syntheticStatement.statementPeriod}</span>
+                  <span>
+                    {syntheticStatement.txCount} consumer txs &bull; Total:{' '}
+                    <strong className="text-slate-900">
+                      ${syntheticStatement.totalSpend.toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                    </strong>
+                  </span>
+                </div>
+
+                <div className="rounded-xl bg-white border border-slate-200 divide-y divide-slate-100 text-[11px] font-mono max-h-36 overflow-y-auto">
+                  {syntheticStatement.rows.map((tx) => (
+                    <div key={tx.id} className="flex items-center justify-between px-3 py-1.5 gap-2">
+                      <span className="text-slate-500 flex-shrink-0">{tx.date}</span>
+                      <span className="text-slate-800 font-semibold truncate flex-1">{tx.payee}</span>
+                      <span className="text-emerald-700 hidden sm:inline">{tx.category}</span>
+                      <span className="text-slate-900 font-bold flex-shrink-0">
+                        ${Number(tx.amount).toFixed(2)}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="text-[11px] font-mono text-emerald-800 flex items-center justify-between">
+                  <span>Drag this PDF statement card into the dropzone below (or click Parse Statement)</span>
+                  <span className="text-slate-500">0 real PII</span>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Step 2: Dropzone */}
           <div
             onDragOver={(e) => {
               e.preventDefault();
-              setIsDragging(true);
+              setIsDraggingOverDropzone(true);
             }}
-            onDragLeave={() => setIsDragging(false)}
+            onDragLeave={() => setIsDraggingOverDropzone(false)}
             onDrop={handleDrop}
             onClick={() => fileInputRef.current?.click()}
-            className={`rounded-2xl border-2 border-dashed p-7 text-center transition-all cursor-pointer ${
-              isDragging
+            className={`rounded-2xl border-2 border-dashed p-6 text-center transition-all cursor-pointer ${
+              isDraggingOverDropzone
                 ? 'border-lime-400 bg-lime-400/10'
                 : 'border-white/15 bg-white/[0.03] hover:border-lime-400/45 hover:bg-white/[0.05]'
             }`}
@@ -165,41 +289,17 @@ export function CsvImportModal({ isOpen, onClose, onImportComplete }) {
               className="hidden"
               onChange={(e) => processFiles(e.target.files)}
             />
-            <div className="w-12 h-12 rounded-2xl bg-lime-400/15 border border-lime-400/30 flex items-center justify-center mx-auto mb-3">
+            <div className="w-11 h-11 rounded-2xl bg-lime-400/15 border border-lime-400/30 flex items-center justify-center mx-auto mb-2.5">
               <Upload className="w-5 h-5 text-lime-400" />
             </div>
             <p className="text-sm font-semibold text-white">
-              {isReading ? 'Parsing CSV in browser...' : 'Drop bank CSV files here, or click to browse'}
+              {isReading
+                ? 'Parsing in browser...'
+                : 'Step 2: Drop the Synthetic Statement Card here (or an optional local .csv)'}
             </p>
             <p className="text-xs text-emerald-200/60 mt-1">
-              Auto-detects Chase, Amex, Bank of America, and standard Debit/Credit CSVs &bull; Multi-file dedupe included
+              100% client-side parsing &bull; Auto-detects Chase, Amex, BoA &amp; generic exports
             </p>
-          </div>
-
-          {/* Sample Helpers */}
-          <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-white/[0.03] border border-white/10">
-            <div className="flex items-center gap-2 text-xs text-emerald-200/80">
-              <FileSpreadsheet className="w-4 h-4 text-lime-400 flex-shrink-0" />
-              <span>No export handy? Test instant in-browser parsing with a 3-month sample CSV.</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={handleDownloadSample}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-emerald-100 transition-colors cursor-pointer"
-              >
-                <Download className="w-3.5 h-3.5" />
-                <span>Download Sample</span>
-              </button>
-              <button
-                type="button"
-                onClick={handleLoadSample}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-lime-400/15 hover:bg-lime-400/25 border border-lime-400/40 text-xs font-semibold text-lime-300 transition-colors cursor-pointer"
-              >
-                <Sparkles className="w-3.5 h-3.5 text-lime-400" />
-                <span>Load Sample CSV</span>
-              </button>
-            </div>
           </div>
 
           {/* Error State */}
@@ -217,7 +317,7 @@ export function CsvImportModal({ isOpen, onClose, onImportComplete }) {
                 <div className="flex items-center gap-2">
                   <CheckCircle2 className="w-4 h-4 text-lime-400" />
                   <span className="text-sm font-bold text-white">
-                    Ready to Explore ({meta.fileCount} {meta.fileCount === 1 ? 'file' : 'files'})
+                    Ready to Explore ({meta.fileCount} {meta.fileCount === 1 ? 'statement' : 'statements'})
                   </span>
                 </div>
                 <button
@@ -288,7 +388,7 @@ export function CsvImportModal({ isOpen, onClose, onImportComplete }) {
               onClick={handleApply}
               className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-lime-400 hover:bg-lime-300 disabled:opacity-40 disabled:cursor-not-allowed text-xs font-bold text-neutral-950 transition-all cursor-pointer"
             >
-              <span>Explore My Spending (6 Chapters)</span>
+              <span>Explore in 6-Chapter Dashboard</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </button>
           </div>
