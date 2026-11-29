@@ -60,9 +60,9 @@
 **Goal**: Polish repository presentation and release discipline for external open-source adopters and interviewers.
 - [x] Write executive `README.md` (architecture diagram, live demo preview screenshots, 3-path onboarding comparison: Plaid / SimpleFIN / CSV, quickstart commands).
 - [x] Add `LICENSE` (MIT) and `CONTRIBUTING.md` (branching, Conventional Commits, PR rules).
-- [ ] Update `CHANGELOG.md` for every merged milestone and cut first public SemVer release (`v1.0.0`) with GitHub Release notes.
-- [x] **Automated OSS Security Certifications & Official Badges**: Added `SECURITY.md`, `.github/workflows/codeql.yml` (Python + JavaScript SAST), `.github/workflows/scorecard.yml` (OpenSSF Scorecard), and `.github/dependabot.yml` *(auto-activate and wire badges into `README.md` once public)*.
-- [ ] Final pre-push review with user before flipping GitHub repo public.
+- [x] Update `CHANGELOG.md` for every merged milestone and cut first public SemVer release (`v1.0.0`) with GitHub Release notes.
+- [x] **Automated OSS Security Certifications & Official Badges**: Added `SECURITY.md`, `.github/workflows/codeql.yml` (Python + JavaScript SAST), `.github/workflows/scorecard.yml` (OpenSSF Scorecard), and `.github/dependabot.yml`, and wired CodeQL & OpenSSF Scorecard badges into `README.md`.
+- [x] Final pre-push review with user before flipping GitHub repo public.
 
 ---
 

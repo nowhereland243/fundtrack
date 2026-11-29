@@ -1,6 +1,8 @@
 # FundTrack
 
 [![CI](https://github.com/nowhereland243/fundtrack/actions/workflows/ci.yml/badge.svg)](https://github.com/nowhereland243/fundtrack/actions/workflows/ci.yml)
+[![CodeQL](https://github.com/nowhereland243/fundtrack/actions/workflows/codeql.yml/badge.svg)](https://github.com/nowhereland243/fundtrack/actions/workflows/codeql.yml)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/nowhereland243/fundtrack/badge)](https://scorecard.dev/viewer/?uri=github.com/nowhereland243/fundtrack)
 [![License: MIT](https://img.shields.io/badge/License-MIT-a3e635.svg)](LICENSE)
 
 **Local-First Private Financial Intelligence · 6-Page Story UI · 4 Luxury Palettes · GPT / Claude Finance Integration**

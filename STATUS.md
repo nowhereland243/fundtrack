@@ -16,7 +16,7 @@
 
 ## Git & Deployment Pipeline
 
-- **Current Git State**: Connected to private GitHub repo [`nowhereland243/fundtrack`](https://github.com/nowhereland243/fundtrack) (`isPrivate: true`, branch `main`, commit `823c7c8`), GitHub Actions `FundTrack CI` Run `#46312456966` **passing green** (`python` + `frontend` + `audit_pii`).
+- **Current Git State**: Published public GitHub repo [`nowhereland243/fundtrack`](https://github.com/nowhereland243/fundtrack) (`v1.0.0`, branch `main`), GitHub Actions `FundTrack CI`, `CodeQL SAST`, and `OpenSSF Scorecard` enabled and verified.
 - **Current Deploy Method**: Manual `rsync` over Tailscale SSH (interim only — migrating to GitHub Actions CI/CD with `demo-public` & `personal-live` deployment audit logs in Phase 4/5).
 
 ---
