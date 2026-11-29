@@ -5,6 +5,9 @@ import { OutlierModal } from './components/OutlierModal';
 import { AskAiModal } from './components/AskAiModal';
 import { ProfileSettingsModal } from './components/ProfileSettingsModal';
 import { MonthlyCheckInModal } from './components/MonthlyCheckInModal';
+import { LandingPage } from './components/LandingPage';
+import { CsvImportModal } from './components/CsvImportModal';
+import { SetupWizardModal } from './components/SetupWizardModal';
 import { TabList, Tab } from './components/tremor/TabGroup';
 import TopographicBackground from './components/TopographicBackground';
 import { fetchAnalyticsData, reclassifyTransaction, isDemoMode } from './data/api';
@@ -48,6 +51,8 @@ import {
   ShieldCheck,
   ChevronDown,
   ChevronRight,
+  RotateCcw,
+  Upload,
 } from 'lucide-react';
 
 const EMPTY_DATA = {
@@ -80,6 +85,30 @@ export default function App() {
   const [rawData, setRawData] = useState(EMPTY_DATA);
   const [dataSource, setDataSource] = useState(() => (isDemoMode() ? 'demo' : 'live'));
   const [isRefreshing, setIsRefreshing] = useState(true);
+  const [localCsvMeta, setLocalCsvMeta] = useState(null);
+  const [isCsvModalOpen, setIsCsvModalOpen] = useState(false);
+  const [isSetupWizardOpen, setIsSetupWizardOpen] = useState(false);
+
+  // Product Landing vs 6-Page App view (Landing is default only in Demo/Public mode unless deep-linked)
+  const [activeView, setActiveView] = useState(() => {
+    if (!isDemoMode()) return 'app';
+    try {
+      const params = new URLSearchParams(window.location.search);
+      if (
+        params.get('view') === 'app' ||
+        params.has('tab') ||
+        params.has('month') ||
+        params.has('start') ||
+        params.has('end') ||
+        params.has('modal')
+      ) {
+        return 'app';
+      }
+    } catch {
+      // ignore
+    }
+    return 'landing';
+  });
 
   // Lifted reclassification overrides so all 6 chapters recalculate in real time
   const [categoryOverrides, setCategoryOverrides] = useState({});
@@ -114,10 +143,44 @@ export default function App() {
     setActiveTab(normalized);
     try {
       const url = new URL(window.location);
+      url.searchParams.set('view', 'app');
       url.searchParams.set('tab', normalized);
       window.history.replaceState({}, '', url);
     } catch {
       // ignore
+    }
+  };
+
+  const handleEnterApp = (targetTab = 'pulse') => {
+    const normalized = normalizeTabId(targetTab);
+    setActiveTab(normalized);
+    setActiveView('app');
+    try {
+      const url = new URL(window.location);
+      url.searchParams.set('view', 'app');
+      url.searchParams.set('tab', normalized);
+      window.history.replaceState({}, '', url);
+    } catch {
+      // ignore
+    }
+    if (typeof window !== 'undefined') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
+
+  const handleReturnToLanding = () => {
+    if (!isDemoMode()) return;
+    setActiveView('landing');
+    try {
+      const url = new URL(window.location);
+      url.searchParams.delete('view');
+      url.searchParams.delete('tab');
+      window.history.replaceState({}, '', url);
+    } catch {
+      // ignore
+    }
+    if (typeof window !== 'undefined') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   };
 
@@ -157,12 +220,36 @@ export default function App() {
       if (res && res.data) {
         setRawData(res.data);
         setDataSource(res.source || (isDemoMode() ? 'demo' : 'live'));
+        setLocalCsvMeta(null);
       }
     } catch (e) {
       console.warn('Data load error', e);
     } finally {
       setIsRefreshing(false);
     }
+  };
+
+  const handleLocalCsvImport = (parsedAnalyticsData) => {
+    if (!parsedAnalyticsData) return;
+    setRawData(parsedAnalyticsData);
+    setDataSource('local-csv');
+    setLocalCsvMeta(parsedAnalyticsData.importMeta || null);
+    setCategoryOverrides({});
+    setExcludedTxIds(new Set());
+    setDateFilter({ mode: 'all' });
+    setNavTargetMonth('');
+    setNavTargetCategory(null);
+    handleEnterApp('pulse');
+  };
+
+  const handleResetToDemo = async () => {
+    setCategoryOverrides({});
+    setExcludedTxIds(new Set());
+    setDateFilter({ mode: 'all' });
+    setNavTargetMonth('');
+    setNavTargetCategory(null);
+    setLocalCsvMeta(null);
+    await loadData();
   };
 
   useEffect(() => {
@@ -297,6 +384,19 @@ export default function App() {
       message: `Updating ${payee || 'transaction'} → ${newCategory}...`,
     });
 
+    if (dataSource === 'local-csv') {
+      if (statusTimerRef.current) clearTimeout(statusTimerRef.current);
+      setReclassifyStatus({
+        state: 'saved',
+        mode: 'demo',
+        message: 'Session only (local browser CSV)',
+      });
+      statusTimerRef.current = setTimeout(() => {
+        setReclassifyStatus(null);
+      }, 3500);
+      return;
+    }
+
     const result = await reclassifyTransaction({
       txId: tx.id,
       payee,
@@ -364,7 +464,11 @@ export default function App() {
     };
   }, [rawData, effectiveTransactions, excludedTxIds, dateFilter, selectedCardNames, allCardNames, fullHorizonRecurringPayees]);
 
-  const isDemoDataset = dataSource === 'demo' || dataSource === 'demo-fallback' || dataSource === 'auth-required';
+  const isDemoDataset =
+    dataSource === 'demo' ||
+    dataSource === 'demo-fallback' ||
+    dataSource === 'auth-required' ||
+    dataSource === 'local-csv';
 
   const personaIntelligence = useMemo(() => {
     return computePersonaIntelligence(
@@ -489,19 +593,35 @@ export default function App() {
       {/* Dynamic Topographic Elevation Background */}
       <TopographicBackground />
 
-      <div className="relative z-10 flex flex-col min-h-screen">
-        {/* Top Navbar */}
-        <Navbar
-          summary={activeData?.summary}
-          onRefresh={loadData}
-          isRefreshing={isRefreshing}
-          dataSource={dataSource}
-          onOpenAskAi={() => setIsAskAiOpen(true)}
-          onOpenProfileModal={() => setIsProfileModalOpen(true)}
-          hasProfileNumbers={hasProfileNumbers}
-          themeId={themeId}
-          onSelectTheme={setThemeId}
-        />
+      {activeView === 'landing' && isDemoMode() ? (
+        <div className="relative z-10 flex flex-col min-h-screen">
+          <LandingPage
+            summary={baselineAnalytics?.summary || rawData?.summary}
+            themeId={themeId}
+            onSelectTheme={setThemeId}
+            onLaunchDemo={(tab = 'pulse') => handleEnterApp(tab)}
+            onOpenCsvModal={() => setIsCsvModalOpen(true)}
+            onOpenSetupWizard={() => setIsSetupWizardOpen(true)}
+          />
+        </div>
+      ) : (
+        <div className="relative z-10 flex flex-col min-h-screen">
+          {/* Top Navbar */}
+          <Navbar
+            summary={activeData?.summary}
+            onRefresh={dataSource === 'local-csv' ? handleResetToDemo : loadData}
+            isRefreshing={isRefreshing}
+            dataSource={dataSource}
+            onOpenAskAi={() => setIsAskAiOpen(true)}
+            onOpenProfileModal={() => setIsProfileModalOpen(true)}
+            hasProfileNumbers={hasProfileNumbers}
+            themeId={themeId}
+            onSelectTheme={setThemeId}
+            showHomeLink={isDemoMode()}
+            onGoHome={handleReturnToLanding}
+            onOpenCsvModal={() => setIsCsvModalOpen(true)}
+            onOpenSetupWizard={() => setIsSetupWizardOpen(true)}
+          />
 
         {/* Subtle Global Save Status Toast */}
         {reclassifyStatus && (
@@ -521,6 +641,52 @@ export default function App() {
 
         {/* Main Content Area */}
         <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-8 sm:space-y-10">
+          {/* Local CSV Privacy Banner */}
+          {dataSource === 'local-csv' && (
+            <div className="rounded-[24px] border border-lime-400/40 bg-[#132516]/90 backdrop-blur-xl px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xl">
+              <div className="flex items-start sm:items-center gap-3">
+                <div className="p-2 rounded-xl bg-lime-400/15 border border-lime-400/30 text-lime-400 flex-shrink-0">
+                  <ShieldCheck className="w-4 h-4" />
+                </div>
+                <div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-xs font-bold text-white">
+                      100% Local in Browser &bull; Never Uploaded
+                    </span>
+                    {localCsvMeta && (
+                      <span className="text-[11px] font-mono text-lime-300">
+                        {localCsvMeta.txCount} txs across {localCsvMeta.fileCount}{' '}
+                        {localCsvMeta.fileCount === 1 ? 'file' : 'files'} (
+                        {localCsvMeta.detectedFormats.join(', ')})
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-[11px] text-emerald-200/70 mt-0.5">
+                    Your CSV data lives only in this browser tab&apos;s memory and vanishes on reload.
+                  </p>
+                </div>
+              </div>
+              <div className="flex items-center gap-2 self-end sm:self-auto">
+                <button
+                  type="button"
+                  onClick={() => setIsCsvModalOpen(true)}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-semibold text-white transition-all cursor-pointer"
+                >
+                  <Upload className="w-3.5 h-3.5 text-lime-400" />
+                  <span>Load Another CSV</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={handleResetToDemo}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-lime-400 hover:bg-lime-300 text-xs font-bold text-neutral-950 transition-all cursor-pointer"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" />
+                  <span>Reset to Demo</span>
+                </button>
+              </div>
+            </div>
+          )}
+
           {/* Clean Metric Strip */}
           <div className="rounded-[28px] sm:rounded-[32px] border border-white/10 bg-[#0D1A10]/95 backdrop-blur-xl p-5 sm:p-7 text-xs text-emerald-100/90 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-2xl">
             <div>
@@ -543,7 +709,9 @@ export default function App() {
               <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 text-emerald-300">
                 <ShieldCheck className="w-3.5 h-3.5 text-lime-400" />
                 <span>
-                  {dataSource === 'demo'
+                  {dataSource === 'local-csv'
+                    ? 'Local Browser CSV (Zero Upload)'
+                    : dataSource === 'demo'
                     ? 'Synthetic Demo Showcase'
                     : dataSource === 'auth-required'
                     ? 'API token required — add it in Settings'
@@ -811,7 +979,20 @@ export default function App() {
             </div>
           </div>
         </footer>
-      </div>
+        </div>
+      )}
+
+      {/* Zero-Friction Onboarding Modals (Accessible from Landing & App) */}
+      <CsvImportModal
+        isOpen={isCsvModalOpen}
+        onClose={() => setIsCsvModalOpen(false)}
+        onImportComplete={handleLocalCsvImport}
+      />
+      <SetupWizardModal
+        isOpen={isSetupWizardOpen}
+        onClose={() => setIsSetupWizardOpen(false)}
+        onOpenCsvModal={() => setIsCsvModalOpen(true)}
+      />
     </div>
   );
 }

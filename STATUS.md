@@ -25,14 +25,14 @@
 
 | Module | Location | Current State | OSS Readiness |
 | :--- | :--- | :--- | :--- |
-| **Unified OSS Frontend** | `frontend/` | **6-Page Story Architecture** (`Pulse`, `Cashflow`, `Habits`, `Bills & Cards`, `Future`, `Receipts`), Wave 1–3 Spending Intelligence modules, 6 Time-Range bug fixes, `Ask Claude / GPT`, and **4-Theme Luxury Switcher** (`Forest Emerald`, `Starry Night Blue`, `Pure Obsidian`, `Champagne Noir`) *(APR/Interest Payoff deferred to `v1.1`)* | **OSS Ready & Forensic-QA Passed** — Demo & Live Vite builds pass (0 Chinese, 0 PII), 17/17 Python tests + Chrome full-stack audit green |
+| **Unified OSS Frontend** | `frontend/` | **orca.dev-Style Product Landing** (Demo/Public default) + **Zero-Friction Onboarding** (`Load My CSV` 100% in-browser parser + `Setup Wizard` w/ Lazy Mode AI prompts & MCP JSON generator) + **6-Page Story Architecture** (`Pulse`, `Cashflow`, `Habits`, `Bills & Cards`, `Future`, `Receipts`), `Ask Claude / GPT`, and **4-Theme Luxury Switcher** (`Forest Emerald`, `Starry Night Blue`, `Pure Obsidian`, `Champagne Noir`) | **OSS Ready & Live on GitHub Pages** — Demo & Live Vite builds pass (0 Chinese, 0 PII), `15/15` Frontend Node tests + headless Chrome CSP smoke test green |
 | **Personal Frontend** | `spade_personal_src/` | Active Private Production (`:8443/`) — untouched | Kept isolated as live private prod |
 | **Demo Frontend** | `spade_demo_src/` | Active Public Demo (`/demo/`) — untouched | Kept isolated until GitHub deploy |
 | **Ingestion Suite** | `ingestion/` | `plaid_sync.py`, `simplefin_sync.py`, `csv_import.py`, `onboard.py`, `sync_pipeline.py` (`teller_sync.py` legacy) | **OSS Ready** — personal last-4 maps & `/opt/personal/actual` defaults stripped; `--dry-run` & `tests/test_ingestion.py` passing (8/8) |
 | **Backend ETL & API** | `backend/` (OSS) + Server `/opt/personal/actual/scripts/` & `sorter/` | Config-driven ETL + `api_server.py` (optional `FUNDTRACK_API_TOKEN` Bearer auth) + `push_to_cloud.py` (Cloudflare KV / Turso) | **OSS Ready** — remote SSH (`100.127.65.105` / `40.160.54.226`) timed out; server-only personal rule diff sync deferred |
 | **AI MCP Server** | `mcp_server/` | `fundtrack-mcp` (6 deterministic tools, `privacy_first` & `forensic` modes, Claude & ChatGPT setup) | **OSS Ready** — unit tests passing |
 | **Free Cloud & Docker/CI** | `cloud/`, `docker-compose.yml`, `frontend/Dockerfile`, `backend/Dockerfile`, `frontend/nginx.conf`, `.env.example`, `.github/workflows/`, `docs/` | Cloudflare Pages Functions + Vercel/Turso + Docker/nginx + `ci.yml` + `daily-sync.yml` + `README.md` + `DEPLOY_FREE_CLOUD.md` + `LICENSE` + `SECURITY.md` | **OSS Ready** — zero-PII verified, drift resolved |
-| **Security Audit & Gate** | `backend/security.py`, `scripts/audit_pii.py`, `tests/test_security.py`, `cloud/tests/`, `frontend/tests/` | Pre-launch Red-Team Security Audit (OWASP Web/API/LLM) completed; all High/Med findings fixed | **Active & Passing** (`31` Python + `6` Cloud + `4` Frontend tests, `audit_pii: clean`) |
+| **Security Audit & Gate** | `backend/security.py`, `scripts/audit_pii.py`, `tests/test_security.py`, `cloud/tests/`, `frontend/tests/` | Pre-launch Red-Team Security Audit (OWASP Web/API/LLM) completed; all High/Med findings fixed | **Active & Passing** (`32` Python + `6` Cloud + `15` Frontend tests, `audit_pii: clean`) |
 
 ---
 

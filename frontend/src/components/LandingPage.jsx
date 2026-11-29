@@ -1,0 +1,685 @@
+import React, { useState } from 'react';
+import {
+  ArrowRight,
+  Check,
+  Copy,
+  Upload,
+  ShieldCheck,
+  Sparkles,
+  HeartPulse,
+  TrendingUp,
+  CreditCard,
+  Compass,
+  Receipt,
+  Bot,
+  Lock,
+  Layers,
+  Terminal,
+  ExternalLink,
+  Palette,
+  Github,
+} from 'lucide-react';
+import { FUNDTRACK_THEMES } from '../data/themes';
+import {
+  HERO_COMMAND_TABS,
+  GITHUB_REPO_URL,
+  SECURITY_URL,
+} from '../data/onboardingConfig';
+
+const CHAPTER_PREVIEWS = [
+  {
+    id: 'pulse',
+    label: 'Pulse',
+    icon: HeartPulse,
+    headline: 'Your entire spending month at a glance',
+    description:
+      'See Money Pulse (0–100), Safety Cushion runway, Month Pace flex burn-down, and Concept A 6px category rings with instant >=25% spike attribution.',
+    highlights: [
+      { label: 'Money Pulse', value: '84 / 100', tone: 'text-lime-400' },
+      { label: 'Top Spike', value: 'Travel +42%', tone: 'text-sky-300' },
+      { label: 'Discretionary', value: '76.3%', tone: 'text-emerald-300' },
+    ],
+  },
+  {
+    id: 'cashflow',
+    label: 'Cashflow',
+    icon: TrendingUp,
+    headline: 'Where every paycheck actually goes',
+    description:
+      'Interactive 4-bucket Paycheck Sankey with a 1-click Hide $ privacy toggle, monthly peak comparison, and 31-day single-month daily burn curves.',
+    highlights: [
+      { label: 'Essentials', value: '23.7%', tone: 'text-emerald-300' },
+      { label: 'Lifestyle Flex', value: '52.1%', tone: 'text-lime-400' },
+      { label: 'Savings Headroom', value: '24.2%', tone: 'text-sky-300' },
+    ],
+  },
+  {
+    id: 'habits',
+    label: 'Habits',
+    icon: Sparkles,
+    headline: 'Daily rhythm, little taps, and food split',
+    description:
+      '7x5 spending calendar heatmap, <$25 Little Taps annualizer, Groceries vs. Dining Out breakdown, and the 5-tier Maslow Priorities Pyramid.',
+    highlights: [
+      { label: 'Little Taps (<$25)', value: '$1,840/yr', tone: 'text-lime-400' },
+      { label: 'Groceries Share', value: '41%', tone: 'text-emerald-300' },
+      { label: 'Growth & Learning', value: '18%', tone: 'text-sky-300' },
+    ],
+  },
+  {
+    id: 'bills',
+    label: 'Bills & Cards',
+    icon: CreditCard,
+    headline: 'Quiet price hikes and dynamic wallet cards',
+    description:
+      'Auto-detects recurring SaaS & memberships, flags silent subscription creep, and renders issuer-styled virtual cards directly from your ledger.',
+    highlights: [
+      { label: 'Recurring Run-Rate', value: '$612/mo', tone: 'text-lime-400' },
+      { label: 'Price Hikes', value: '2 Flagged', tone: 'text-sky-300' },
+      { label: 'Overlaps', value: '1 Detected', tone: 'text-emerald-300' },
+    ],
+  },
+  {
+    id: 'future',
+    label: 'Future',
+    icon: Compass,
+    headline: '1Y, 5Y, and 10Y compounding & persona',
+    description:
+      'Model structural savings levers over 1–10 years with optional Hours-of-Life framing, plus your deterministic behavioral persona.',
+    highlights: [
+      { label: '5Y Compound', value: '+$48,200', tone: 'text-lime-400' },
+      { label: '10Y Compound', value: '+$114,900', tone: 'text-emerald-300' },
+      { label: 'Persona', value: 'Tech Founder', tone: 'text-sky-300' },
+    ],
+  },
+  {
+    id: 'receipts',
+    label: 'Receipts',
+    icon: Receipt,
+    headline: 'Full-ledger forensics & 1-click reclassify',
+    description:
+      'Search every transaction, tag Life Moments (one-offs vs. everyday), export formula-safe CSVs, or reclassify merchants across all 6 chapters.',
+    highlights: [
+      { label: 'Instant Search', value: '2,391 txs', tone: 'text-lime-400' },
+      { label: 'Rule Override', value: 'Persistent', tone: 'text-emerald-300' },
+      { label: 'CSV Export', value: 'Formula-Safe', tone: 'text-sky-300' },
+    ],
+  },
+];
+
+// Concept A 6px Ring strict 6-color cold spectrum
+const RING_SEGMENTS = [
+  { label: 'Essentials', pct: 26, color: '#A3E635', dash: '132 528', offset: 0 },
+  { label: 'Groceries & Food', pct: 22, color: '#4ADE80', dash: '112 528', offset: -138 },
+  { label: 'AI + Tech', pct: 18, color: '#2DD4BF', dash: '91 528', offset: -256 },
+  { label: 'Travel', pct: 15, color: '#38BDF8', dash: '75 528', offset: -353 },
+  { label: 'Health & Looks', pct: 11, color: '#818CF8', dash: '54 528', offset: -434 },
+  { label: 'Philanthropy', pct: 8, color: '#E2E8F0', dash: '38 528', offset: -494 },
+];
+
+export function LandingPage({
+  summary,
+  themeId = 'forest',
+  onSelectTheme,
+  onLaunchDemo,
+  onOpenCsvModal,
+  onOpenSetupWizard,
+}) {
+  const [activeCmdId, setActiveCmdId] = useState('docker');
+  const [copiedCmd, setCopiedCmd] = useState(false);
+  const [activeChapterId, setActiveChapterId] = useState('pulse');
+
+  const activeCmd =
+    HERO_COMMAND_TABS.find((t) => t.id === activeCmdId) || HERO_COMMAND_TABS[0];
+  const activeChapter =
+    CHAPTER_PREVIEWS.find((c) => c.id === activeChapterId) || CHAPTER_PREVIEWS[0];
+
+  const handleCopyCommand = async () => {
+    try {
+      await navigator.clipboard.writeText(activeCmd.command);
+      setCopiedCmd(true);
+      setTimeout(() => setCopiedCmd(false), 2000);
+    } catch {
+      // Ignore clipboard errors in restricted environments
+    }
+  };
+
+  const totalSpend = summary?.totalSpend || 257219;
+  const txCount = summary?.txCount || 2391;
+  const monthsCount = summary?.monthsCount || 22;
+
+  return (
+    <div className="min-h-screen text-slate-100 flex flex-col antialiased selection:bg-lime-400 selection:text-neutral-950 relative overflow-x-hidden">
+      {/* Top Navbar */}
+      <header className="sticky top-0 z-40 w-full border-b border-white/10 bg-[#08120A]/90 backdrop-blur-xl">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-2.5">
+            <span className="font-extrabold tracking-tight text-white text-xl sm:text-2xl font-sans">
+              FUNDTRACK
+            </span>
+            <span className="text-[10px] uppercase font-mono tracking-widest px-2.5 py-0.5 rounded-full bg-white/10 text-lime-300 border border-white/15">
+              v1.0.0
+            </span>
+          </div>
+
+          <nav className="hidden md:flex items-center gap-6 text-xs font-medium text-emerald-200/70">
+            <a href="#preview" className="hover:text-white transition-colors">
+              Preview
+            </a>
+            <a href="#features" className="hover:text-white transition-colors">
+              Features
+            </a>
+            <a href="#onboarding" className="hover:text-white transition-colors">
+              Onboarding
+            </a>
+            <a href="#security" className="hover:text-white transition-colors">
+              Security
+            </a>
+            <a
+              href={GITHUB_REPO_URL}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1 hover:text-white transition-colors"
+            >
+              <Github className="w-3.5 h-3.5" />
+              <span>GitHub</span>
+            </a>
+          </nav>
+
+          <div className="flex items-center gap-2 sm:gap-2.5">
+            {/* Compact 4-Theme Dot Switcher */}
+            <div className="hidden sm:flex items-center gap-1 px-2 py-1.5 rounded-xl bg-white/5 border border-white/10">
+              <Palette className="w-3.5 h-3.5 text-lime-400 mr-1" />
+              {FUNDTRACK_THEMES.map((t) => (
+                <button
+                  key={t.id}
+                  type="button"
+                  onClick={() => onSelectTheme(t.id)}
+                  title={t.name}
+                  aria-label={`Switch theme to ${t.name}`}
+                  className={`w-4 h-4 rounded-full border transition-transform cursor-pointer ${
+                    themeId === t.id
+                      ? 'scale-110 border-white ring-2 ring-lime-400/50'
+                      : 'border-white/25 opacity-75 hover:opacity-100'
+                  }`}
+                  style={{ backgroundColor: t.swatches[2] }}
+                />
+              ))}
+            </div>
+
+            <button
+              type="button"
+              onClick={onOpenSetupWizard}
+              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold text-emerald-100 transition-all cursor-pointer"
+            >
+              <Terminal className="w-3.5 h-3.5 text-lime-400" />
+              <span>Setup Wizard</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => onLaunchDemo('pulse')}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-lime-400 hover:bg-lime-300 text-xs font-bold text-neutral-950 transition-all cursor-pointer"
+            >
+              <span>Launch Demo</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 space-y-20">
+        {/* 1. HERO SECTION */}
+        <section className="text-center max-w-4xl mx-auto space-y-7">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/5 border border-white/15 text-xs font-mono text-emerald-200">
+            <ShieldCheck className="w-3.5 h-3.5 text-lime-400" />
+            <span>Local-First Financial Intelligence &bull; MIT Open Source &bull; OpenSSF 5.7</span>
+          </div>
+
+          <h1 className="text-4xl sm:text-6xl font-extrabold tracking-tight text-white leading-[1.08]">
+            Own your spending clarity.{' '}
+            <span className="text-lime-400">Zero SaaS lock-in.</span>
+          </h1>
+
+          <p className="text-base sm:text-lg text-emerald-200/70 max-w-2xl mx-auto leading-relaxed">
+            A calm 6-chapter financial intelligence app that runs on your portable JSON, Docker home server, or $0 private cloud — with native Claude &amp; ChatGPT MCP tools and 100% in-browser CSV trial.
+          </p>
+
+          {/* Dual Primary CTAs */}
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-3.5 pt-1">
+            <button
+              type="button"
+              onClick={() => onLaunchDemo('pulse')}
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl bg-lime-400 hover:bg-lime-300 text-sm font-bold text-neutral-950 shadow-lg transition-all cursor-pointer"
+            >
+              <span>Launch Live Demo</span>
+              <ArrowRight className="w-4 h-4" />
+            </button>
+
+            <button
+              type="button"
+              onClick={onOpenCsvModal}
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl bg-[#0D1A10]/95 hover:bg-[#132516] border border-lime-400/40 text-sm font-semibold text-white transition-all cursor-pointer"
+            >
+              <Upload className="w-4 h-4 text-lime-400" />
+              <span>Try Your Own CSV (100% In-Browser)</span>
+            </button>
+          </div>
+
+          {/* orca.dev-style Tabbed 1-Click Copy Command Bar */}
+          <div className="max-w-3xl mx-auto pt-4 text-left">
+            <div className="rounded-[24px] border border-white/15 bg-[#0D1A10]/95 backdrop-blur-xl shadow-2xl overflow-hidden">
+              {/* Tabs */}
+              <div className="flex items-center justify-between gap-2 px-4 py-2.5 border-b border-white/10 bg-black/25 overflow-x-auto no-scrollbar">
+                <div className="flex items-center gap-1.5">
+                  {HERO_COMMAND_TABS.map((tab) => {
+                    const active = tab.id === activeCmdId;
+                    return (
+                      <button
+                        key={tab.id}
+                        type="button"
+                        onClick={() => {
+                          setActiveCmdId(tab.id);
+                          setCopiedCmd(false);
+                        }}
+                        className={`px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
+                          active
+                            ? 'bg-lime-400 text-neutral-950'
+                            : 'text-emerald-200/70 hover:text-white hover:bg-white/5'
+                        }`}
+                      >
+                        {tab.label}
+                      </button>
+                    );
+                  })}
+                </div>
+                <span className="hidden sm:inline-block text-[10px] font-mono text-emerald-300/80 px-2.5 py-1 rounded-full bg-white/5 border border-white/10 whitespace-nowrap">
+                  {activeCmd.badge}
+                </span>
+              </div>
+
+              {/* Command Line */}
+              <div className="p-4 sm:p-5 flex items-center justify-between gap-3">
+                <div className="min-w-0 flex-1 font-mono text-xs sm:text-sm text-emerald-100 overflow-x-auto no-scrollbar whitespace-nowrap">
+                  <span className="text-lime-400 select-none mr-2">$</span>
+                  <span>{activeCmd.command}</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleCopyCommand}
+                  aria-label="Copy command"
+                  className="flex-shrink-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-semibold text-white transition-all cursor-pointer"
+                >
+                  {copiedCmd ? (
+                    <>
+                      <Check className="w-3.5 h-3.5 text-lime-400" />
+                      <span>Copied</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="w-3.5 h-3.5 text-lime-400" />
+                      <span>Copy</span>
+                    </>
+                  )}
+                </button>
+              </div>
+
+              {/* Caption + Setup Wizard link */}
+              <div className="px-4 sm:px-5 pb-3.5 pt-1 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11px] text-emerald-200/60 border-t border-white/5">
+                <span>{activeCmd.caption}</span>
+                <button
+                  type="button"
+                  onClick={onOpenSetupWizard}
+                  className="inline-flex items-center gap-1 text-lime-300 hover:text-lime-200 font-medium whitespace-nowrap cursor-pointer self-start sm:self-auto"
+                >
+                  <span>Open Setup Wizard &amp; AI Deploy Prompts</span>
+                  <ArrowRight className="w-3 h-3" />
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* 2. INTERACTIVE 4-THEME & 6-PAGE STORY PREVIEW */}
+        <section id="preview" className="space-y-6">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <div>
+              <span className="text-[11px] font-mono uppercase tracking-widest text-lime-400">
+                Interactive Architecture Preview
+              </span>
+              <h2 className="text-2xl sm:text-3xl font-bold text-white tracking-tight mt-1">
+                4 Luxury Dark Palettes. 6 Calm Chapters.
+              </h2>
+            </div>
+
+            {/* 4-Theme Live Morph Switcher */}
+            <div className="flex flex-wrap items-center gap-2">
+              {FUNDTRACK_THEMES.map((t) => {
+                const selected = t.id === themeId;
+                return (
+                  <button
+                    key={t.id}
+                    type="button"
+                    onClick={() => onSelectTheme(t.id)}
+                    className={`inline-flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold border transition-all cursor-pointer ${
+                      selected
+                        ? 'bg-white/10 border-lime-400/50 text-white'
+                        : 'bg-[#0D1A10]/90 border-white/10 text-emerald-200/70 hover:text-white'
+                    }`}
+                  >
+                    <span
+                      className="w-3 h-3 rounded-full border border-white/30"
+                      style={{ backgroundColor: t.swatches[2] }}
+                    />
+                    <span>{t.name}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* App Window Frame */}
+          <div className="rounded-[32px] border border-white/15 bg-[#0D1A10]/95 backdrop-blur-xl shadow-2xl overflow-hidden">
+            {/* Chapter Tabs Bar */}
+            <div className="px-5 py-3.5 border-b border-white/10 bg-black/25 flex items-center justify-between gap-4 overflow-x-auto no-scrollbar">
+              <div className="flex items-center gap-1.5">
+                {CHAPTER_PREVIEWS.map((ch) => {
+                  const Icon = ch.icon;
+                  const active = ch.id === activeChapterId;
+                  return (
+                    <button
+                      key={ch.id}
+                      type="button"
+                      onClick={() => setActiveChapterId(ch.id)}
+                      className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
+                        active
+                          ? 'bg-lime-400 text-neutral-950'
+                          : 'text-emerald-200/70 hover:text-white hover:bg-white/5'
+                      }`}
+                    >
+                      <Icon className="w-3.5 h-3.5" />
+                      <span>{ch.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+              <span className="hidden lg:inline-block text-[11px] font-mono text-emerald-200/60 whitespace-nowrap">
+                Demo Dataset: {monthsCount} mos &bull; {txCount.toLocaleString('en-US')} txs &bull; $
+                {Math.round(totalSpend).toLocaleString('en-US')}
+              </span>
+            </div>
+
+            {/* Preview Body */}
+            <div className="p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+              {/* Left: Concept A 6px Ring Visual */}
+              <div className="lg:col-span-5 flex flex-col items-center justify-center p-6 rounded-[24px] bg-black/25 border border-white/10">
+                <div className="relative w-48 h-48 flex items-center justify-center">
+                  <svg viewBox="0 0 200 200" className="w-full h-full -rotate-90">
+                    <circle
+                      cx="100"
+                      cy="100"
+                      r="84"
+                      fill="none"
+                      stroke="rgba(255,255,255,0.06)"
+                      strokeWidth="6"
+                    />
+                    {RING_SEGMENTS.map((seg) => (
+                      <circle
+                        key={seg.label}
+                        cx="100"
+                        cy="100"
+                        r="84"
+                        fill="none"
+                        stroke={seg.color}
+                        strokeWidth="6"
+                        strokeLinecap="round"
+                        strokeDasharray={seg.dash}
+                        strokeDashoffset={seg.offset}
+                      />
+                    ))}
+                  </svg>
+                  <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
+                    <span className="text-[10px] font-mono uppercase tracking-widest text-emerald-200/60">
+                      Concept A &bull; 6px
+                    </span>
+                    <span className="text-2xl font-extrabold text-white font-mono mt-0.5">
+                      ${Math.round(totalSpend / Math.max(1, monthsCount)).toLocaleString('en-US')}
+                    </span>
+                    <span className="text-[11px] text-emerald-300/80 font-mono">/ month avg</span>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-x-5 gap-y-1.5 mt-4 text-[11px] font-mono">
+                  {RING_SEGMENTS.map((seg) => (
+                    <div key={seg.label} className="flex items-center gap-1.5 text-emerald-100/80">
+                      <span
+                        className="w-2 h-2 rounded-full flex-shrink-0"
+                        style={{ backgroundColor: seg.color }}
+                      />
+                      <span className="truncate">{seg.label}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Right: Chapter Details */}
+              <div className="lg:col-span-7 space-y-5">
+                <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/5 border border-white/10 text-[11px] font-mono text-lime-300">
+                  <span>Chapter: {activeChapter.label}</span>
+                </div>
+                <h3 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
+                  {activeChapter.headline}
+                </h3>
+                <p className="text-sm text-emerald-200/70 leading-relaxed">
+                  {activeChapter.description}
+                </p>
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+                  {activeChapter.highlights.map((h) => (
+                    <div
+                      key={h.label}
+                      className="p-3.5 rounded-2xl bg-black/30 border border-white/10"
+                    >
+                      <div className="text-[10px] font-mono uppercase tracking-wider text-emerald-200/60">
+                        {h.label}
+                      </div>
+                      <div className={`text-base font-bold font-mono mt-1 ${h.tone}`}>
+                        {h.value}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="pt-2">
+                  <button
+                    type="button"
+                    onClick={() => onLaunchDemo(activeChapter.id)}
+                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-lime-400 hover:bg-lime-300 text-xs font-bold text-neutral-950 transition-all cursor-pointer"
+                  >
+                    <span>Open {activeChapter.label} in Live Demo</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* 3. 3-CARD CORE VALUE BENTO */}
+        <section id="features" className="space-y-6">
+          <div>
+            <span className="text-[11px] font-mono uppercase tracking-widest text-lime-400">
+              Built for Sovereignty &amp; Speed
+            </span>
+            <h2 className="text-2xl sm:text-3xl font-bold text-white tracking-tight mt-1">
+              Everything you need, nothing you do not trust.
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div className="rounded-[28px] border border-white/10 bg-[#0D1A10]/95 p-6 sm:p-7 space-y-3">
+              <div className="w-10 h-10 rounded-2xl bg-lime-400/15 border border-lime-400/30 flex items-center justify-center text-lime-400">
+                <Lock className="w-5 h-5" />
+              </div>
+              <h3 className="text-lg font-bold text-white">Zero Lock-In &amp; Audited Security</h3>
+              <p className="text-xs text-emerald-200/70 leading-relaxed">
+                Portable JSON ledger, fail-closed Bearer auth, strict CSP headers, formula-safe CSV exports, and zero third-party telemetry.
+              </p>
+            </div>
+
+            <div className="rounded-[28px] border border-white/10 bg-[#0D1A10]/95 p-6 sm:p-7 space-y-3">
+              <div className="w-10 h-10 rounded-2xl bg-lime-400/15 border border-lime-400/30 flex items-center justify-center text-lime-400">
+                <Layers className="w-5 h-5" />
+              </div>
+              <h3 className="text-lg font-bold text-white">6-Page Story Architecture</h3>
+              <p className="text-xs text-emerald-200/70 leading-relaxed">
+                From Pulse and Paycheck Sankey to Habits, Recurring Bills, 1Y–10Y Future, and Receipts with instant spike attribution and inline rules.
+              </p>
+            </div>
+
+            <div className="rounded-[28px] border border-white/10 bg-[#0D1A10]/95 p-6 sm:p-7 space-y-3">
+              <div className="w-10 h-10 rounded-2xl bg-lime-400/15 border border-lime-400/30 flex items-center justify-center text-lime-400">
+                <Bot className="w-5 h-5" />
+              </div>
+              <h3 className="text-lg font-bold text-white">Privacy-First AI MCP</h3>
+              <p className="text-xs text-emerald-200/70 leading-relaxed">
+                Connect Claude or ChatGPT via <code className="text-lime-300">fundtrack-mcp</code> in redacted{' '}
+                <code className="text-lime-300">privacy_first</code> mode, or export a 1-click zero-PII prompt pack.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        {/* 4. 3-STEP ONBOARDING STRIP */}
+        <section
+          id="onboarding"
+          className="rounded-[32px] border border-white/15 bg-[#0D1A10]/95 p-6 sm:p-8 space-y-6"
+        >
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <span className="text-[11px] font-mono uppercase tracking-widest text-lime-400">
+                Zero-Friction Onboarding
+              </span>
+              <h2 className="text-2xl font-bold text-white tracking-tight mt-1">
+                From raw bank CSV to full clarity in 3 steps
+              </h2>
+            </div>
+            <div className="flex items-center gap-2.5">
+              <button
+                type="button"
+                onClick={onOpenCsvModal}
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-lime-400 hover:bg-lime-300 text-xs font-bold text-neutral-950 transition-all cursor-pointer"
+              >
+                <Upload className="w-3.5 h-3.5" />
+                <span>Try Your Own CSV</span>
+              </button>
+              <button
+                type="button"
+                onClick={onOpenSetupWizard}
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-semibold text-white transition-all cursor-pointer"
+              >
+                <span>Open Setup Wizard</span>
+              </button>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="p-5 rounded-2xl bg-black/25 border border-white/10 space-y-2">
+              <div className="text-xs font-mono text-lime-400">01 / INGEST</div>
+              <h3 className="text-sm font-bold text-white">Drop CSV or Sync Bank</h3>
+              <p className="text-xs text-emerald-200/70 leading-relaxed">
+                Test instantly in-browser with Chase, Amex, or BoA CSVs, or connect Plaid / SimpleFIN locally.
+              </p>
+            </div>
+            <div className="p-5 rounded-2xl bg-black/25 border border-white/10 space-y-2">
+              <div className="text-xs font-mono text-lime-400">02 / EXPLORE</div>
+              <h3 className="text-sm font-bold text-white">Explore 6 Story Chapters</h3>
+              <p className="text-xs text-emerald-200/70 leading-relaxed">
+                Filter outliers, inspect category spikes, and reclassify merchants with real-time recalculation.
+              </p>
+            </div>
+            <div className="p-5 rounded-2xl bg-black/25 border border-white/10 space-y-2">
+              <div className="text-xs font-mono text-lime-400">03 / DEPLOY OR CONNECT AI</div>
+              <h3 className="text-sm font-bold text-white">$0 Cloud or Claude / GPT MCP</h3>
+              <p className="text-xs text-emerald-200/70 leading-relaxed">
+                Self-host on Cloudflare Pages + KV, Vercel + Turso, or Docker, and query via MCP safely.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        {/* 5. SECURITY & TRUST ENDORSEMENT */}
+        <section id="security" className="space-y-4">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <a
+              href={`${GITHUB_REPO_URL}/actions/workflows/ci.yml`}
+              target="_blank"
+              rel="noreferrer"
+              className="p-4 rounded-2xl border border-white/10 bg-[#0D1A10]/90 hover:border-lime-400/40 transition-all flex items-center justify-between gap-2"
+            >
+              <div>
+                <div className="text-[10px] font-mono uppercase text-emerald-200/60">GitHub Actions</div>
+                <div className="text-sm font-bold text-white mt-0.5">CI &amp; PII Gate &bull; Passing</div>
+              </div>
+              <ExternalLink className="w-4 h-4 text-lime-400 flex-shrink-0" />
+            </a>
+
+            <a
+              href={`${GITHUB_REPO_URL}/actions/workflows/codeql.yml`}
+              target="_blank"
+              rel="noreferrer"
+              className="p-4 rounded-2xl border border-white/10 bg-[#0D1A10]/90 hover:border-lime-400/40 transition-all flex items-center justify-between gap-2"
+            >
+              <div>
+                <div className="text-[10px] font-mono uppercase text-emerald-200/60">SAST</div>
+                <div className="text-sm font-bold text-white mt-0.5">CodeQL &bull; Clean</div>
+              </div>
+              <ExternalLink className="w-4 h-4 text-lime-400 flex-shrink-0" />
+            </a>
+
+            <a
+              href={`${GITHUB_REPO_URL}/actions/workflows/scorecard.yml`}
+              target="_blank"
+              rel="noreferrer"
+              className="p-4 rounded-2xl border border-white/10 bg-[#0D1A10]/90 hover:border-lime-400/40 transition-all flex items-center justify-between gap-2"
+            >
+              <div>
+                <div className="text-[10px] font-mono uppercase text-emerald-200/60">Supply Chain</div>
+                <div className="text-sm font-bold text-white mt-0.5">OpenSSF Scorecard &bull; 5.7</div>
+              </div>
+              <ExternalLink className="w-4 h-4 text-lime-400 flex-shrink-0" />
+            </a>
+
+            <a
+              href={SECURITY_URL}
+              target="_blank"
+              rel="noreferrer"
+              className="p-4 rounded-2xl border border-white/10 bg-[#0D1A10]/90 hover:border-lime-400/40 transition-all flex items-center justify-between gap-2"
+            >
+              <div>
+                <div className="text-[10px] font-mono uppercase text-emerald-200/60">License &amp; Policy</div>
+                <div className="text-sm font-bold text-white mt-0.5">MIT &bull; Security Audited</div>
+              </div>
+              <ExternalLink className="w-4 h-4 text-lime-400 flex-shrink-0" />
+            </a>
+          </div>
+        </section>
+      </main>
+
+      {/* Footer */}
+      <footer className="border-t border-white/10 bg-[#08120A]/90 py-8 px-4 sm:px-6 lg:px-8 text-xs text-emerald-200/50 mt-12">
+        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div className="flex items-center gap-2">
+            <span className="font-extrabold text-white text-base tracking-tight font-sans">
+              FUNDTRACK
+            </span>
+            <span>&bull; Living Expense Intelligence &bull; Open Source (MIT)</span>
+          </div>
+          <div className="font-mono text-[11px] text-emerald-300/70">
+            Local-First Privacy Vault &bull; Zero Telemetry
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+}

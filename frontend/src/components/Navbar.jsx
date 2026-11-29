@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { RefreshCw, Sparkles, Palette, Check, Wallet } from 'lucide-react';
+import { RefreshCw, Sparkles, Palette, Check, Wallet, Upload, Terminal } from 'lucide-react';
 import { FUNDTRACK_THEMES } from '../data/themes';
 
 export function Navbar({
@@ -12,10 +12,15 @@ export function Navbar({
   hasProfileNumbers = false,
   themeId = 'forest',
   onSelectTheme,
+  onGoHome,
+  onOpenCsvModal,
+  onOpenSetupWizard,
+  showHomeLink = false,
 }) {
   const total = summary?.totalSpend || 0;
   const avg = summary?.avgMonthlySpend || 0;
   const discretionaryPct = summary?.discretionaryPct || 0;
+  const isLocalCsv = dataSource === 'local-csv';
   const isDemo = dataSource === 'demo' || dataSource === 'demo-fallback';
 
   const [paletteOpen, setPaletteOpen] = useState(false);
@@ -41,9 +46,20 @@ export function Navbar({
           <div className="flex items-center gap-3">
             <div>
               <div className="flex items-center gap-2.5">
-                <span className="font-extrabold tracking-tight text-white text-xl sm:text-2xl font-sans">
-                  FUNDTRACK
-                </span>
+                {showHomeLink && onGoHome ? (
+                  <button
+                    type="button"
+                    onClick={onGoHome}
+                    title="Back to FundTrack Overview"
+                    className="font-extrabold tracking-tight text-white hover:text-lime-300 transition-colors text-xl sm:text-2xl font-sans cursor-pointer"
+                  >
+                    FUNDTRACK
+                  </button>
+                ) : (
+                  <span className="font-extrabold tracking-tight text-white text-xl sm:text-2xl font-sans">
+                    FUNDTRACK
+                  </span>
+                )}
                 <span className="text-[10px] uppercase font-mono tracking-widest px-2.5 py-0.5 rounded-full bg-white/10 text-emerald-300 border border-white/15">
                   OSS
                 </span>
@@ -154,6 +170,32 @@ export function Navbar({
               </button>
             )}
 
+            {/* Local CSV Trial Button (Demo & Local CSV modes) */}
+            {onOpenCsvModal && (isDemo || isLocalCsv) && (
+              <button
+                type="button"
+                onClick={onOpenCsvModal}
+                title="Try FundTrack with your own bank CSV (100% in-browser)"
+                className="flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 hover:border-lime-400/40 text-xs font-medium text-emerald-100 hover:text-white whitespace-nowrap transition-all cursor-pointer"
+              >
+                <Upload className="w-3.5 h-3.5 text-lime-400 flex-shrink-0" />
+                <span className="hidden lg:inline">Load My CSV</span>
+              </button>
+            )}
+
+            {/* Setup Wizard Button */}
+            {onOpenSetupWizard && (
+              <button
+                type="button"
+                onClick={onOpenSetupWizard}
+                title="Self-hosting quickstart & Claude/ChatGPT MCP config"
+                className="hidden sm:flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 hover:border-lime-400/40 text-xs font-medium text-emerald-100 hover:text-white whitespace-nowrap transition-all cursor-pointer"
+              >
+                <Terminal className="w-3.5 h-3.5 text-lime-400 flex-shrink-0" />
+                <span className="hidden xl:inline">Get Started</span>
+              </button>
+            )}
+
             {/* Ask Claude / GPT Redacted Context Exporter */}
             {onOpenAskAi && (
               <button
@@ -169,9 +211,27 @@ export function Navbar({
 
             {/* Mode / Sync Indicator */}
             <div className="hidden md:flex items-center gap-1.5 text-[11px] text-emerald-300 bg-emerald-950/60 px-3 py-1.5 rounded-full border border-emerald-800/50 whitespace-nowrap">
-              <span className={`w-2 h-2 rounded-full ${isDemo ? 'bg-amber-400' : 'bg-lime-400 animate-pulse'}`} />
-              <span className={`font-mono font-semibold ${isDemo ? 'text-amber-300' : 'text-lime-400'}`}>
-                {dataSource === 'demo' ? 'DEMO MODE' : dataSource === 'demo-fallback' ? 'DEMO FALLBACK' : 'LIVE SYNC'}
+              <span
+                className={`w-2 h-2 rounded-full ${
+                  isLocalCsv
+                    ? 'bg-lime-400 animate-pulse'
+                    : isDemo
+                    ? 'bg-amber-400'
+                    : 'bg-lime-400 animate-pulse'
+                }`}
+              />
+              <span
+                className={`font-mono font-semibold ${
+                  isLocalCsv ? 'text-lime-300' : isDemo ? 'text-amber-300' : 'text-lime-400'
+                }`}
+              >
+                {isLocalCsv
+                  ? 'LOCAL CSV · PRIVATE'
+                  : dataSource === 'demo'
+                  ? 'DEMO MODE'
+                  : dataSource === 'demo-fallback'
+                  ? 'DEMO FALLBACK'
+                  : 'LIVE SYNC'}
               </span>
             </div>
 
