@@ -173,15 +173,45 @@ export const CORE_PILLARS = [
     rank: '08',
     id: 'ai',
     pro: {
-      badge: '#8 AI Co-Pilot',
-      title: 'Complements Claude & ChatGPT Finance',
-      desc: 'Chatbots are great at advice, not persistent visual dashboards or 2,000-row arithmetic. Feed your outlier-excluded baselines, spike drivers, and custom rules into Claude or ChatGPT via fundtrack-mcp or 1-click structured context packs (privacy_first or full forensic).',
+      badge: '#8 BYO-API AI Agents',
+      title: 'AI Agents With Your Own API Key (Any Provider)',
+      desc: 'Bring your own API key (Gemini, Claude, OpenAI, or any LLM) for autonomous merchant classification, cached rules, and MCP co-pilot workflows that complement Claude & ChatGPT Finance — zero vendor lock-in.',
     },
     eli5: {
-      badge: '#8 Supercharges Your AI',
-      title: 'Makes Claude & ChatGPT Way Smarter About Your Money',
-      desc: 'Already use Claude or ChatGPT for finance? FundTrack is the visual home base they are missing — it hands your AI exact, mistake-free totals, your custom categories, and spike alerts so you get way better advice.',
+      badge: '#8 Your AI, Your Key',
+      title: 'Built-In AI Agents (Pick Any Model You Want)',
+      desc: 'Plug in whichever AI API key you already have (Gemini, Claude, or OpenAI). FundTrack cleans the messy numbers first so your AI agents actually give smart, accurate answers.',
     },
+  },
+];
+
+export const ENRICHMENT_SAMPLES = [
+  {
+    id: 'coffee',
+    raw: 'SQ *BLUE BOTTLE SOHO NYC 10012',
+    merchant: 'Blue Bottle Coffee',
+    category: 'Takeouts',
+    card: 'Chase Sapphire',
+    tag: 'Maslow L3 · Little Tap (<$25)',
+    amount: '$7.50',
+  },
+  {
+    id: 'museum',
+    raw: 'MET MUSEUM PATRON 800-555-0199 NY',
+    merchant: 'Metropolitan Museum Membership',
+    category: 'Philanthropy (Tax-Deductible)',
+    card: 'Amex Gold',
+    tag: 'Maslow L5 · Growth & Giving',
+    amount: '$220.00',
+  },
+  {
+    id: 'ai',
+    raw: 'OPENAI *CHATGPT SUBSCR SAN FRANCISCO',
+    merchant: 'OpenAI ChatGPT Plus',
+    category: 'AI + Tech',
+    card: 'Bilt Mastercard',
+    tag: 'Recurring · Verified Monthly',
+    amount: '$20.00',
   },
 ];
 
@@ -204,7 +234,7 @@ export const BANK_CONNECTIONS = [
   {
     id: 'simplefin',
     name: 'SimpleFIN Bridge',
-    priceBadge: '$15 / year · Unlimited',
+    priceBadge: '~$1.25 / mo ($15/yr) · Unlimited',
     tag: 'Hands-Off · Cron Sync',
     proDesc:
       'Zero-maintenance bridge with daily scheduled sync and no developer app approval needed. Native Actual Budget ecosystem compatibility.',
@@ -290,8 +320,8 @@ export const SETUP_PATHS = [
     eli5Desc: 'Put your own private money app online for $0/month (no credit card). Or copy our AI prompt and let Claude/Cursor deploy it.',
     needs: [
       'Free GitHub account + Cloudflare or Vercel account',
-      'Plaid (10 free OAuth links) or SimpleFIN ($15/yr)',
-      'Optional: Claude Code / Cursor / Antigravity for 1-click Lazy Mode',
+      'Plaid (10 free OAuth links) or SimpleFIN (~$1.25/mo)',
+      'Optional: Any AI API key (Gemini/Claude/OpenAI) for AI agents',
     ],
   },
   {
@@ -305,7 +335,7 @@ export const SETUP_PATHS = [
     eli5Desc: 'Keep 100% of your files on your own Mac or home PC. Add free Tailscale so you can check it from your phone anywhere.',
     needs: [
       'Docker Desktop + Git installed',
-      'Plaid (10 free links) or SimpleFIN ($15/yr) for auto-sync',
+      'Plaid (10 free links) or SimpleFIN (~$1.25/mo) for auto-sync',
       'Optional: Tailscale (free) for private phone access',
     ],
   },
@@ -327,11 +357,11 @@ export const SETUP_PATHS = [
 
 export const LANDING_COPY = {
   pro: {
-    eyebrow: 'Track 5, 10, or 20+ Cards · 100% Data Sovereignty · $0 Free Cloud · MIT',
-    heroTitleLead: 'Track all 5, 10, or 20+ cards in one private view.',
+    eyebrow: 'Track 5, 10, or 20+ Cards · BYO-API AI Agents · $0 Free Cloud · MIT',
+    heroTitleLead: 'All your cards. Structured, verified, and automated.',
     heroTitleHighlight: 'No single bank app can do this.',
     heroSubtitle:
-      'Chase only shows Chase. Amex only shows Amex. FundTrack unifies every credit card and bank account automatically on your own $0 24/7 cloud or local Docker — with 100% data sovereignty and Claude/ChatGPT MCP.',
+      'FundTrack takes messy transaction data across 5, 10, or 20+ cards and turns it into structured, verified records — with BYO-API AI agents (Gemini, Claude, OpenAI, or any model you choose) that help you use it everywhere it matters.',
     ctaDemo: 'Try Interactive Demo',
     ctaSecondary: 'Connect Banks & Deploy',
     csvTrialLink: 'Want to test ingestion with zero real data? Generate a synthetic statement & drag it in',
@@ -385,7 +415,7 @@ export const LANDING_COPY = {
       {
         tag: '02 / CONNECT ONCE',
         title: 'Link Banks via OAuth or Bridge',
-        desc: 'Connect Plaid (10 free links) or SimpleFIN ($15/yr) once — zero stored bank passwords.',
+        desc: 'Connect Plaid (10 free links) or SimpleFIN (~$1.25/mo) once — zero stored bank passwords.',
       },
       {
         tag: '03 / AUTOPILOT 24/7',
@@ -395,11 +425,11 @@ export const LANDING_COPY = {
     ],
   },
   eli5: {
-    eyebrow: 'All Your Cards Together · Free Forever ($0) · Runs 24/7 on Your Own Cloud',
-    heroTitleLead: '5, 10, or 20+ cards. One calm dashboard.',
+    eyebrow: 'All Your Cards Together · BYO-API AI Agents · Free Forever ($0)',
+    heroTitleLead: '5, 10, or 20+ cards. Clean, verified, on autopilot.',
     heroTitleHighlight: "What your bank's app can never do.",
     heroSubtitle:
-      'Your Chase app only knows Chase. Your Amex app only knows Amex. FundTrack pulls every card you own into one private, $0 automated app that runs 24/7 on your own cloud — and teams up with Claude & ChatGPT.',
+      'Takes messy bank statements from every card you own and turns them into crystal-clear records — plus optional AI agents using whichever API key you pick (Gemini, Claude, or ChatGPT), 100% under your control.',
     ctaDemo: 'Try Interactive Demo',
     ctaSecondary: 'Set Up Auto-Sync ($0 Cloud)',
     csvTrialLink: 'Want to test without real data? Generate a fake bank statement PDF & drag it in',

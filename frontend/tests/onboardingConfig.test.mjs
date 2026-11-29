@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {
   HERO_COMMAND_TABS,
   CORE_PILLARS,
+  ENRICHMENT_SAMPLES,
   BANK_CONNECTIONS,
   SAFETY_CERTIFICATIONS,
   LAZY_MODE_PROMPTS,
@@ -32,7 +33,7 @@ test('CORE_PILLARS preserves exact #1-#8 priority order leading with multi-card 
   });
 });
 
-test('BANK_CONNECTIONS lists Plaid, SimpleFIN Bridge, and Local CSV with pricing and highlights', () => {
+test('BANK_CONNECTIONS lists Plaid, SimpleFIN Bridge (monthly), and Local CSV with pricing and highlights', () => {
   assert.deepEqual(
     BANK_CONNECTIONS.map((c) => c.id),
     ['plaid', 'simplefin', 'csv']
@@ -41,6 +42,15 @@ test('BANK_CONNECTIONS lists Plaid, SimpleFIN Bridge, and Local CSV with pricing
     assert.ok(conn.priceBadge.length > 0);
     assert.ok(Array.isArray(conn.highlights) && conn.highlights.length >= 3);
     assert.ok(conn.proDesc.length > 0 && conn.eli5Desc.length > 0);
+  });
+  const simplefin = BANK_CONNECTIONS.find((c) => c.id === 'simplefin');
+  assert.ok(simplefin.priceBadge.includes('/ mo'));
+});
+
+test('ENRICHMENT_SAMPLES lists 3 valid raw-to-structured examples', () => {
+  assert.equal(ENRICHMENT_SAMPLES.length, 3);
+  ENRICHMENT_SAMPLES.forEach((s) => {
+    assert.ok(s.raw && s.merchant && s.category && s.card && s.amount);
   });
 });
 
@@ -77,8 +87,9 @@ test('LANDING_COPY has complete pro and eli5 dictionaries with zero awkward phra
     assert.ok(!serialized.includes('selling your soul'));
     assert.ok(!serialized.includes('fake money'));
     assert.ok(!serialized.includes('nice bonus'));
+    assert.ok(!serialized.includes('spade'));
   });
-  assert.ok(LANDING_COPY.pro.eyebrow.includes('Data Sovereignty'));
+  assert.ok(LANDING_COPY.pro.heroSubtitle.includes('structured, verified records'));
 });
 
 test('LAZY_MODE_PROMPTS covers cloudflare, vercel, and docker', () => {
