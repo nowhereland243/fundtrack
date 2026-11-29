@@ -42,7 +42,7 @@ export function SetupWizardModal({
 
   if (!isOpen) return null;
 
-  const isGenz = copyTone === 'genz';
+  const isEli5 = copyTone === 'eli5' || copyTone === 'genz';
 
   const handleCopy = async (key, text) => {
     try {
@@ -84,7 +84,7 @@ export function SetupWizardModal({
             <div className="flex items-center gap-2 flex-wrap mb-2">
               <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/5 border border-white/15 text-[11px] font-mono text-lime-300">
                 <Sparkles className="w-3.5 h-3.5 text-lime-400" />
-                <span>{isGenz ? 'Easy Setup Guide' : 'Zero-Friction Setup Wizard'}</span>
+                <span>{isEli5 ? 'Easy Setup Guide' : 'Zero-Friction Setup Wizard'}</span>
               </div>
               {onChangeCopyTone && (
                 <div className="inline-flex items-center p-0.5 rounded-xl bg-white/5 border border-white/15 text-[10px] font-semibold">
@@ -92,28 +92,28 @@ export function SetupWizardModal({
                     type="button"
                     onClick={() => onChangeCopyTone('pro')}
                     className={`px-2 py-1 rounded-lg cursor-pointer ${
-                      !isGenz ? 'bg-lime-400 text-neutral-950 font-bold' : 'text-emerald-200/70'
+                      !isEli5 ? 'bg-lime-400 text-neutral-950 font-bold' : 'text-emerald-200/70'
                     }`}
                   >
-                    Dev / Pro
+                    Dev Mode
                   </button>
                   <button
                     type="button"
-                    onClick={() => onChangeCopyTone('genz')}
+                    onClick={() => onChangeCopyTone('eli5')}
                     className={`px-2 py-1 rounded-lg cursor-pointer ${
-                      isGenz ? 'bg-lime-400 text-neutral-950 font-bold' : 'text-emerald-200/70'
+                      isEli5 ? 'bg-lime-400 text-neutral-950 font-bold' : 'text-emerald-200/70'
                     }`}
                   >
-                    Plain / Gen-Z
+                    Like I&apos;m 5
                   </button>
                 </div>
               )}
             </div>
             <h2 id="setup-wizard-title" className="text-xl font-bold text-white tracking-tight">
-              {isGenz ? 'Pick How You Want to Run FundTrack' : 'Get Started With FundTrack'}
+              {isEli5 ? 'Pick How You Want to Run FundTrack' : 'Get Started With FundTrack'}
             </h2>
             <p className="text-xs text-emerald-200/70 mt-1">
-              {isGenz
+              {isEli5
                 ? '100% of your data stays yours. Check how long each option takes and what you need below.'
                 : '100% data sovereignty. Compare estimated setup time, prerequisites, or generate your Claude / ChatGPT MCP config.'}
             </p>
@@ -193,10 +193,10 @@ export function SetupWizardModal({
 
                         <div>
                           <h3 className="text-sm font-bold text-white">
-                            {isGenz ? path.genzTitle : path.proTitle}
+                            {isEli5 ? path.eli5Title : path.proTitle}
                           </h3>
                           <p className="text-xs text-emerald-200/70 mt-1.5 leading-relaxed">
-                            {isGenz ? path.genzDesc : path.proDesc}
+                            {isEli5 ? path.eli5Desc : path.proDesc}
                           </p>
                         </div>
 

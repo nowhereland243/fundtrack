@@ -21,10 +21,15 @@ import {
   Clock,
   CheckCircle2,
   Star,
+  Repeat,
+  Cloud,
+  Smartphone,
+  Gift,
 } from 'lucide-react';
 import { FUNDTRACK_THEMES } from '../data/themes';
 import {
   HERO_COMMAND_TABS,
+  CORE_PILLARS,
   SETUP_PATHS,
   LANDING_COPY,
   GITHUB_REPO_URL,
@@ -104,7 +109,15 @@ const RING_SEGMENTS = [
   { label: 'Philanthropy', pct: 8, color: '#E2E8F0', dash: '38 528', offset: -494 },
 ];
 
-const BENTO_ICONS = [Lock, Layers, Bot];
+const PILLAR_ICONS = {
+  security: Lock,
+  automation: Repeat,
+  cloud247: Cloud,
+  free: Gift,
+  mobile: Smartphone,
+  design: Layers,
+  ai: Bot,
+};
 
 export function LandingPage({
   summary,
@@ -120,8 +133,8 @@ export function LandingPage({
   const [copiedCmd, setCopiedCmd] = useState(false);
   const [activeChapterId, setActiveChapterId] = useState('pulse');
 
-  const isGenz = copyTone === 'genz';
-  const copy = LANDING_COPY[isGenz ? 'genz' : 'pro'];
+  const isEli5 = copyTone === 'eli5' || copyTone === 'genz';
+  const copy = LANDING_COPY[isEli5 ? 'eli5' : 'pro'];
 
   const activeCmd =
     HERO_COMMAND_TABS.find((t) => t.id === activeCmdId) || HERO_COMMAND_TABS[0];
@@ -143,6 +156,9 @@ export function LandingPage({
   const txCount = summary?.txCount || 2391;
   const monthsCount = summary?.monthsCount || 22;
 
+  const topPillars = CORE_PILLARS.slice(0, 3);
+  const morePillars = CORE_PILLARS.slice(3);
+
   return (
     <div className="min-h-screen text-slate-100 flex flex-col antialiased selection:bg-lime-400 selection:text-neutral-950 relative overflow-x-hidden">
       {/* Top Navbar */}
@@ -158,14 +174,14 @@ export function LandingPage({
           </div>
 
           <nav className="hidden lg:flex items-center gap-6 text-xs font-medium text-emerald-200/70">
-            <a href="#preview" className="hover:text-white transition-colors">
-              Preview
-            </a>
             <a href="#features" className="hover:text-white transition-colors">
-              Features
+              Why FundTrack
             </a>
             <a href="#onboarding" className="hover:text-white transition-colors">
               Onboarding
+            </a>
+            <a href="#preview" className="hover:text-white transition-colors">
+              Preview
             </a>
             <a href="#security" className="hover:text-white transition-colors">
               Security
@@ -182,7 +198,7 @@ export function LandingPage({
           </nav>
 
           <div className="flex items-center gap-2 sm:gap-2.5">
-            {/* Pro vs Plain/Gen-Z Copy Tone Switcher */}
+            {/* Dev Mode vs Like I'm 5 Copy Tone Switcher */}
             {onChangeCopyTone && (
               <div
                 className="flex items-center p-0.5 rounded-xl bg-white/5 border border-white/15 text-[11px] font-semibold"
@@ -192,24 +208,24 @@ export function LandingPage({
                 <button
                   type="button"
                   onClick={() => onChangeCopyTone('pro')}
-                  className={`px-2.5 py-1.5 rounded-lg transition-all cursor-pointer ${
-                    !isGenz
+                  className={`px-2.5 py-1.5 rounded-lg transition-all cursor-pointer whitespace-nowrap ${
+                    !isEli5
                       ? 'bg-lime-400 text-neutral-950 font-bold'
                       : 'text-emerald-200/70 hover:text-white'
                   }`}
                 >
-                  Dev / Pro
+                  Dev Mode
                 </button>
                 <button
                   type="button"
-                  onClick={() => onChangeCopyTone('genz')}
+                  onClick={() => onChangeCopyTone('eli5')}
                   className={`px-2.5 py-1.5 rounded-lg transition-all cursor-pointer whitespace-nowrap ${
-                    isGenz
+                    isEli5
                       ? 'bg-lime-400 text-neutral-950 font-bold'
                       : 'text-emerald-200/70 hover:text-white'
                   }`}
                 >
-                  Plain / Gen-Z
+                  Like I&apos;m 5
                 </button>
               </div>
             )}
@@ -353,7 +369,7 @@ export function LandingPage({
 
               {/* Caption + Setup Wizard link */}
               <div className="px-4 sm:px-5 pb-3.5 pt-1 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11px] text-emerald-200/60 border-t border-white/5">
-                <span>{isGenz ? activeCmd.captionGenz : activeCmd.caption}</span>
+                <span>{isEli5 ? activeCmd.captionEli5 : activeCmd.caption}</span>
                 <button
                   type="button"
                   onClick={onOpenSetupWizard}
@@ -367,7 +383,169 @@ export function LandingPage({
           </div>
         </section>
 
-        {/* 2. INTERACTIVE 4-THEME & 6-PAGE STORY PREVIEW */}
+        {/* 2. 7 RANKED CORE VALUE PILLARS (#1 Security -> #7 AI) */}
+        <section id="features" className="space-y-6">
+          <div>
+            <span className="text-[11px] font-mono uppercase tracking-widest text-lime-400">
+              {copy.pillarsEyebrow}
+            </span>
+            <h2 className="text-2xl sm:text-3xl font-bold text-white tracking-tight mt-1">
+              {copy.pillarsHeading}
+            </h2>
+          </div>
+
+          {/* Top 3 Priority Pillars (#01 Security, #02 Automation, #03 24/7 Cloud) */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+            {topPillars.map((pillar) => {
+              const Icon = PILLAR_ICONS[pillar.id] || Lock;
+              const content = isEli5 ? pillar.eli5 : pillar.pro;
+              return (
+                <div
+                  key={pillar.id}
+                  className="rounded-[28px] border border-lime-400/25 bg-[#0D1A10]/95 p-6 sm:p-7 space-y-3.5 shadow-xl"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="w-10 h-10 rounded-2xl bg-lime-400/15 border border-lime-400/30 flex items-center justify-center text-lime-400">
+                      <Icon className="w-5 h-5" />
+                    </div>
+                    <span className="text-[11px] font-mono font-semibold px-2.5 py-1 rounded-full bg-white/5 border border-white/10 text-lime-300">
+                      {content.badge}
+                    </span>
+                  </div>
+                  <h3 className="text-lg font-bold text-white">{content.title}</h3>
+                  <p className="text-xs text-emerald-200/75 leading-relaxed">{content.desc}</p>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Pillars #04 - #07 (Free for Everyone, Mobile, Modern Design, Works With AI) */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {morePillars.map((pillar) => {
+              const Icon = PILLAR_ICONS[pillar.id] || Sparkles;
+              const content = isEli5 ? pillar.eli5 : pillar.pro;
+              return (
+                <div
+                  key={pillar.id}
+                  className="rounded-[24px] border border-white/10 bg-[#0D1A10]/90 p-5 space-y-2.5"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="w-8 h-8 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-lime-400">
+                      <Icon className="w-4 h-4" />
+                    </div>
+                    <span className="text-[10px] font-mono text-emerald-300/80">
+                      {content.badge}
+                    </span>
+                  </div>
+                  <h3 className="text-sm font-bold text-white">{content.title}</h3>
+                  <p className="text-xs text-emerald-200/70 leading-relaxed">{content.desc}</p>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* 3. ZERO-FRICTION ONBOARDING + TIME & REQUIREMENTS */}
+        <section
+          id="onboarding"
+          className="rounded-[32px] border border-white/15 bg-[#0D1A10]/95 p-6 sm:p-8 space-y-6"
+        >
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <span className="text-[11px] font-mono uppercase tracking-widest text-lime-400">
+                {copy.onboardingEyebrow}
+              </span>
+              <h2 className="text-2xl font-bold text-white tracking-tight mt-1">
+                {copy.onboardingHeading}
+              </h2>
+            </div>
+            <div className="flex items-center gap-2.5">
+              <button
+                type="button"
+                onClick={onOpenCsvModal}
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-lime-400 hover:bg-lime-300 text-xs font-bold text-neutral-950 transition-all cursor-pointer"
+              >
+                <Upload className="w-3.5 h-3.5" />
+                <span>Try Your Own CSV</span>
+              </button>
+              <button
+                type="button"
+                onClick={onOpenSetupWizard}
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-semibold text-white transition-all cursor-pointer"
+              >
+                <span>Open Setup Wizard</span>
+              </button>
+            </div>
+          </div>
+
+          {/* 3 Setup Paths with Est. Time, Recommended & What You Need */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {SETUP_PATHS.map((path) => (
+              <div
+                key={path.id}
+                className={`p-5 rounded-2xl border flex flex-col justify-between gap-4 ${
+                  path.recommended
+                    ? 'bg-[#132516]/80 border-lime-400/35'
+                    : 'bg-black/25 border-white/10'
+                }`}
+              >
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between gap-2 flex-wrap">
+                    <span className="inline-flex items-center gap-1 text-[11px] font-mono text-emerald-200 bg-white/5 border border-white/10 px-2.5 py-1 rounded-full">
+                      <Clock className="w-3 h-3 text-lime-400" />
+                      <span>Est. {path.estimatedTime}</span>
+                    </span>
+                    {path.recommended && (
+                      <span className="inline-flex items-center gap-1 text-[10px] font-mono uppercase px-2 py-0.5 rounded-full bg-lime-400/15 text-lime-300 border border-lime-400/30">
+                        <Star className="w-2.5 h-2.5 fill-lime-400 text-lime-400" />
+                        <span>Recommended</span>
+                      </span>
+                    )}
+                  </div>
+
+                  <div>
+                    <h3 className="text-sm font-bold text-white">
+                      {isEli5 ? path.eli5Title : path.proTitle}
+                    </h3>
+                    <p className="text-xs text-emerald-200/70 mt-1 leading-relaxed">
+                      {isEli5 ? path.eli5Desc : path.proDesc}
+                    </p>
+                  </div>
+
+                  <div className="pt-2 border-t border-white/10 space-y-1.5">
+                    <div className="text-[10px] font-mono uppercase tracking-wider text-emerald-300/80">
+                      What you need ({path.cost})
+                    </div>
+                    <ul className="space-y-1">
+                      {path.needs.map((req) => (
+                        <li
+                          key={req}
+                          className="flex items-start gap-1.5 text-[11px] text-emerald-100/85"
+                        >
+                          <CheckCircle2 className="w-3.5 h-3.5 text-lime-400 flex-shrink-0 mt-0.5" />
+                          <span>{req}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* 3-Step Flow Summary */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2 border-t border-white/10">
+            {copy.onboardingSteps.map((step) => (
+              <div key={step.tag} className="p-4 rounded-2xl bg-black/20 border border-white/5 space-y-1.5">
+                <div className="text-[11px] font-mono text-lime-400">{step.tag}</div>
+                <h3 className="text-sm font-bold text-white">{step.title}</h3>
+                <p className="text-xs text-emerald-200/70 leading-relaxed">{step.desc}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* 4. CHERRY ON TOP: INTERACTIVE 4-THEME & 6-PAGE STORY PREVIEW */}
         <section id="preview" className="space-y-6">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div>
@@ -529,136 +707,6 @@ export function LandingPage({
                 </div>
               </div>
             </div>
-          </div>
-        </section>
-
-        {/* 3. 3-CARD CORE VALUE BENTO */}
-        <section id="features" className="space-y-6">
-          <div>
-            <span className="text-[11px] font-mono uppercase tracking-widest text-lime-400">
-              {copy.bentoEyebrow}
-            </span>
-            <h2 className="text-2xl sm:text-3xl font-bold text-white tracking-tight mt-1">
-              {copy.bentoHeading}
-            </h2>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {copy.bentoCards.map((card, idx) => {
-              const Icon = BENTO_ICONS[idx] || Lock;
-              return (
-                <div
-                  key={card.title}
-                  className="rounded-[28px] border border-white/10 bg-[#0D1A10]/95 p-6 sm:p-7 space-y-3"
-                >
-                  <div className="w-10 h-10 rounded-2xl bg-lime-400/15 border border-lime-400/30 flex items-center justify-center text-lime-400">
-                    <Icon className="w-5 h-5" />
-                  </div>
-                  <h3 className="text-lg font-bold text-white">{card.title}</h3>
-                  <p className="text-xs text-emerald-200/70 leading-relaxed">{card.desc}</p>
-                </div>
-              );
-            })}
-          </div>
-        </section>
-
-        {/* 4. ZERO-FRICTION ONBOARDING + TIME & REQUIREMENTS */}
-        <section
-          id="onboarding"
-          className="rounded-[32px] border border-white/15 bg-[#0D1A10]/95 p-6 sm:p-8 space-y-6"
-        >
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div>
-              <span className="text-[11px] font-mono uppercase tracking-widest text-lime-400">
-                {copy.onboardingEyebrow}
-              </span>
-              <h2 className="text-2xl font-bold text-white tracking-tight mt-1">
-                {copy.onboardingHeading}
-              </h2>
-            </div>
-            <div className="flex items-center gap-2.5">
-              <button
-                type="button"
-                onClick={onOpenCsvModal}
-                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-lime-400 hover:bg-lime-300 text-xs font-bold text-neutral-950 transition-all cursor-pointer"
-              >
-                <Upload className="w-3.5 h-3.5" />
-                <span>Try Your Own CSV</span>
-              </button>
-              <button
-                type="button"
-                onClick={onOpenSetupWizard}
-                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-semibold text-white transition-all cursor-pointer"
-              >
-                <span>Open Setup Wizard</span>
-              </button>
-            </div>
-          </div>
-
-          {/* 3 Setup Paths with Est. Time, Recommended & What You Need */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {SETUP_PATHS.map((path) => (
-              <div
-                key={path.id}
-                className={`p-5 rounded-2xl border flex flex-col justify-between gap-4 ${
-                  path.recommended
-                    ? 'bg-[#132516]/80 border-lime-400/35'
-                    : 'bg-black/25 border-white/10'
-                }`}
-              >
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between gap-2 flex-wrap">
-                    <span className="inline-flex items-center gap-1 text-[11px] font-mono text-emerald-200 bg-white/5 border border-white/10 px-2.5 py-1 rounded-full">
-                      <Clock className="w-3 h-3 text-lime-400" />
-                      <span>Est. {path.estimatedTime}</span>
-                    </span>
-                    {path.recommended && (
-                      <span className="inline-flex items-center gap-1 text-[10px] font-mono uppercase px-2 py-0.5 rounded-full bg-lime-400/15 text-lime-300 border border-lime-400/30">
-                        <Star className="w-2.5 h-2.5 fill-lime-400 text-lime-400" />
-                        <span>Recommended</span>
-                      </span>
-                    )}
-                  </div>
-
-                  <div>
-                    <h3 className="text-sm font-bold text-white">
-                      {isGenz ? path.genzTitle : path.proTitle}
-                    </h3>
-                    <p className="text-xs text-emerald-200/70 mt-1 leading-relaxed">
-                      {isGenz ? path.genzDesc : path.proDesc}
-                    </p>
-                  </div>
-
-                  <div className="pt-2 border-t border-white/10 space-y-1.5">
-                    <div className="text-[10px] font-mono uppercase tracking-wider text-emerald-300/80">
-                      What you need ({path.cost})
-                    </div>
-                    <ul className="space-y-1">
-                      {path.needs.map((req) => (
-                        <li
-                          key={req}
-                          className="flex items-start gap-1.5 text-[11px] text-emerald-100/85"
-                        >
-                          <CheckCircle2 className="w-3.5 h-3.5 text-lime-400 flex-shrink-0 mt-0.5" />
-                          <span>{req}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-
-          {/* 3-Step Flow Summary */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2 border-t border-white/10">
-            {copy.onboardingSteps.map((step) => (
-              <div key={step.tag} className="p-4 rounded-2xl bg-black/20 border border-white/5 space-y-1.5">
-                <div className="text-[11px] font-mono text-lime-400">{step.tag}</div>
-                <h3 className="text-sm font-bold text-white">{step.title}</h3>
-                <p className="text-xs text-emerald-200/70 leading-relaxed">{step.desc}</p>
-              </div>
-            ))}
           </div>
         </section>
 

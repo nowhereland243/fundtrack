@@ -12,7 +12,8 @@ const COPY_TONE_STORAGE_KEY = 'fundtrack_copy_tone';
 export function getInitialCopyTone() {
   try {
     const saved = window.localStorage.getItem(COPY_TONE_STORAGE_KEY);
-    if (saved === 'pro' || saved === 'genz') return saved;
+    if (saved === 'eli5' || saved === 'genz') return 'eli5';
+    if (saved === 'pro') return 'pro';
   } catch {
     // Ignore storage errors in restricted environments
   }
@@ -20,7 +21,7 @@ export function getInitialCopyTone() {
 }
 
 export function saveCopyTone(tone) {
-  const valid = tone === 'genz' ? 'genz' : 'pro';
+  const valid = tone === 'eli5' || tone === 'genz' ? 'eli5' : 'pro';
   try {
     window.localStorage.setItem(COPY_TONE_STORAGE_KEY, valid);
   } catch {
@@ -37,7 +38,7 @@ export const HERO_COMMAND_TABS = [
     command:
       'git clone https://github.com/nowhereland243/fundtrack.git && cd fundtrack && cp .env.example .env && docker compose up --build',
     caption: 'Boots the React SPA, Python analytics API, and persistent local volume at localhost:8080.',
-    captionGenz: 'One command that spins up your own private money dashboard on your laptop at localhost:8080.',
+    captionEli5: 'One copy-paste command that parks your entire money tracker on your own laptop at localhost:8080.',
     docsUrl: `${GITHUB_REPO_URL}#option-b-docker-compose-full-stack-in--2-minutes`,
   },
   {
@@ -46,7 +47,7 @@ export const HERO_COMMAND_TABS = [
     badge: '~3 min · No Card',
     command: 'npx wrangler pages deploy frontend/dist --project-name fundtrack',
     caption: 'Deploy to Cloudflare Pages + KV or Vercel + Turso for $0/month with Bearer API protection.',
-    captionGenz: 'Host it free in the cloud ($0/mo, no credit card needed) so you can check your spending from your phone.',
+    captionEli5: 'Puts your private dashboard on your own $0/month cloud (no credit card) so it runs 24/7.',
     docsUrl: DEPLOY_GUIDE_URL,
   },
   {
@@ -55,7 +56,7 @@ export const HERO_COMMAND_TABS = [
     badge: 'Privacy-First',
     command: 'python3 -m mcp_server.server --transport stdio --privacy-mode privacy_first',
     caption: 'Exposes 6 deterministic financial tools to Claude Desktop, Claude.ai, and ChatGPT MCP.',
-    captionGenz: 'Lets Claude or ChatGPT answer questions about your spending without ever seeing your bank logins.',
+    captionEli5: 'Lets Claude or ChatGPT roast your coffee habit without ever seeing your bank password.',
     docsUrl: MCP_GUIDE_URL,
   },
   {
@@ -64,8 +65,109 @@ export const HERO_COMMAND_TABS = [
     badge: '~10 sec · Offline',
     command: 'python3 ingestion/onboard.py && python3 ingestion/sync_pipeline.py',
     caption: 'Ingest Chase, Amex, BoA, or generic CSVs offline — or drop a CSV right in your browser above.',
-    captionGenz: 'Download a CSV from your bank app and drop it right here. Nothing leaves your browser tab.',
+    captionEli5: 'Export a CSV from your bank and drop it right here. Zero servers, zero uploads, 100% yours.',
     docsUrl: `${GITHUB_REPO_URL}#3-path-bank-onboarding-comparison`,
+  },
+];
+
+export const CORE_PILLARS = [
+  {
+    rank: '01',
+    id: 'security',
+    pro: {
+      badge: '#1 Data Sovereignty',
+      title: '100% Data Sovereignty & Zero Telemetry',
+      desc: 'Your ledger lives as portable JSON on your device or your own private cloud. Fail-closed Bearer auth, strict CSP headers, CodeQL SAST, and OpenSSF 5.7 — zero SaaS lock-in.',
+    },
+    eli5: {
+      badge: '#1 Nobody Touches Your Stuff',
+      title: '100% Yours. Zero Creepy Spying.',
+      desc: 'Other apps sell your burrito history to advertisers. Here, your data stays on your own browser, laptop, or private cloud. We literally cannot see it even if we tried.',
+    },
+  },
+  {
+    rank: '02',
+    id: 'automation',
+    pro: {
+      badge: '#2 Automated Pipeline',
+      title: 'Set Once, Automated Forever',
+      desc: 'Connect Plaid, SimpleFIN, or local CSV once. Daily sync, transfer exclusion, deduplication, and rule-based + optional AI categorization run automatically.',
+    },
+    eli5: {
+      badge: '#2 Lazy Mode Approved',
+      title: 'Set It Once. Never Touch a Spreadsheet Again.',
+      desc: 'Hook it up one time and forget about it. It grabs new transactions, hides boring credit-card autopays, and sorts your groceries from your late-night tacos automatically.',
+    },
+  },
+  {
+    rank: '03',
+    id: 'cloud247',
+    pro: {
+      badge: '#3 Always-On Private Cloud',
+      title: 'Easy Deploy & Your Own 24/7 Cloud',
+      desc: 'Boot in ~2–3 minutes on Cloudflare Pages + KV, Vercel + Turso, or Docker + Tailscale. Always-on 24/7 private access that never sleeps.',
+    },
+    eli5: {
+      badge: '#3 Open 24/7 Like a Waffle House',
+      title: 'Your Own Private Cloud That Never Sleeps',
+      desc: 'Takes ~3 minutes to put on your own free cloud (or paste our prompt into an AI agent to do it for you). Check your money at 3 AM from anywhere — zero sleep-mode delays.',
+    },
+  },
+  {
+    rank: '04',
+    id: 'free',
+    pro: {
+      badge: '#4 Free & Accessible',
+      title: 'Built for Everyone · 100% Free ($0)',
+      desc: 'Zero coding required for in-browser CSV trial. MIT-licensed open source with $0/month cloud tiers — no credit card and no surprise paywalls.',
+    },
+    eli5: {
+      badge: '#4 Actually Free ($0)',
+      title: 'Zero Coding Needed. Zero Paywalls.',
+      desc: 'Not a programmer? Just drag your bank CSV into the browser. No "7-day free trial then $15/mo" traps — it is $0 forever, even without a credit card.',
+    },
+  },
+  {
+    rank: '05',
+    id: 'mobile',
+    pro: {
+      badge: '#5 Mobile-Ready',
+      title: 'Access Anywhere on Any Phone',
+      desc: 'Responsive dark UI built for mobile browsers on the go, complete with a 1-tap Hide $ privacy toggle for public spaces.',
+    },
+    eli5: {
+      badge: '#5 Phone-Friendly',
+      title: 'Check It on Your Phone (With a Panic-Hide Button)',
+      desc: 'Works cleanly on iPhone and Android browsers. Standing in line at Target? One tap hides all dollar amounts so nobody peeking over your shoulder sees your balance.',
+    },
+  },
+  {
+    rank: '06',
+    id: 'design',
+    pro: {
+      badge: '#6 Modern Craft',
+      title: 'Modern Design That Feels Calm',
+      desc: 'A refined cherry on top: 4 modern dark palettes and 6 focused chapters replace cluttered 1990s accounting tables.',
+    },
+    eli5: {
+      badge: '#6 Eye Candy (Bonus)',
+      title: 'Pretty Enough That You Will Actually Open It',
+      desc: 'The cherry on top: 4 clean dark themes and 6 calm screens instead of depressing beige spreadsheets that feel like doing your taxes.',
+    },
+  },
+  {
+    rank: '07',
+    id: 'ai',
+    pro: {
+      badge: '#7 AI Ready',
+      title: 'Works With Claude & ChatGPT',
+      desc: 'Native fundtrack-mcp server (default redacted privacy_first mode) plus 1-click Ask Claude / GPT zero-PII prompt exports.',
+    },
+    eli5: {
+      badge: '#7 AI Bestie',
+      title: 'Chat With Claude or ChatGPT Safely',
+      desc: 'One click copies a scrubbed summary (no bank names or account numbers) so AI can tell you where your money went without oversharing.',
+    },
   },
 ];
 
@@ -76,9 +178,9 @@ export const SETUP_PATHS = [
     estimatedTime: '~10 seconds',
     cost: '$0 forever',
     proTitle: 'In-Browser CSV Trial',
-    genzTitle: 'Drag & Drop Bank CSV',
+    eli5Title: 'Drag & Drop Bank CSV',
     proDesc: 'Drop Chase, Amex, BoA, or generic CSVs directly into your browser. Zero installs, zero uploads, 100% data sovereignty.',
-    genzDesc: 'Export your card statement as a .csv and drop it right here. Zero coding, zero signups, zero sketchy uploads.',
+    eli5Desc: 'Export a .csv from your bank app and drop it here. Zero coding, zero signups, zero sketchy uploads.',
     needs: [
       'Any bank or credit card .csv export',
       'Zero installs, zero signups, zero uploads',
@@ -90,9 +192,9 @@ export const SETUP_PATHS = [
     estimatedTime: '~3 minutes',
     cost: '$0/mo · No card',
     proTitle: 'Free Private Cloud',
-    genzTitle: 'Your Own Free Cloud App',
-    proDesc: 'Deploy to Cloudflare Pages + KV or Vercel + Turso with fail-closed Bearer auth. Full-featured, never sleeps.',
-    genzDesc: 'Put your own private money app online for $0/month (no credit card). Or copy our AI prompt and let Claude/Cursor build it.',
+    eli5Title: 'Your Own 24/7 Free Cloud',
+    proDesc: 'Deploy to Cloudflare Pages + KV or Vercel + Turso with fail-closed Bearer auth. Full-featured, 24/7 always-on.',
+    eli5Desc: 'Put your own private money app online for $0/month (no credit card). Or copy our AI prompt and let Claude/Cursor build it.',
     needs: [
       'Free GitHub account',
       'Free Cloudflare or Vercel + Turso account',
@@ -105,9 +207,9 @@ export const SETUP_PATHS = [
     estimatedTime: '~2 minutes',
     cost: '$0 · On your device',
     proTitle: 'Local Docker Stack',
-    genzTitle: 'Run on Your Own Laptop',
+    eli5Title: 'Run on Your Own Laptop',
     proDesc: 'Full React SPA + Python ETL + persistent rules API on your Mac/Linux host or home server + Tailscale HTTPS.',
-    genzDesc: 'Keep 100% of your files on your own Mac or home PC. Optionally connect Tailscale so you can peek from your phone.',
+    eli5Desc: 'Keep 100% of your files on your own Mac or home PC. Optionally connect Tailscale so you can peek from your phone.',
     needs: [
       'Docker Desktop + Git installed',
       'Optional: Tailscale (free) for private phone access',
@@ -117,15 +219,17 @@ export const SETUP_PATHS = [
 
 export const LANDING_COPY = {
   pro: {
-    eyebrow: '100% Data Sovereignty · Local-First · OpenSSF 5.7 · MIT',
+    eyebrow: '100% Data Sovereignty · Automated · $0 Free Cloud · MIT',
     heroTitleLead: 'Own your spending clarity.',
     heroTitleHighlight: '100% data sovereignty.',
     heroSubtitle:
-      'A calm 6-chapter financial intelligence app where 100% of your data stays in your hands — on portable JSON, local Docker, or $0 private cloud — with native Claude & ChatGPT MCP tools.',
+      'Set it once and let it run 24/7 on your own $0 private cloud or local Docker — 100% free, mobile-ready, and built to work safely with Claude & ChatGPT.',
     ctaDemo: 'Launch Live Demo',
     ctaCsv: 'Try Your Own CSV (100% In-Browser)',
     wizardLink: 'Open Setup Wizard & AI Deploy Prompts',
-    previewEyebrow: 'Interactive Architecture Preview',
+    pillarsEyebrow: 'Ranked by What Matters Most',
+    pillarsHeading: 'Security first. Automation second. Design as the cherry on top.',
+    previewEyebrow: 'The Cherry on Top · Interactive Preview',
     previewHeading: '4 Modern Dark Palettes. 6 Calm Chapters.',
     chapters: {
       pulse: {
@@ -159,22 +263,6 @@ export const LANDING_COPY = {
           'Search every transaction, tag Life Moments (one-offs vs. everyday), export formula-safe CSVs, or reclassify merchants across all 6 chapters.',
       },
     },
-    bentoEyebrow: 'Built for Data Sovereignty & Speed',
-    bentoHeading: 'Everything you need, 100% in your hands.',
-    bentoCards: [
-      {
-        title: '100% Data Sovereignty & Audited Security',
-        desc: 'Your ledger stays as portable JSON on your machine or private cloud. Fail-closed Bearer auth, strict CSP headers, and zero third-party telemetry.',
-      },
-      {
-        title: '6-Page Story Architecture',
-        desc: 'From Pulse and Paycheck Sankey to Habits, Recurring Bills, 1Y–10Y Future, and Receipts with instant spike attribution and inline rules.',
-      },
-      {
-        title: 'Privacy-First AI MCP',
-        desc: 'Connect Claude or ChatGPT via fundtrack-mcp in redacted privacy_first mode, or export a 1-click zero-PII prompt pack.',
-      },
-    ],
     onboardingEyebrow: 'Zero-Friction Onboarding',
     onboardingHeading: 'Pick your path — clear time & setup requirements',
     onboardingSteps: [
@@ -190,87 +278,73 @@ export const LANDING_COPY = {
       },
       {
         tag: '03 / OWN IT',
-        title: '$0 Cloud or Claude / GPT MCP',
+        title: '24/7 $0 Cloud or Claude / GPT MCP',
         desc: 'Keep 100% ownership on Cloudflare KV, Vercel + Turso, or Docker, and query via MCP safely.',
       },
     ],
   },
-  genz: {
-    eyebrow: 'Zero Sketchy Uploads · 100% Yours · Free & Open Source',
-    heroTitleLead: 'Stop wondering where your paycheck went.',
-    heroTitleHighlight: 'Your money, your device.',
+  eli5: {
+    eyebrow: 'Zero Spying · Free Forever ($0) · Runs 24/7 on Your Own Cloud',
+    heroTitleLead: 'Where did my paycheck go?',
+    heroTitleHighlight: 'Find out without selling your soul.',
     heroSubtitle:
-      'No bank-login middlemen selling your data. Drop a bank CSV right in your browser in 10 seconds, see why your spending spiked, and roast your subscriptions with Claude or ChatGPT safely.',
-    ctaDemo: 'Play With Live Demo',
-    ctaCsv: 'Drop Your Bank CSV (Stays on Your Device)',
-    wizardLink: 'Need help? Open Easy Setup Guide & AI Prompts',
-    previewEyebrow: 'Vibe Check Your Spending',
-    previewHeading: '4 Clean Dark Themes. 6 No-BS Money Views.',
+      'Think of this like your own private money robot: set it up once, it runs 24/7 for $0, works on your phone, and lets Claude or ChatGPT explain your spending without seeing your bank logins.',
+    ctaDemo: 'Play With Fake Money Demo',
+    ctaCsv: 'Drop My Bank CSV (Never Leaves Browser)',
+    wizardLink: 'Help! Show me the easiest way to set this up',
+    pillarsEyebrow: 'Why This Exists (In Plain English)',
+    pillarsHeading: 'Your privacy is #1. Being pretty is just a nice bonus.',
+    previewEyebrow: 'Bonus Eye Candy · Interactive Preview',
+    previewHeading: '4 Dark Themes. 6 No-Headache Screens.',
     chapters: {
       pulse: {
-        headline: 'The 10-second vibe check on your money',
+        headline: 'The 10-second report card on your money',
         description:
-          'One clean 0–100 score, how many months your savings could carry you, and instant callouts when a category randomly spikes >=25%.',
+          'One simple 0–100 score, how many months your emergency cash lasts, and big friendly flags whenever you accidentally spent >=25% more than usual.',
       },
       cashflow: {
-        headline: 'Where your paycheck actually disappears',
+        headline: 'Watch your paycheck split into buckets',
         description:
-          'A visual money flow showing rent/bills vs. fun spending vs. savings — plus a Hide $ button so nobody peeking at your screen sees numbers.',
+          'A visual flow showing bills vs. fun stuff vs. savings — plus a Hide $ panic button so nobody sitting next to you can see your numbers.',
       },
       habits: {
-        headline: 'Your $6 coffees & late-night DoorDash, exposed',
+        headline: 'Your $6 coffees & 11 PM DoorDash, busted',
         description:
-          'See which days of the week you spend most, what those "tiny" under-$25 purchases add up to per year, and groceries vs. takeout.',
+          'See which days of the week drain your wallet, what all those tiny under-$25 purchases add up to in a year, and groceries vs. takeout.',
       },
       bills: {
-        headline: 'Catch sneaky subscriptions & price hikes',
+        headline: 'Catch sneaky subscriptions & silent price hikes',
         description:
-          'Finds every recurring charge automatically, flags when an app quietly raised your price, and spots duplicate subscriptions.',
+          'Finds every monthly bill automatically, yells at apps that quietly raised your price, and spots duplicate subscriptions you forgot to cancel.',
       },
       future: {
         headline: 'What skipping that impulse buy turns into',
         description:
-          'Slide a few spending tweaks and watch what that money grows into in 1, 5, or 10 years — even translated into hours of your life.',
+          'Drag a few sliders and see what your saved cash grows into in 1, 5, or 10 years — even translated into hours of your life.',
       },
       receipts: {
         headline: 'Every receipt, searchable in 1 click',
         description:
-          'Tag one-off trips so they do not wreck your monthly average, fix wrong categories in one tap, and download clean spreadsheets.',
+          'Tag one-off vacations so they do not ruin your monthly average, fix wrong categories in one tap, and download clean spreadsheets.',
       },
     },
-    bentoEyebrow: 'Why People Switch to FundTrack',
-    bentoHeading: 'Zero corporate creepiness. 100% in your control.',
-    bentoCards: [
-      {
-        title: 'Your Data Never Leaves Your Hands',
-        desc: 'No sketchy fintech selling your purchase history. Everything lives on your browser, your laptop, or your own free private cloud.',
-      },
-      {
-        title: '6 Clean Views Instead of 50 Ugly Tables',
-        desc: 'Built like a modern app you actually want to open: clean rings, virtual cards, and zero confusing Wall Street jargon.',
-      },
-      {
-        title: 'Ask Claude or ChatGPT Without Oversharing',
-        desc: 'One click copies a scrubbed summary (no bank names or account numbers) so AI can give real advice without seeing your private info.',
-      },
-    ],
-    onboardingEyebrow: 'Super Easy Setup',
-    onboardingHeading: 'How fast do you want to start? (No tech degree needed)',
+    onboardingEyebrow: 'Stupid-Simple Setup',
+    onboardingHeading: 'How fast do you want to start? (Zero tech degree required)',
     onboardingSteps: [
       {
         tag: 'STEP 1 · 10 SEC',
-        title: 'Download a CSV from Your Bank',
-        desc: 'Open Chase, Amex, or BoA, hit Export CSV, and drop it here. It never leaves your browser tab.',
+        title: 'Grab a CSV From Your Bank',
+        desc: 'Log into Chase, Amex, or BoA, click Export CSV, and drop it here. Nothing ever leaves your browser tab.',
       },
       {
         tag: 'STEP 2 · INSTANT',
         title: 'See What Actually Happened',
-        desc: 'Spot your top spending spikes, little daily taps, and sneaky subscriptions right away.',
+        desc: 'Spot your top spending spikes, tiny daily leaks, and forgotten subscriptions immediately.',
       },
       {
         tag: 'STEP 3 · OPTIONAL',
-        title: 'Keep It Forever for $0',
-        desc: 'Copy our pre-written prompt into Claude Code or Cursor and let the AI set up your free private cloud in 3 mins.',
+        title: 'Park It on Your Own 24/7 Cloud ($0)',
+        desc: 'Copy our magic prompt into Claude Code or Cursor and let the AI set up your free private cloud in ~3 minutes.',
       },
     ],
   },
