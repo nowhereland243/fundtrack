@@ -5,9 +5,9 @@
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/nowhereland243/fundtrack/badge)](https://scorecard.dev/viewer/?uri=github.com/nowhereland243/fundtrack)
 [![License: MIT](https://img.shields.io/badge/License-MIT-a3e635.svg)](LICENSE)
 
-**Local-First Private Financial Intelligence · 6-Page Story UI · 4 Luxury Palettes · GPT / Claude Finance Integration**
+**Local-First Private Financial Intelligence · 6-Page Story UI · Modern Design · GPT / Claude Finance Integration**
 
-FundTrack is an open-source, self-hostable personal spending analytics platform built for founders, engineers, and privacy-conscious households. It combines a pluggable zero-lock-in bank ingestion pipeline, config-driven categorization with optional Gemini AI enrichment, a calm 6-chapter dark-luxury React interface, and native AI connectors (`fundtrack-mcp` + 1-click redacted prompt exports) for Claude and ChatGPT.
+FundTrack is an open-source, self-hostable personal spending analytics platform built for founders, engineers, and privacy-conscious households. It combines a pluggable zero-lock-in bank ingestion pipeline, config-driven categorization with optional Gemini AI enrichment, a calm 6-chapter modern dark React interface, and native AI connectors (`fundtrack-mcp` + 1-click redacted prompt exports) for Claude and ChatGPT.
 
 ![FundTrack Pulse — Forest Emerald](docs/images/hero-pulse-forest.png)
 
@@ -20,7 +20,7 @@ FundTrack is an open-source, self-hostable personal spending analytics platform 
 ## Why FundTrack?
 
 - **Local-First & Zero Lock-In**: Your ledger stays as portable JSON on your machine, private cloud KV/SQLite, or home Docker volume—never trapped in a proprietary SaaS database.
-- **6-Page Story Architecture & 4 Luxury Palettes**: Navigate effortlessly across **Pulse**, **Cashflow**, **Habits**, **Bills & Cards**, **Future**, and **Receipts**, with instant switching between **Forest Emerald**, **Starry Night Blue**, **Pure Obsidian**, and **Champagne Noir**—all with Concept A `6px` Ice Emerald donut rings and dynamic virtual wallet cards.
+- **6-Page Story Architecture & Modern Design**: Navigate effortlessly across **Pulse**, **Cashflow**, **Habits**, **Bills & Cards**, **Future**, and **Receipts**, with 4 built-in dark themes (**Forest Emerald**, **Starry Night Blue**, **Pure Obsidian**, and **Champagne Noir**), crisp `6px` donut rings, and dynamic virtual wallet cards.
 - **Young-Adult Spending Intelligence (Spending v1)**: Built-in **Month Pace** (flex burn-down), **Spending Rhythm** (1M calendar heatmap / 7-day average bars), **Little Taps (`<$25`)**, **Quiet Price Hikes & Dynamic Overlaps**, **One-Offs vs. Everyday** (`Tag Moment`), **Where Every Paycheck Goes** (4-bucket Sankey + `Hide $` toggle), **Money Pulse (`0–100`)**, **What This Turns Into** (1Y–10Y compound curves), and **30s Monthly Check-In**—with zero guessed external credit scores.
 - **At-a-Glance Spike Attribution**: Instant baseline delta pills (`≥25%` vs. full-horizon monthly average), inline Top-4 merchant driver accordions, and one-click deep-links straight into the filtered `Receipts` ledger with persistent inline reclassification.
 - **AI Finance Ready (Without Leaking Raw PII)**: Query your live finances inside **Claude** or **ChatGPT** via `fundtrack-mcp` (default `privacy_first` aggregated mode or opt-in `forensic` drill-down), or export a compact zero-PII prompt pack in one click.
