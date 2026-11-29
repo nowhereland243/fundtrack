@@ -426,8 +426,8 @@ export const LANDING_COPY = {
   },
   eli5: {
     eyebrow: 'All Your Cards Together · BYO-API AI Agents · Free Forever ($0)',
-    heroTitleLead: '5, 10, or 20+ cards. Clean, verified, on autopilot.',
-    heroTitleHighlight: "What your bank's app can never do.",
+    heroTitleLead: 'All your credit cards in one place',
+    heroTitleHighlight: 'to track what you are selling your soul for.',
     heroSubtitle:
       'Takes messy bank statements from every card you own and turns them into crystal-clear records — plus optional AI agents using whichever API key you pick (Gemini, Claude, or ChatGPT), 100% under your control.',
     ctaDemo: 'Try Interactive Demo',

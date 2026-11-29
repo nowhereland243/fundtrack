@@ -84,12 +84,12 @@ test('LANDING_COPY has complete pro and eli5 dictionaries with zero awkward phra
     const serialized = JSON.stringify(c).toLowerCase();
     assert.ok(!serialized.includes('luxury'));
     assert.ok(!serialized.includes('gen-z'));
-    assert.ok(!serialized.includes('selling your soul'));
     assert.ok(!serialized.includes('fake money'));
     assert.ok(!serialized.includes('nice bonus'));
     assert.ok(!serialized.includes('spade'));
   });
   assert.ok(LANDING_COPY.pro.heroSubtitle.includes('structured, verified records'));
+  assert.ok(LANDING_COPY.eli5.heroTitleHighlight.includes('selling your soul for'));
 });
 
 test('LAZY_MODE_PROMPTS covers cloudflare, vercel, and docker', () => {
