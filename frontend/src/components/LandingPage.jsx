@@ -535,12 +535,12 @@ export function LandingPage({
     <div className="min-h-screen text-slate-100 flex flex-col antialiased selection:bg-lime-400 selection:text-neutral-950 relative overflow-x-hidden">
       {/* Top Navbar */}
       <header className="sticky top-0 z-40 w-full border-b border-white/10 bg-[#08120A]/90 backdrop-blur-xl">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5">
-            <span className="font-extrabold tracking-tight text-white text-xl sm:text-2xl font-sans">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-2 sm:gap-3">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <span className="font-extrabold tracking-tight text-white text-base sm:text-2xl font-sans">
               FUNDTRACK
             </span>
-            <span className="text-[10px] uppercase font-mono tracking-widest px-2.5 py-0.5 rounded-full bg-white/10 text-lime-300 border border-white/15">
+            <span className="hidden sm:inline-block text-[10px] uppercase font-mono tracking-widest px-2.5 py-0.5 rounded-full bg-white/10 text-lime-300 border border-white/15">
               v1.0.0
             </span>
           </div>
@@ -569,18 +569,18 @@ export function LandingPage({
             </a>
           </nav>
 
-          <div className="flex items-center gap-2 sm:gap-2.5">
+          <div className="flex items-center gap-1.5 sm:gap-2.5 flex-shrink-0">
             {/* Dev Mode vs Like I'm 5 Copy Tone Switcher */}
             {onChangeCopyTone && (
               <div
-                className="flex items-center p-0.5 rounded-xl bg-white/5 border border-white/15 text-[11px] font-semibold"
+                className="flex items-center p-0.5 rounded-xl bg-white/5 border border-white/15 text-[10px] sm:text-[11px] font-semibold"
                 role="group"
                 aria-label="Language style toggle"
               >
                 <button
                   type="button"
                   onClick={() => onChangeCopyTone('pro')}
-                  className={`px-2.5 py-1.5 rounded-lg transition-all cursor-pointer whitespace-nowrap ${
+                  className={`px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-lg transition-all cursor-pointer whitespace-nowrap ${
                     !isEli5
                       ? 'bg-lime-400 text-neutral-950 font-bold'
                       : 'text-emerald-200/70 hover:text-white'
@@ -591,7 +591,7 @@ export function LandingPage({
                 <button
                   type="button"
                   onClick={() => onChangeCopyTone('eli5')}
-                  className={`px-2.5 py-1.5 rounded-lg transition-all cursor-pointer whitespace-nowrap ${
+                  className={`px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-lg transition-all cursor-pointer whitespace-nowrap ${
                     isEli5
                       ? 'bg-lime-400 text-neutral-950 font-bold'
                       : 'text-emerald-200/70 hover:text-white'
@@ -634,9 +634,10 @@ export function LandingPage({
             <button
               type="button"
               onClick={() => onLaunchDemo('pulse')}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-lime-400 hover:bg-lime-300 text-xs font-bold text-neutral-950 transition-all cursor-pointer"
+              className="inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-xl bg-lime-400 hover:bg-lime-300 text-[11px] sm:text-xs font-bold text-neutral-950 whitespace-nowrap transition-all cursor-pointer"
             >
-              <span>Launch Demo</span>
+              <span className="sm:hidden">Demo</span>
+              <span className="hidden sm:inline">Launch Demo</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </button>
           </div>
