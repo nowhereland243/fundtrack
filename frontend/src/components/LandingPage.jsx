@@ -30,10 +30,11 @@ import { FUNDTRACK_THEMES } from '../data/themes';
 import {
   HERO_COMMAND_TABS,
   CORE_PILLARS,
+  BANK_CONNECTIONS,
+  SAFETY_CERTIFICATIONS,
   SETUP_PATHS,
   LANDING_COPY,
   GITHUB_REPO_URL,
-  SECURITY_URL,
 } from '../data/onboardingConfig';
 
 const CHAPTER_META = [
@@ -118,6 +119,107 @@ const PILLAR_ICONS = {
   design: Layers,
   ai: Bot,
 };
+
+function renderConnectionLogo(id) {
+  if (id === 'plaid') {
+    // Iconic woven 4-diamond Plaid-inspired mark
+    return (
+      <svg viewBox="0 0 36 36" className="w-9 h-9" aria-hidden="true">
+        <rect width="36" height="36" rx="10" fill="rgba(163, 230, 53, 0.12)" stroke="rgba(163, 230, 53, 0.35)" />
+        <path
+          d="M18 7l5 5-5 5-5-5 5-5zm-6 6l5 5-5 5-5-5 5-5zm12 0l5 5-5 5-5-5 5-5zm-6 6l5 5-5 5-5-5 5-5z"
+          fill="none"
+          stroke="#A3E635"
+          strokeWidth="1.8"
+          strokeLinejoin="round"
+        />
+      </svg>
+    );
+  }
+  if (id === 'simplefin') {
+    // Bridge-node emblem for SimpleFIN Bridge
+    return (
+      <svg viewBox="0 0 36 36" className="w-9 h-9" aria-hidden="true">
+        <rect width="36" height="36" rx="10" fill="rgba(56, 189, 248, 0.12)" stroke="rgba(56, 189, 248, 0.35)" />
+        <path
+          d="M8 22c3.5-6 16.5-6 20 0M10 22v4M26 22v4M18 17v9"
+          fill="none"
+          stroke="#38BDF8"
+          strokeWidth="2"
+          strokeLinecap="round"
+        />
+        <circle cx="18" cy="12" r="2.2" fill="#38BDF8" />
+      </svg>
+    );
+  }
+  // Shielded CSV file mark
+  return (
+    <svg viewBox="0 0 36 36" className="w-9 h-9" aria-hidden="true">
+      <rect width="36" height="36" rx="10" fill="rgba(74, 222, 128, 0.12)" stroke="rgba(74, 222, 128, 0.35)" />
+      <path
+        d="M12 9h8l5 5v13a2 2 0 0 1-2 2H12a2 2 0 0 1-2-2V11a2 2 0 0 1 2-2z"
+        fill="none"
+        stroke="#4ADE80"
+        strokeWidth="1.8"
+        strokeLinejoin="round"
+      />
+      <path d="M14 19h8M14 23h5" stroke="#4ADE80" strokeWidth="1.8" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+function renderSafetyLogo(id) {
+  if (id === 'openssf') {
+    return (
+      <svg viewBox="0 0 32 32" className="w-8 h-8 flex-shrink-0" aria-hidden="true">
+        <circle cx="16" cy="16" r="14" fill="rgba(163, 230, 53, 0.12)" stroke="rgba(163, 230, 53, 0.4)" />
+        <path d="M16 7l7 3v5c0 4.5-3 8.2-7 9.8-4-1.6-7-5.3-7-9.8v-5l7-3z" fill="none" stroke="#A3E635" strokeWidth="1.7" />
+        <path d="M13 16l2 2 4-4" fill="none" stroke="#A3E635" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    );
+  }
+  if (id === 'codeql') {
+    return (
+      <svg viewBox="0 0 32 32" className="w-8 h-8 flex-shrink-0" aria-hidden="true">
+        <circle cx="16" cy="16" r="14" fill="rgba(56, 189, 248, 0.12)" stroke="rgba(56, 189, 248, 0.4)" />
+        <path d="M12 12l-4 4 4 4M20 12l4 4-4 4M17.5 10l-3 12" fill="none" stroke="#38BDF8" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    );
+  }
+  if (id === 'ci') {
+    return (
+      <svg viewBox="0 0 32 32" className="w-8 h-8 flex-shrink-0" aria-hidden="true">
+        <circle cx="16" cy="16" r="14" fill="rgba(74, 222, 128, 0.12)" stroke="rgba(74, 222, 128, 0.4)" />
+        <circle cx="16" cy="16" r="6" fill="none" stroke="#4ADE80" strokeWidth="1.8" />
+        <path d="M13.5 16l1.8 1.8 3.4-3.6" fill="none" stroke="#4ADE80" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    );
+  }
+  if (id === 'owasp') {
+    return (
+      <svg viewBox="0 0 32 32" className="w-8 h-8 flex-shrink-0" aria-hidden="true">
+        <circle cx="16" cy="16" r="14" fill="rgba(45, 212, 191, 0.12)" stroke="rgba(45, 212, 191, 0.4)" />
+        <rect x="10.5" y="14.5" width="11" height="8" rx="2" fill="none" stroke="#2DD4BF" strokeWidth="1.7" />
+        <path d="M13 14.5v-2.2a3 3 0 0 1 6 0v2.2" fill="none" stroke="#2DD4BF" strokeWidth="1.7" strokeLinecap="round" />
+      </svg>
+    );
+  }
+  if (id === 'csp') {
+    return (
+      <svg viewBox="0 0 32 32" className="w-8 h-8 flex-shrink-0" aria-hidden="true">
+        <circle cx="16" cy="16" r="14" fill="rgba(129, 140, 248, 0.12)" stroke="rgba(129, 140, 248, 0.4)" />
+        <path d="M10 11h12v10H10z" fill="none" stroke="#818CF8" strokeWidth="1.7" strokeLinejoin="round" />
+        <path d="M14 15l2 2 3-3" fill="none" stroke="#818CF8" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    );
+  }
+  return (
+    <svg viewBox="0 0 32 32" className="w-8 h-8 flex-shrink-0" aria-hidden="true">
+      <circle cx="16" cy="16" r="14" fill="rgba(226, 232, 240, 0.1)" stroke="rgba(226, 232, 240, 0.35)" />
+      <path d="M10 21V11l4 4 4-4v10M21 11v10" fill="none" stroke="#E2E8F0" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
 
 const HABITS_HEATMAP_CELLS = [
   1, 2, 0, 3, 2, 4, 3,
@@ -554,25 +656,38 @@ export function LandingPage({
             {copy.heroSubtitle}
           </p>
 
-          {/* Dual Primary CTAs */}
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-3.5 pt-1">
-            <button
-              type="button"
-              onClick={() => onLaunchDemo('pulse')}
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl bg-lime-400 hover:bg-lime-300 text-sm font-bold text-neutral-950 shadow-lg transition-all cursor-pointer"
-            >
-              <span>{copy.ctaDemo}</span>
-              <ArrowRight className="w-4 h-4" />
-            </button>
+          {/* Dual Primary CTAs + Subtle CSV Trial Link */}
+          <div className="space-y-3 pt-1">
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-3.5">
+              <button
+                type="button"
+                onClick={() => onLaunchDemo('pulse')}
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl bg-lime-400 hover:bg-lime-300 text-sm font-bold text-neutral-950 shadow-lg transition-all cursor-pointer"
+              >
+                <span>{copy.ctaDemo}</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
 
-            <button
-              type="button"
-              onClick={onOpenCsvModal}
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl bg-[#0D1A10]/95 hover:bg-[#132516] border border-lime-400/40 text-sm font-semibold text-white transition-all cursor-pointer"
-            >
-              <Upload className="w-4 h-4 text-lime-400" />
-              <span>{copy.ctaCsv}</span>
-            </button>
+              <button
+                type="button"
+                onClick={onOpenSetupWizard}
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl bg-[#0D1A10]/95 hover:bg-[#132516] border border-lime-400/40 text-sm font-semibold text-white transition-all cursor-pointer"
+              >
+                <Terminal className="w-4 h-4 text-lime-400" />
+                <span>{copy.ctaSecondary}</span>
+              </button>
+            </div>
+
+            <div>
+              <button
+                type="button"
+                onClick={onOpenCsvModal}
+                className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-300/80 hover:text-lime-300 transition-colors cursor-pointer"
+              >
+                <Upload className="w-3.5 h-3.5 text-lime-400" />
+                <span>{copy.csvTrialLink}</span>
+              </button>
+            </div>
           </div>
 
           {/* orca.dev-style Tabbed 1-Click Copy Command Bar */}
@@ -708,6 +823,82 @@ export function LandingPage({
                 </div>
               );
             })}
+          </div>
+        </section>
+
+        {/* 2B. TRUSTED BANK CONNECTIONS (WITH LOGOS, PRICING & STRENGTHS) */}
+        <section id="connections" className="space-y-6">
+          <div>
+            <span className="text-[11px] font-mono uppercase tracking-widest text-lime-400">
+              {copy.connectionsEyebrow}
+            </span>
+            <h2 className="text-2xl sm:text-3xl font-bold text-white tracking-tight mt-1">
+              {copy.connectionsHeading}
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+            {BANK_CONNECTIONS.map((conn) => (
+              <div
+                key={conn.id}
+                className={`rounded-[28px] border p-6 flex flex-col justify-between gap-4 ${
+                  conn.id === 'plaid'
+                    ? 'border-lime-400/35 bg-[#132516]/85 shadow-xl'
+                    : 'border-white/10 bg-[#0D1A10]/95'
+                }`}
+              >
+                <div className="space-y-3.5">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex items-center gap-3">
+                      {renderConnectionLogo(conn.id)}
+                      <div>
+                        <h3 className="text-base font-bold text-white">{conn.name}</h3>
+                        <span className="text-[11px] font-mono text-lime-300">{conn.priceBadge}</span>
+                      </div>
+                    </div>
+                    <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-white/5 border border-white/15 text-emerald-200 whitespace-nowrap">
+                      {conn.tag}
+                    </span>
+                  </div>
+
+                  <p className="text-xs text-emerald-200/75 leading-relaxed">
+                    {isEli5 ? conn.eli5Desc : conn.proDesc}
+                  </p>
+
+                  <ul className="space-y-1.5 pt-1 border-t border-white/10">
+                    {conn.highlights.map((item) => (
+                      <li
+                        key={item}
+                        className="flex items-start gap-1.5 text-[11px] text-emerald-100/85"
+                      >
+                        <CheckCircle2 className="w-3.5 h-3.5 text-lime-400 flex-shrink-0 mt-0.5" />
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                {conn.id === 'csv' ? (
+                  <button
+                    type="button"
+                    onClick={onOpenCsvModal}
+                    className="w-full inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-xs font-semibold text-white transition-all cursor-pointer"
+                  >
+                    <Upload className="w-3.5 h-3.5 text-lime-400" />
+                    <span>Try 10s Browser CSV</span>
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={onOpenSetupWizard}
+                    className="w-full inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-xs font-semibold text-white transition-all cursor-pointer"
+                  >
+                    <span>Configure in Setup Wizard</span>
+                    <ArrowRight className="w-3.5 h-3.5 text-lime-400" />
+                  </button>
+                )}
+              </div>
+            ))}
           </div>
         </section>
 
@@ -930,60 +1121,48 @@ export function LandingPage({
           </div>
         </section>
 
-        {/* 5. SECURITY & TRUST ENDORSEMENT */}
-        <section id="security" className="space-y-4">
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-            <a
-              href={`${GITHUB_REPO_URL}/actions/workflows/ci.yml`}
-              target="_blank"
-              rel="noreferrer"
-              className="p-4 rounded-2xl border border-white/10 bg-[#0D1A10]/90 hover:border-lime-400/40 transition-all flex items-center justify-between gap-2"
-            >
-              <div>
-                <div className="text-[10px] font-mono uppercase text-emerald-200/60">GitHub Actions</div>
-                <div className="text-sm font-bold text-white mt-0.5">CI &amp; PII Gate &bull; Passing</div>
-              </div>
-              <ExternalLink className="w-4 h-4 text-lime-400 flex-shrink-0" />
-            </a>
+        {/* 5. SAFETY & SECURITY CERTIFICATION LOGOS */}
+        <section id="security" className="space-y-5">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+            <div>
+              <span className="text-[11px] font-mono uppercase tracking-widest text-lime-400">
+                Audited &amp; Openly Verifiable
+              </span>
+              <h2 className="text-xl sm:text-2xl font-bold text-white tracking-tight mt-0.5">
+                Safety &amp; Security Certifications
+              </h2>
+            </div>
+            <span className="text-[11px] font-mono text-emerald-200/60">
+              Click any badge to inspect the live report
+            </span>
+          </div>
 
-            <a
-              href={`${GITHUB_REPO_URL}/actions/workflows/codeql.yml`}
-              target="_blank"
-              rel="noreferrer"
-              className="p-4 rounded-2xl border border-white/10 bg-[#0D1A10]/90 hover:border-lime-400/40 transition-all flex items-center justify-between gap-2"
-            >
-              <div>
-                <div className="text-[10px] font-mono uppercase text-emerald-200/60">SAST</div>
-                <div className="text-sm font-bold text-white mt-0.5">CodeQL &bull; Clean</div>
-              </div>
-              <ExternalLink className="w-4 h-4 text-lime-400 flex-shrink-0" />
-            </a>
-
-            <a
-              href={`${GITHUB_REPO_URL}/actions/workflows/scorecard.yml`}
-              target="_blank"
-              rel="noreferrer"
-              className="p-4 rounded-2xl border border-white/10 bg-[#0D1A10]/90 hover:border-lime-400/40 transition-all flex items-center justify-between gap-2"
-            >
-              <div>
-                <div className="text-[10px] font-mono uppercase text-emerald-200/60">Supply Chain</div>
-                <div className="text-sm font-bold text-white mt-0.5">OpenSSF Scorecard &bull; 5.7</div>
-              </div>
-              <ExternalLink className="w-4 h-4 text-lime-400 flex-shrink-0" />
-            </a>
-
-            <a
-              href={SECURITY_URL}
-              target="_blank"
-              rel="noreferrer"
-              className="p-4 rounded-2xl border border-white/10 bg-[#0D1A10]/90 hover:border-lime-400/40 transition-all flex items-center justify-between gap-2"
-            >
-              <div>
-                <div className="text-[10px] font-mono uppercase text-emerald-200/60">License &amp; Policy</div>
-                <div className="text-sm font-bold text-white mt-0.5">MIT &bull; Security Audited</div>
-              </div>
-              <ExternalLink className="w-4 h-4 text-lime-400 flex-shrink-0" />
-            </a>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {SAFETY_CERTIFICATIONS.map((cert) => (
+              <a
+                key={cert.id}
+                href={cert.href}
+                target="_blank"
+                rel="noreferrer"
+                className="p-4 rounded-2xl border border-white/10 bg-[#0D1A10]/90 hover:border-lime-400/45 transition-all flex items-center justify-between gap-3"
+              >
+                <div className="flex items-center gap-3 min-w-0">
+                  {renderSafetyLogo(cert.id)}
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2">
+                      <span className="text-sm font-bold text-white truncate">{cert.title}</span>
+                      <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-lime-400/15 text-lime-300 border border-lime-400/30 flex-shrink-0">
+                        {cert.metric}
+                      </span>
+                    </div>
+                    <div className="text-[11px] text-emerald-200/65 truncate mt-0.5">
+                      {cert.subtitle}
+                    </div>
+                  </div>
+                </div>
+                <ExternalLink className="w-4 h-4 text-lime-400 flex-shrink-0" />
+              </a>
+            ))}
           </div>
         </section>
       </main>

@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import {
   HERO_COMMAND_TABS,
   CORE_PILLARS,
+  BANK_CONNECTIONS,
+  SAFETY_CERTIFICATIONS,
   LAZY_MODE_PROMPTS,
   SETUP_PATHS,
   LANDING_COPY,
@@ -27,6 +29,25 @@ test('CORE_PILLARS preserves exact #1-#7 priority order with pro and eli5 copy',
   CORE_PILLARS.forEach((p) => {
     assert.ok(p.pro.title.length > 0 && p.pro.desc.length > 0);
     assert.ok(p.eli5.title.length > 0 && p.eli5.desc.length > 0);
+  });
+});
+
+test('BANK_CONNECTIONS lists Plaid, SimpleFIN Bridge, and Local CSV with pricing and highlights', () => {
+  assert.deepEqual(
+    BANK_CONNECTIONS.map((c) => c.id),
+    ['plaid', 'simplefin', 'csv']
+  );
+  BANK_CONNECTIONS.forEach((conn) => {
+    assert.ok(conn.priceBadge.length > 0);
+    assert.ok(Array.isArray(conn.highlights) && conn.highlights.length >= 3);
+    assert.ok(conn.proDesc.length > 0 && conn.eli5Desc.length > 0);
+  });
+});
+
+test('SAFETY_CERTIFICATIONS lists all 6 verifiable safety/security badges', () => {
+  assert.equal(SAFETY_CERTIFICATIONS.length, 6);
+  SAFETY_CERTIFICATIONS.forEach((cert) => {
+    assert.ok(cert.title.length > 0 && cert.metric.length > 0 && cert.href.startsWith('https://'));
   });
 });
 

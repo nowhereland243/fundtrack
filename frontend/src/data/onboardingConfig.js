@@ -171,6 +171,99 @@ export const CORE_PILLARS = [
   },
 ];
 
+export const BANK_CONNECTIONS = [
+  {
+    id: 'plaid',
+    name: 'Plaid',
+    priceBadge: '$0 · Up to 10 Free Links',
+    tag: 'Recommended · OAuth',
+    proDesc:
+      'Bank-grade OAuth across 12,000+ US & Canadian banks and credit cards. Zero stored passwords, instant automated sync.',
+    eli5Desc:
+      'The same official bank connector used by Venmo & Robinhood. Free for up to 10 accounts, and you never hand over your password.',
+    highlights: [
+      'Up to 10 live OAuth connections free',
+      '12,000+ US/CA banks & credit cards',
+      'Automated daily sync',
+    ],
+  },
+  {
+    id: 'simplefin',
+    name: 'SimpleFIN Bridge',
+    priceBadge: '$15 / year · Unlimited',
+    tag: 'Hands-Off · Cron Sync',
+    proDesc:
+      'Zero-maintenance bridge with daily scheduled sync and no developer app approval needed. Native Actual Budget ecosystem compatibility.',
+    eli5Desc:
+      'About $1.25/month for a set-it-and-forget-it bank bridge. No developer keys needed — just paste one token and it syncs every morning.',
+    highlights: [
+      'No developer app approval required',
+      'Zero-maintenance daily auto-sync',
+      'Actual Budget compatible',
+    ],
+  },
+  {
+    id: 'csv',
+    name: 'Local CSV Drop',
+    priceBadge: '$0 Forever · Offline',
+    tag: '10s Trial / Global Banks',
+    proDesc:
+      'Optional air-gapped fallback for international banks, historical multi-year backfills, or an instant 10-second browser preview.',
+    eli5Desc:
+      'Optional backup for non-US banks, old statements, or taking FundTrack for a 10-second test drive without connecting anything.',
+    highlights: [
+      'Works with any bank worldwide',
+      '100% offline / zero credentials',
+      'Great for 10s trial or historical backfill',
+    ],
+  },
+];
+
+export const SAFETY_CERTIFICATIONS = [
+  {
+    id: 'openssf',
+    title: 'OpenSSF Scorecard',
+    metric: '5.7 / 10',
+    subtitle: 'Automated Supply-Chain Audit',
+    href: 'https://scorecard.dev/viewer/?uri=github.com/nowhereland243/fundtrack',
+  },
+  {
+    id: 'codeql',
+    title: 'GitHub CodeQL SAST',
+    metric: 'Clean',
+    subtitle: 'Python & JavaScript Static Analysis',
+    href: `${GITHUB_REPO_URL}/actions/workflows/codeql.yml`,
+  },
+  {
+    id: 'ci',
+    title: 'GitHub Actions CI',
+    metric: 'Passing',
+    subtitle: '50+ Unit, Security & Zero-PII Checks',
+    href: `${GITHUB_REPO_URL}/actions/workflows/ci.yml`,
+  },
+  {
+    id: 'owasp',
+    title: 'OWASP Hardened',
+    metric: 'Audited',
+    subtitle: 'Web / API / LLM Red-Team Verified',
+    href: SECURITY_URL,
+  },
+  {
+    id: 'csp',
+    title: 'Strict CSP & Zero Telemetry',
+    metric: 'Locked',
+    subtitle: 'Fail-Closed Auth · Zero Tracking',
+    href: SECURITY_URL,
+  },
+  {
+    id: 'mit',
+    title: 'MIT Open Source',
+    metric: '100% Open',
+    subtitle: 'Fully Auditable Codebase',
+    href: `${GITHUB_REPO_URL}/blob/main/LICENSE`,
+  },
+];
+
 export const SETUP_PATHS = [
   {
     id: 'csv',
@@ -225,8 +318,11 @@ export const LANDING_COPY = {
     heroSubtitle:
       'Set it once and let it run 24/7 on your own $0 private cloud or local Docker — 100% free, mobile-ready, and built to work safely with Claude & ChatGPT.',
     ctaDemo: 'Launch Live Demo',
-    ctaCsv: 'Try Your Own CSV (100% In-Browser)',
+    ctaSecondary: 'Connect Banks & Deploy',
+    csvTrialLink: 'Or try in 10s with a local CSV (100% in-browser, never uploaded)',
     wizardLink: 'Open Setup Wizard & AI Deploy Prompts',
+    connectionsEyebrow: 'Automated Bank Connections',
+    connectionsHeading: 'Connect safely via OAuth or Bridge — zero stored bank passwords',
     pillarsEyebrow: 'Ranked by What Matters Most',
     pillarsHeading: 'Security first. Automation second. Design as the cherry on top.',
     previewEyebrow: 'The Cherry on Top · Interactive Preview',
@@ -290,8 +386,11 @@ export const LANDING_COPY = {
     heroSubtitle:
       'Think of this like your own private money robot: set it up once, it runs 24/7 for $0, works on your phone, and teams up with Claude or ChatGPT using exact, mistake-free numbers and your own custom rules.',
     ctaDemo: 'Play With Fake Money Demo',
-    ctaCsv: 'Drop My Bank CSV (Never Leaves Browser)',
+    ctaSecondary: 'Set Up Auto-Sync ($0 Cloud)',
+    csvTrialLink: 'Just testing? Drop a bank CSV in-browser for a 10s preview (never uploaded)',
     wizardLink: 'Help! Show me the easiest way to set this up',
+    connectionsEyebrow: 'Safe Bank Connections',
+    connectionsHeading: 'Hook up your banks automatically — we never see or store your passwords',
     pillarsEyebrow: 'Why This Exists (In Plain English)',
     pillarsHeading: 'Your privacy is #1. Being pretty is just a nice bonus.',
     previewEyebrow: 'Bonus Eye Candy · Interactive Preview',
