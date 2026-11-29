@@ -64,7 +64,7 @@ jobs:
 
       - name: Run cloud API tests
         working-directory: frontend
-        run: node --test ../cloud/tests/
+        run: node --test "../cloud/tests/*.test.mjs"
 
       - name: Build frontend (Demo mode) & Zero-Chinese check
         working-directory: frontend
