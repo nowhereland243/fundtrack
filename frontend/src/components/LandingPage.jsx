@@ -27,6 +27,7 @@ import {
   Gift,
 } from 'lucide-react';
 import { FUNDTRACK_THEMES } from '../data/themes';
+import { EditorialLandingPage } from './EditorialLandingPage';
 import {
   HERO_COMMAND_TABS,
   CORE_PILLARS,
@@ -552,6 +553,21 @@ export function LandingPage({
   const topPillars = CORE_PILLARS.slice(0, 4);
   const morePillars = CORE_PILLARS.slice(4);
 
+  if (designVariant === 'c') {
+    return (
+      <EditorialLandingPage
+        summary={summary}
+        copyTone={copyTone}
+        onChangeCopyTone={onChangeCopyTone}
+        designVariant={designVariant}
+        onSelectDesign={handleSelectDesign}
+        onLaunchDemo={onLaunchDemo}
+        onOpenCsvModal={onOpenCsvModal}
+        onOpenSetupWizard={onOpenSetupWizard}
+      />
+    );
+  }
+
   return (
     <div className="min-h-screen text-slate-100 flex flex-col antialiased selection:bg-lime-400 selection:text-neutral-950 relative overflow-x-hidden">
       {/* Top Navbar */}
@@ -600,7 +616,7 @@ export function LandingPage({
               {[
                 { id: 'a', label: 'A · Split' },
                 { id: 'b', label: 'B · Bento' },
-                { id: 'c', label: 'C · Pipeline' },
+                { id: 'c', label: 'C · Editorial' },
               ].map((v) => (
                 <button
                   key={v.id}
