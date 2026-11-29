@@ -15,6 +15,7 @@ import { recalculateAnalytics } from './data/analyticsEngine';
 import { buildCardCatalogFromTransactions } from './data/cardCatalog';
 import { computePersonaIntelligence } from './data/personaIntelligenceEngine';
 import { getInitialTheme, applyTheme } from './data/themes';
+import { getInitialCopyTone, saveCopyTone } from './data/onboardingConfig';
 import {
   loadLocalProfile,
   saveLocalProfile,
@@ -88,6 +89,11 @@ export default function App() {
   const [localCsvMeta, setLocalCsvMeta] = useState(null);
   const [isCsvModalOpen, setIsCsvModalOpen] = useState(false);
   const [isSetupWizardOpen, setIsSetupWizardOpen] = useState(false);
+  const [copyTone, setCopyTone] = useState(() => getInitialCopyTone());
+
+  const handleChangeCopyTone = (nextTone) => {
+    setCopyTone(saveCopyTone(nextTone));
+  };
 
   // Product Landing vs 6-Page App view (Landing is default only in Demo/Public mode unless deep-linked)
   const [activeView, setActiveView] = useState(() => {
@@ -599,6 +605,8 @@ export default function App() {
             summary={baselineAnalytics?.summary || rawData?.summary}
             themeId={themeId}
             onSelectTheme={setThemeId}
+            copyTone={copyTone}
+            onChangeCopyTone={handleChangeCopyTone}
             onLaunchDemo={(tab = 'pulse') => handleEnterApp(tab)}
             onOpenCsvModal={() => setIsCsvModalOpen(true)}
             onOpenSetupWizard={() => setIsSetupWizardOpen(true)}
@@ -992,6 +1000,8 @@ export default function App() {
         isOpen={isSetupWizardOpen}
         onClose={() => setIsSetupWizardOpen(false)}
         onOpenCsvModal={() => setIsCsvModalOpen(true)}
+        copyTone={copyTone}
+        onChangeCopyTone={handleChangeCopyTone}
       />
     </div>
   );

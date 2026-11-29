@@ -18,22 +18,24 @@ import {
   ExternalLink,
   Palette,
   Github,
+  Clock,
+  CheckCircle2,
+  Star,
 } from 'lucide-react';
 import { FUNDTRACK_THEMES } from '../data/themes';
 import {
   HERO_COMMAND_TABS,
+  SETUP_PATHS,
+  LANDING_COPY,
   GITHUB_REPO_URL,
   SECURITY_URL,
 } from '../data/onboardingConfig';
 
-const CHAPTER_PREVIEWS = [
+const CHAPTER_META = [
   {
     id: 'pulse',
     label: 'Pulse',
     icon: HeartPulse,
-    headline: 'Your entire spending month at a glance',
-    description:
-      'See Money Pulse (0–100), Safety Cushion runway, Month Pace flex burn-down, and Concept A 6px category rings with instant >=25% spike attribution.',
     highlights: [
       { label: 'Money Pulse', value: '84 / 100', tone: 'text-lime-400' },
       { label: 'Top Spike', value: 'Travel +42%', tone: 'text-sky-300' },
@@ -44,9 +46,6 @@ const CHAPTER_PREVIEWS = [
     id: 'cashflow',
     label: 'Cashflow',
     icon: TrendingUp,
-    headline: 'Where every paycheck actually goes',
-    description:
-      'Interactive 4-bucket Paycheck Sankey with a 1-click Hide $ privacy toggle, monthly peak comparison, and 31-day single-month daily burn curves.',
     highlights: [
       { label: 'Essentials', value: '23.7%', tone: 'text-emerald-300' },
       { label: 'Lifestyle Flex', value: '52.1%', tone: 'text-lime-400' },
@@ -57,9 +56,6 @@ const CHAPTER_PREVIEWS = [
     id: 'habits',
     label: 'Habits',
     icon: Sparkles,
-    headline: 'Daily rhythm, little taps, and food split',
-    description:
-      '7x5 spending calendar heatmap, <$25 Little Taps annualizer, Groceries vs. Dining Out breakdown, and the 5-tier Maslow Priorities Pyramid.',
     highlights: [
       { label: 'Little Taps (<$25)', value: '$1,840/yr', tone: 'text-lime-400' },
       { label: 'Groceries Share', value: '41%', tone: 'text-emerald-300' },
@@ -70,9 +66,6 @@ const CHAPTER_PREVIEWS = [
     id: 'bills',
     label: 'Bills & Cards',
     icon: CreditCard,
-    headline: 'Quiet price hikes and dynamic wallet cards',
-    description:
-      'Auto-detects recurring SaaS & memberships, flags silent subscription creep, and renders issuer-styled virtual cards directly from your ledger.',
     highlights: [
       { label: 'Recurring Run-Rate', value: '$612/mo', tone: 'text-lime-400' },
       { label: 'Price Hikes', value: '2 Flagged', tone: 'text-sky-300' },
@@ -83,9 +76,6 @@ const CHAPTER_PREVIEWS = [
     id: 'future',
     label: 'Future',
     icon: Compass,
-    headline: '1Y, 5Y, and 10Y compounding & persona',
-    description:
-      'Model structural savings levers over 1–10 years with optional Hours-of-Life framing, plus your deterministic behavioral persona.',
     highlights: [
       { label: '5Y Compound', value: '+$48,200', tone: 'text-lime-400' },
       { label: '10Y Compound', value: '+$114,900', tone: 'text-emerald-300' },
@@ -96,9 +86,6 @@ const CHAPTER_PREVIEWS = [
     id: 'receipts',
     label: 'Receipts',
     icon: Receipt,
-    headline: 'Full-ledger forensics & 1-click reclassify',
-    description:
-      'Search every transaction, tag Life Moments (one-offs vs. everyday), export formula-safe CSVs, or reclassify merchants across all 6 chapters.',
     highlights: [
       { label: 'Instant Search', value: '2,391 txs', tone: 'text-lime-400' },
       { label: 'Rule Override', value: 'Persistent', tone: 'text-emerald-300' },
@@ -117,10 +104,14 @@ const RING_SEGMENTS = [
   { label: 'Philanthropy', pct: 8, color: '#E2E8F0', dash: '38 528', offset: -494 },
 ];
 
+const BENTO_ICONS = [Lock, Layers, Bot];
+
 export function LandingPage({
   summary,
   themeId = 'forest',
   onSelectTheme,
+  copyTone = 'pro',
+  onChangeCopyTone,
   onLaunchDemo,
   onOpenCsvModal,
   onOpenSetupWizard,
@@ -129,10 +120,14 @@ export function LandingPage({
   const [copiedCmd, setCopiedCmd] = useState(false);
   const [activeChapterId, setActiveChapterId] = useState('pulse');
 
+  const isGenz = copyTone === 'genz';
+  const copy = LANDING_COPY[isGenz ? 'genz' : 'pro'];
+
   const activeCmd =
     HERO_COMMAND_TABS.find((t) => t.id === activeCmdId) || HERO_COMMAND_TABS[0];
-  const activeChapter =
-    CHAPTER_PREVIEWS.find((c) => c.id === activeChapterId) || CHAPTER_PREVIEWS[0];
+  const activeChapterMeta =
+    CHAPTER_META.find((c) => c.id === activeChapterId) || CHAPTER_META[0];
+  const activeChapterCopy = copy.chapters[activeChapterMeta.id] || copy.chapters.pulse;
 
   const handleCopyCommand = async () => {
     try {
@@ -152,7 +147,7 @@ export function LandingPage({
     <div className="min-h-screen text-slate-100 flex flex-col antialiased selection:bg-lime-400 selection:text-neutral-950 relative overflow-x-hidden">
       {/* Top Navbar */}
       <header className="sticky top-0 z-40 w-full border-b border-white/10 bg-[#08120A]/90 backdrop-blur-xl">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
             <span className="font-extrabold tracking-tight text-white text-xl sm:text-2xl font-sans">
               FUNDTRACK
@@ -162,7 +157,7 @@ export function LandingPage({
             </span>
           </div>
 
-          <nav className="hidden md:flex items-center gap-6 text-xs font-medium text-emerald-200/70">
+          <nav className="hidden lg:flex items-center gap-6 text-xs font-medium text-emerald-200/70">
             <a href="#preview" className="hover:text-white transition-colors">
               Preview
             </a>
@@ -187,8 +182,40 @@ export function LandingPage({
           </nav>
 
           <div className="flex items-center gap-2 sm:gap-2.5">
+            {/* Pro vs Plain/Gen-Z Copy Tone Switcher */}
+            {onChangeCopyTone && (
+              <div
+                className="flex items-center p-0.5 rounded-xl bg-white/5 border border-white/15 text-[11px] font-semibold"
+                role="group"
+                aria-label="Language style toggle"
+              >
+                <button
+                  type="button"
+                  onClick={() => onChangeCopyTone('pro')}
+                  className={`px-2.5 py-1.5 rounded-lg transition-all cursor-pointer ${
+                    !isGenz
+                      ? 'bg-lime-400 text-neutral-950 font-bold'
+                      : 'text-emerald-200/70 hover:text-white'
+                  }`}
+                >
+                  Dev / Pro
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onChangeCopyTone('genz')}
+                  className={`px-2.5 py-1.5 rounded-lg transition-all cursor-pointer whitespace-nowrap ${
+                    isGenz
+                      ? 'bg-lime-400 text-neutral-950 font-bold'
+                      : 'text-emerald-200/70 hover:text-white'
+                  }`}
+                >
+                  Plain / Gen-Z
+                </button>
+              </div>
+            )}
+
             {/* Compact 4-Theme Dot Switcher */}
-            <div className="hidden sm:flex items-center gap-1 px-2 py-1.5 rounded-xl bg-white/5 border border-white/10">
+            <div className="hidden md:flex items-center gap-1 px-2 py-1.5 rounded-xl bg-white/5 border border-white/10">
               <Palette className="w-3.5 h-3.5 text-lime-400 mr-1" />
               {FUNDTRACK_THEMES.map((t) => (
                 <button
@@ -233,16 +260,16 @@ export function LandingPage({
         <section className="text-center max-w-4xl mx-auto space-y-7">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/5 border border-white/15 text-xs font-mono text-emerald-200">
             <ShieldCheck className="w-3.5 h-3.5 text-lime-400" />
-            <span>Local-First Financial Intelligence &bull; MIT Open Source &bull; OpenSSF 5.7</span>
+            <span>{copy.eyebrow}</span>
           </div>
 
           <h1 className="text-4xl sm:text-6xl font-extrabold tracking-tight text-white leading-[1.08]">
-            Own your spending clarity.{' '}
-            <span className="text-lime-400">Zero SaaS lock-in.</span>
+            {copy.heroTitleLead}{' '}
+            <span className="text-lime-400">{copy.heroTitleHighlight}</span>
           </h1>
 
           <p className="text-base sm:text-lg text-emerald-200/70 max-w-2xl mx-auto leading-relaxed">
-            A calm 6-chapter financial intelligence app that runs on your portable JSON, Docker home server, or $0 private cloud — with native Claude &amp; ChatGPT MCP tools and 100% in-browser CSV trial.
+            {copy.heroSubtitle}
           </p>
 
           {/* Dual Primary CTAs */}
@@ -252,7 +279,7 @@ export function LandingPage({
               onClick={() => onLaunchDemo('pulse')}
               className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl bg-lime-400 hover:bg-lime-300 text-sm font-bold text-neutral-950 shadow-lg transition-all cursor-pointer"
             >
-              <span>Launch Live Demo</span>
+              <span>{copy.ctaDemo}</span>
               <ArrowRight className="w-4 h-4" />
             </button>
 
@@ -262,7 +289,7 @@ export function LandingPage({
               className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl bg-[#0D1A10]/95 hover:bg-[#132516] border border-lime-400/40 text-sm font-semibold text-white transition-all cursor-pointer"
             >
               <Upload className="w-4 h-4 text-lime-400" />
-              <span>Try Your Own CSV (100% In-Browser)</span>
+              <span>{copy.ctaCsv}</span>
             </button>
           </div>
 
@@ -326,13 +353,13 @@ export function LandingPage({
 
               {/* Caption + Setup Wizard link */}
               <div className="px-4 sm:px-5 pb-3.5 pt-1 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11px] text-emerald-200/60 border-t border-white/5">
-                <span>{activeCmd.caption}</span>
+                <span>{isGenz ? activeCmd.captionGenz : activeCmd.caption}</span>
                 <button
                   type="button"
                   onClick={onOpenSetupWizard}
                   className="inline-flex items-center gap-1 text-lime-300 hover:text-lime-200 font-medium whitespace-nowrap cursor-pointer self-start sm:self-auto"
                 >
-                  <span>Open Setup Wizard &amp; AI Deploy Prompts</span>
+                  <span>{copy.wizardLink}</span>
                   <ArrowRight className="w-3 h-3" />
                 </button>
               </div>
@@ -345,10 +372,10 @@ export function LandingPage({
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div>
               <span className="text-[11px] font-mono uppercase tracking-widest text-lime-400">
-                Interactive Architecture Preview
+                {copy.previewEyebrow}
               </span>
               <h2 className="text-2xl sm:text-3xl font-bold text-white tracking-tight mt-1">
-                4 Luxury Dark Palettes. 6 Calm Chapters.
+                {copy.previewHeading}
               </h2>
             </div>
 
@@ -383,7 +410,7 @@ export function LandingPage({
             {/* Chapter Tabs Bar */}
             <div className="px-5 py-3.5 border-b border-white/10 bg-black/25 flex items-center justify-between gap-4 overflow-x-auto no-scrollbar">
               <div className="flex items-center gap-1.5">
-                {CHAPTER_PREVIEWS.map((ch) => {
+                {CHAPTER_META.map((ch) => {
                   const Icon = ch.icon;
                   const active = ch.id === activeChapterId;
                   return (
@@ -465,17 +492,17 @@ export function LandingPage({
               {/* Right: Chapter Details */}
               <div className="lg:col-span-7 space-y-5">
                 <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/5 border border-white/10 text-[11px] font-mono text-lime-300">
-                  <span>Chapter: {activeChapter.label}</span>
+                  <span>Chapter: {activeChapterMeta.label}</span>
                 </div>
                 <h3 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
-                  {activeChapter.headline}
+                  {activeChapterCopy.headline}
                 </h3>
                 <p className="text-sm text-emerald-200/70 leading-relaxed">
-                  {activeChapter.description}
+                  {activeChapterCopy.description}
                 </p>
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
-                  {activeChapter.highlights.map((h) => (
+                  {activeChapterMeta.highlights.map((h) => (
                     <div
                       key={h.label}
                       className="p-3.5 rounded-2xl bg-black/30 border border-white/10"
@@ -493,10 +520,10 @@ export function LandingPage({
                 <div className="pt-2">
                   <button
                     type="button"
-                    onClick={() => onLaunchDemo(activeChapter.id)}
+                    onClick={() => onLaunchDemo(activeChapterMeta.id)}
                     className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-lime-400 hover:bg-lime-300 text-xs font-bold text-neutral-950 transition-all cursor-pointer"
                   >
-                    <span>Open {activeChapter.label} in Live Demo</span>
+                    <span>Open {activeChapterMeta.label} in Live Demo</span>
                     <ArrowRight className="w-3.5 h-3.5" />
                   </button>
                 </div>
@@ -509,48 +536,33 @@ export function LandingPage({
         <section id="features" className="space-y-6">
           <div>
             <span className="text-[11px] font-mono uppercase tracking-widest text-lime-400">
-              Built for Sovereignty &amp; Speed
+              {copy.bentoEyebrow}
             </span>
             <h2 className="text-2xl sm:text-3xl font-bold text-white tracking-tight mt-1">
-              Everything you need, nothing you do not trust.
+              {copy.bentoHeading}
             </h2>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div className="rounded-[28px] border border-white/10 bg-[#0D1A10]/95 p-6 sm:p-7 space-y-3">
-              <div className="w-10 h-10 rounded-2xl bg-lime-400/15 border border-lime-400/30 flex items-center justify-center text-lime-400">
-                <Lock className="w-5 h-5" />
-              </div>
-              <h3 className="text-lg font-bold text-white">Zero Lock-In &amp; Audited Security</h3>
-              <p className="text-xs text-emerald-200/70 leading-relaxed">
-                Portable JSON ledger, fail-closed Bearer auth, strict CSP headers, formula-safe CSV exports, and zero third-party telemetry.
-              </p>
-            </div>
-
-            <div className="rounded-[28px] border border-white/10 bg-[#0D1A10]/95 p-6 sm:p-7 space-y-3">
-              <div className="w-10 h-10 rounded-2xl bg-lime-400/15 border border-lime-400/30 flex items-center justify-center text-lime-400">
-                <Layers className="w-5 h-5" />
-              </div>
-              <h3 className="text-lg font-bold text-white">6-Page Story Architecture</h3>
-              <p className="text-xs text-emerald-200/70 leading-relaxed">
-                From Pulse and Paycheck Sankey to Habits, Recurring Bills, 1Y–10Y Future, and Receipts with instant spike attribution and inline rules.
-              </p>
-            </div>
-
-            <div className="rounded-[28px] border border-white/10 bg-[#0D1A10]/95 p-6 sm:p-7 space-y-3">
-              <div className="w-10 h-10 rounded-2xl bg-lime-400/15 border border-lime-400/30 flex items-center justify-center text-lime-400">
-                <Bot className="w-5 h-5" />
-              </div>
-              <h3 className="text-lg font-bold text-white">Privacy-First AI MCP</h3>
-              <p className="text-xs text-emerald-200/70 leading-relaxed">
-                Connect Claude or ChatGPT via <code className="text-lime-300">fundtrack-mcp</code> in redacted{' '}
-                <code className="text-lime-300">privacy_first</code> mode, or export a 1-click zero-PII prompt pack.
-              </p>
-            </div>
+            {copy.bentoCards.map((card, idx) => {
+              const Icon = BENTO_ICONS[idx] || Lock;
+              return (
+                <div
+                  key={card.title}
+                  className="rounded-[28px] border border-white/10 bg-[#0D1A10]/95 p-6 sm:p-7 space-y-3"
+                >
+                  <div className="w-10 h-10 rounded-2xl bg-lime-400/15 border border-lime-400/30 flex items-center justify-center text-lime-400">
+                    <Icon className="w-5 h-5" />
+                  </div>
+                  <h3 className="text-lg font-bold text-white">{card.title}</h3>
+                  <p className="text-xs text-emerald-200/70 leading-relaxed">{card.desc}</p>
+                </div>
+              );
+            })}
           </div>
         </section>
 
-        {/* 4. 3-STEP ONBOARDING STRIP */}
+        {/* 4. ZERO-FRICTION ONBOARDING + TIME & REQUIREMENTS */}
         <section
           id="onboarding"
           className="rounded-[32px] border border-white/15 bg-[#0D1A10]/95 p-6 sm:p-8 space-y-6"
@@ -558,10 +570,10 @@ export function LandingPage({
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <span className="text-[11px] font-mono uppercase tracking-widest text-lime-400">
-                Zero-Friction Onboarding
+                {copy.onboardingEyebrow}
               </span>
               <h2 className="text-2xl font-bold text-white tracking-tight mt-1">
-                From raw bank CSV to full clarity in 3 steps
+                {copy.onboardingHeading}
               </h2>
             </div>
             <div className="flex items-center gap-2.5">
@@ -583,28 +595,70 @@ export function LandingPage({
             </div>
           </div>
 
+          {/* 3 Setup Paths with Est. Time, Recommended & What You Need */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div className="p-5 rounded-2xl bg-black/25 border border-white/10 space-y-2">
-              <div className="text-xs font-mono text-lime-400">01 / INGEST</div>
-              <h3 className="text-sm font-bold text-white">Drop CSV or Sync Bank</h3>
-              <p className="text-xs text-emerald-200/70 leading-relaxed">
-                Test instantly in-browser with Chase, Amex, or BoA CSVs, or connect Plaid / SimpleFIN locally.
-              </p>
-            </div>
-            <div className="p-5 rounded-2xl bg-black/25 border border-white/10 space-y-2">
-              <div className="text-xs font-mono text-lime-400">02 / EXPLORE</div>
-              <h3 className="text-sm font-bold text-white">Explore 6 Story Chapters</h3>
-              <p className="text-xs text-emerald-200/70 leading-relaxed">
-                Filter outliers, inspect category spikes, and reclassify merchants with real-time recalculation.
-              </p>
-            </div>
-            <div className="p-5 rounded-2xl bg-black/25 border border-white/10 space-y-2">
-              <div className="text-xs font-mono text-lime-400">03 / DEPLOY OR CONNECT AI</div>
-              <h3 className="text-sm font-bold text-white">$0 Cloud or Claude / GPT MCP</h3>
-              <p className="text-xs text-emerald-200/70 leading-relaxed">
-                Self-host on Cloudflare Pages + KV, Vercel + Turso, or Docker, and query via MCP safely.
-              </p>
-            </div>
+            {SETUP_PATHS.map((path) => (
+              <div
+                key={path.id}
+                className={`p-5 rounded-2xl border flex flex-col justify-between gap-4 ${
+                  path.recommended
+                    ? 'bg-[#132516]/80 border-lime-400/35'
+                    : 'bg-black/25 border-white/10'
+                }`}
+              >
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between gap-2 flex-wrap">
+                    <span className="inline-flex items-center gap-1 text-[11px] font-mono text-emerald-200 bg-white/5 border border-white/10 px-2.5 py-1 rounded-full">
+                      <Clock className="w-3 h-3 text-lime-400" />
+                      <span>Est. {path.estimatedTime}</span>
+                    </span>
+                    {path.recommended && (
+                      <span className="inline-flex items-center gap-1 text-[10px] font-mono uppercase px-2 py-0.5 rounded-full bg-lime-400/15 text-lime-300 border border-lime-400/30">
+                        <Star className="w-2.5 h-2.5 fill-lime-400 text-lime-400" />
+                        <span>Recommended</span>
+                      </span>
+                    )}
+                  </div>
+
+                  <div>
+                    <h3 className="text-sm font-bold text-white">
+                      {isGenz ? path.genzTitle : path.proTitle}
+                    </h3>
+                    <p className="text-xs text-emerald-200/70 mt-1 leading-relaxed">
+                      {isGenz ? path.genzDesc : path.proDesc}
+                    </p>
+                  </div>
+
+                  <div className="pt-2 border-t border-white/10 space-y-1.5">
+                    <div className="text-[10px] font-mono uppercase tracking-wider text-emerald-300/80">
+                      What you need ({path.cost})
+                    </div>
+                    <ul className="space-y-1">
+                      {path.needs.map((req) => (
+                        <li
+                          key={req}
+                          className="flex items-start gap-1.5 text-[11px] text-emerald-100/85"
+                        >
+                          <CheckCircle2 className="w-3.5 h-3.5 text-lime-400 flex-shrink-0 mt-0.5" />
+                          <span>{req}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* 3-Step Flow Summary */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2 border-t border-white/10">
+            {copy.onboardingSteps.map((step) => (
+              <div key={step.tag} className="p-4 rounded-2xl bg-black/20 border border-white/5 space-y-1.5">
+                <div className="text-[11px] font-mono text-lime-400">{step.tag}</div>
+                <h3 className="text-sm font-bold text-white">{step.title}</h3>
+                <p className="text-xs text-emerald-200/70 leading-relaxed">{step.desc}</p>
+              </div>
+            ))}
           </div>
         </section>
 
@@ -676,7 +730,7 @@ export function LandingPage({
             <span>&bull; Living Expense Intelligence &bull; Open Source (MIT)</span>
           </div>
           <div className="font-mono text-[11px] text-emerald-300/70">
-            Local-First Privacy Vault &bull; Zero Telemetry
+            100% Data Sovereignty &bull; Zero Telemetry
           </div>
         </div>
       </footer>

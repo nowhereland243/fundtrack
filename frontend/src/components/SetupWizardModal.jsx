@@ -11,15 +11,25 @@ import {
   Sparkles,
   ShieldCheck,
   ArrowRight,
+  Clock,
+  CheckCircle2,
+  Star,
 } from 'lucide-react';
 import {
+  SETUP_PATHS,
   LAZY_MODE_PROMPTS,
   DEPLOY_GUIDE_URL,
   MCP_GUIDE_URL,
   buildMcpConfigJson,
 } from '../data/onboardingConfig';
 
-export function SetupWizardModal({ isOpen, onClose, onOpenCsvModal }) {
+export function SetupWizardModal({
+  isOpen,
+  onClose,
+  onOpenCsvModal,
+  copyTone = 'pro',
+  onChangeCopyTone,
+}) {
   const [activeSection, setActiveSection] = useState('paths'); // 'paths' | 'mcp'
   const [selectedPromptId, setSelectedPromptId] = useState('cloudflare');
   const [copiedKey, setCopiedKey] = useState('');
@@ -31,6 +41,8 @@ export function SetupWizardModal({ isOpen, onClose, onOpenCsvModal }) {
   const [remoteUrl, setRemoteUrl] = useState('https://your-fundtrack.example.com/mcp');
 
   if (!isOpen) return null;
+
+  const isGenz = copyTone === 'genz';
 
   const handleCopy = async (key, text) => {
     try {
@@ -52,6 +64,12 @@ export function SetupWizardModal({ isOpen, onClose, onOpenCsvModal }) {
     remoteUrl,
   });
 
+  const pathIcons = {
+    csv: FileSpreadsheet,
+    cloud: Cloud,
+    docker: Terminal,
+  };
+
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-md"
@@ -63,15 +81,41 @@ export function SetupWizardModal({ isOpen, onClose, onOpenCsvModal }) {
         {/* Header */}
         <div className="flex items-start justify-between gap-4 px-6 pt-6 pb-4 border-b border-white/10">
           <div>
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/5 border border-white/15 text-[11px] font-mono text-lime-300 mb-2">
-              <Sparkles className="w-3.5 h-3.5 text-lime-400" />
-              <span>Zero-Friction Setup Wizard</span>
+            <div className="flex items-center gap-2 flex-wrap mb-2">
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/5 border border-white/15 text-[11px] font-mono text-lime-300">
+                <Sparkles className="w-3.5 h-3.5 text-lime-400" />
+                <span>{isGenz ? 'Easy Setup Guide' : 'Zero-Friction Setup Wizard'}</span>
+              </div>
+              {onChangeCopyTone && (
+                <div className="inline-flex items-center p-0.5 rounded-xl bg-white/5 border border-white/15 text-[10px] font-semibold">
+                  <button
+                    type="button"
+                    onClick={() => onChangeCopyTone('pro')}
+                    className={`px-2 py-1 rounded-lg cursor-pointer ${
+                      !isGenz ? 'bg-lime-400 text-neutral-950 font-bold' : 'text-emerald-200/70'
+                    }`}
+                  >
+                    Dev / Pro
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onChangeCopyTone('genz')}
+                    className={`px-2 py-1 rounded-lg cursor-pointer ${
+                      isGenz ? 'bg-lime-400 text-neutral-950 font-bold' : 'text-emerald-200/70'
+                    }`}
+                  >
+                    Plain / Gen-Z
+                  </button>
+                </div>
+              )}
             </div>
             <h2 id="setup-wizard-title" className="text-xl font-bold text-white tracking-tight">
-              Get Started With FundTrack
+              {isGenz ? 'Pick How You Want to Run FundTrack' : 'Get Started With FundTrack'}
             </h2>
             <p className="text-xs text-emerald-200/70 mt-1">
-              Choose your deployment path or generate a ready-to-paste Claude / ChatGPT MCP config.
+              {isGenz
+                ? '100% of your data stays yours. Check how long each option takes and what you need below.'
+                : '100% data sovereignty. Compare estimated setup time, prerequisites, or generate your Claude / ChatGPT MCP config.'}
             </p>
           </div>
           <button
@@ -117,101 +161,116 @@ export function SetupWizardModal({ isOpen, onClose, onOpenCsvModal }) {
             <>
               {/* 3 Path Cards */}
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                {/* Path 1: 10s Browser CSV */}
-                <div className="rounded-2xl border border-lime-400/35 bg-[#132516]/80 p-5 flex flex-col justify-between gap-4">
-                  <div>
-                    <div className="flex items-center justify-between gap-2 mb-3">
-                      <span className="p-2 rounded-xl bg-lime-400/15 border border-lime-400/30 text-lime-400">
-                        <FileSpreadsheet className="w-4 h-4" />
-                      </span>
-                      <span className="text-[10px] font-mono uppercase px-2 py-0.5 rounded-full bg-lime-400/15 text-lime-300 border border-lime-400/30">
-                        10 Seconds &bull; $0
-                      </span>
-                    </div>
-                    <h3 className="text-sm font-bold text-white">In-Browser CSV Trial</h3>
-                    <p className="text-xs text-emerald-200/70 mt-1.5 leading-relaxed">
-                      Drop Chase, Amex, BoA, or generic CSVs directly into your browser. Zero installs, zero uploads.
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      onClose();
-                      onOpenCsvModal();
-                    }}
-                    className="w-full inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-lime-400 hover:bg-lime-300 text-xs font-bold text-neutral-950 transition-all cursor-pointer"
-                  >
-                    <span>Load My CSV Now</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </button>
-                </div>
+                {SETUP_PATHS.map((path) => {
+                  const Icon = pathIcons[path.id] || Terminal;
+                  return (
+                    <div
+                      key={path.id}
+                      className={`rounded-2xl border p-5 flex flex-col justify-between gap-4 ${
+                        path.recommended
+                          ? 'border-lime-400/35 bg-[#132516]/80'
+                          : 'border-white/10 bg-white/[0.03]'
+                      }`}
+                    >
+                      <div className="space-y-3">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="p-2 rounded-xl bg-lime-400/15 border border-lime-400/30 text-lime-400">
+                            <Icon className="w-4 h-4" />
+                          </span>
+                          <div className="flex items-center gap-1.5 flex-wrap justify-end">
+                            <span className="inline-flex items-center gap-1 text-[10px] font-mono px-2 py-0.5 rounded-full bg-white/10 text-emerald-200 border border-white/15">
+                              <Clock className="w-2.5 h-2.5 text-lime-400" />
+                              <span>Est. {path.estimatedTime}</span>
+                            </span>
+                            {path.recommended && (
+                              <span className="inline-flex items-center gap-1 text-[10px] font-mono uppercase px-2 py-0.5 rounded-full bg-lime-400/15 text-lime-300 border border-lime-400/30">
+                                <Star className="w-2.5 h-2.5 fill-lime-400 text-lime-400" />
+                                <span>Recommended</span>
+                              </span>
+                            )}
+                          </div>
+                        </div>
 
-                {/* Path 2: 2-Min Docker */}
-                <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-5 flex flex-col justify-between gap-4">
-                  <div>
-                    <div className="flex items-center justify-between gap-2 mb-3">
-                      <span className="p-2 rounded-xl bg-white/10 border border-white/15 text-emerald-300">
-                        <Terminal className="w-4 h-4" />
-                      </span>
-                      <span className="text-[10px] font-mono uppercase px-2 py-0.5 rounded-full bg-white/10 text-emerald-200 border border-white/15">
-                        2 Minutes &bull; Local
-                      </span>
-                    </div>
-                    <h3 className="text-sm font-bold text-white">Local Docker Stack</h3>
-                    <p className="text-xs text-emerald-200/70 mt-1.5 leading-relaxed">
-                      Full SPA + Python ETL + persistent rules API on your machine or Mac mini + Tailscale HTTPS.
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      handleCopy(
-                        'docker-cmd',
-                        'git clone https://github.com/nowhereland243/fundtrack.git && cd fundtrack && cp .env.example .env && docker compose up --build'
-                      )
-                    }
-                    className="w-full inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-semibold text-white transition-all cursor-pointer"
-                  >
-                    {copiedKey === 'docker-cmd' ? (
-                      <>
-                        <Check className="w-3.5 h-3.5 text-lime-400" />
-                        <span>Copied Docker Command</span>
-                      </>
-                    ) : (
-                      <>
-                        <Copy className="w-3.5 h-3.5 text-lime-400" />
-                        <span>Copy Docker Quickstart</span>
-                      </>
-                    )}
-                  </button>
-                </div>
+                        <div>
+                          <h3 className="text-sm font-bold text-white">
+                            {isGenz ? path.genzTitle : path.proTitle}
+                          </h3>
+                          <p className="text-xs text-emerald-200/70 mt-1.5 leading-relaxed">
+                            {isGenz ? path.genzDesc : path.proDesc}
+                          </p>
+                        </div>
 
-                {/* Path 3: 3-Min $0 Free Cloud */}
-                <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-5 flex flex-col justify-between gap-4">
-                  <div>
-                    <div className="flex items-center justify-between gap-2 mb-3">
-                      <span className="p-2 rounded-xl bg-white/10 border border-white/15 text-sky-300">
-                        <Cloud className="w-4 h-4" />
-                      </span>
-                      <span className="text-[10px] font-mono uppercase px-2 py-0.5 rounded-full bg-white/10 text-sky-200 border border-white/15">
-                        3 Minutes &bull; $0/mo
-                      </span>
+                        <div className="pt-2 border-t border-white/10 space-y-1.5">
+                          <div className="text-[10px] font-mono uppercase tracking-wider text-emerald-300/80">
+                            What you need ({path.cost})
+                          </div>
+                          <ul className="space-y-1">
+                            {path.needs.map((req) => (
+                              <li
+                                key={req}
+                                className="flex items-start gap-1.5 text-[11px] text-emerald-100/85"
+                              >
+                                <CheckCircle2 className="w-3.5 h-3.5 text-lime-400 flex-shrink-0 mt-0.5" />
+                                <span>{req}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      </div>
+
+                      {path.id === 'csv' && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            onClose();
+                            onOpenCsvModal();
+                          }}
+                          className="w-full inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-lime-400 hover:bg-lime-300 text-xs font-bold text-neutral-950 transition-all cursor-pointer"
+                        >
+                          <span>Load My CSV Now</span>
+                          <ArrowRight className="w-3.5 h-3.5" />
+                        </button>
+                      )}
+
+                      {path.id === 'cloud' && (
+                        <a
+                          href={DEPLOY_GUIDE_URL}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="w-full inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-semibold text-white transition-all"
+                        >
+                          <span>Open Cloud Guide</span>
+                          <ExternalLink className="w-3.5 h-3.5 text-emerald-300" />
+                        </a>
+                      )}
+
+                      {path.id === 'docker' && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            handleCopy(
+                              'docker-cmd',
+                              'git clone https://github.com/nowhereland243/fundtrack.git && cd fundtrack && cp .env.example .env && docker compose up --build'
+                            )
+                          }
+                          className="w-full inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-semibold text-white transition-all cursor-pointer"
+                        >
+                          {copiedKey === 'docker-cmd' ? (
+                            <>
+                              <Check className="w-3.5 h-3.5 text-lime-400" />
+                              <span>Copied Docker Command</span>
+                            </>
+                          ) : (
+                            <>
+                              <Copy className="w-3.5 h-3.5 text-lime-400" />
+                              <span>Copy Docker Quickstart</span>
+                            </>
+                          )}
+                        </button>
+                      )}
                     </div>
-                    <h3 className="text-sm font-bold text-white">Free Private Cloud</h3>
-                    <p className="text-xs text-emerald-200/70 mt-1.5 leading-relaxed">
-                      No credit card required. Deploy to Cloudflare Pages + KV or Vercel + Turso with Bearer auth.
-                    </p>
-                  </div>
-                  <a
-                    href={DEPLOY_GUIDE_URL}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="w-full inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-semibold text-white transition-all"
-                  >
-                    <span>Open Cloud Guide</span>
-                    <ExternalLink className="w-3.5 h-3.5 text-emerald-300" />
-                  </a>
-                </div>
+                  );
+                })}
               </div>
 
               {/* Lazy Mode AI Agent 1-Click Deploy Prompt */}
