@@ -81,7 +81,7 @@ export const CORE_PILLARS = [
     },
     eli5: {
       badge: '#1 The Whole Point',
-      title: 'All 5, 10, or 20+ of Your Cards in One Spot',
+      title: 'All Your Credit Cards on One Platform — Visibility Into Your Entire Spending',
       desc: 'Juggling Chase, Amex, Bilt, and store cards? No single bank app can show your real total spend. FundTrack merges every card automatically and lets you slice by 1 card or all 20 in one tap.',
     },
   },
