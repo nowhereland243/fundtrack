@@ -111,6 +111,7 @@ const RING_SEGMENTS = [
 ];
 
 const PILLAR_ICONS = {
+  multicard: CreditCard,
   security: Lock,
   automation: Repeat,
   cloud247: Cloud,
@@ -524,8 +525,8 @@ export function LandingPage({
   const txCount = summary?.txCount || 2391;
   const monthsCount = summary?.monthsCount || 22;
 
-  const topPillars = CORE_PILLARS.slice(0, 3);
-  const morePillars = CORE_PILLARS.slice(3);
+  const topPillars = CORE_PILLARS.slice(0, 4);
+  const morePillars = CORE_PILLARS.slice(4);
 
   return (
     <div className="min-h-screen text-slate-100 flex flex-col antialiased selection:bg-lime-400 selection:text-neutral-950 relative overflow-x-hidden">
@@ -764,7 +765,7 @@ export function LandingPage({
           </div>
         </section>
 
-        {/* 2. 7 RANKED CORE VALUE PILLARS (#1 Security -> #7 AI) */}
+        {/* 2. 8 RANKED CORE VALUE PILLARS (#1 Multi-Card -> #8 AI) */}
         <section id="features" className="space-y-6">
           <div>
             <span className="text-[11px] font-mono uppercase tracking-widest text-lime-400">
@@ -775,8 +776,8 @@ export function LandingPage({
             </h2>
           </div>
 
-          {/* Top 3 Priority Pillars (#01 Security, #02 Automation, #03 24/7 Cloud) */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+          {/* Top 4 Priority Pillars (#01 Multi-Card, #02 Security, #03 Automation, #04 24/7 Cloud) */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             {topPillars.map((pillar) => {
               const Icon = PILLAR_ICONS[pillar.id] || Lock;
               const content = isEli5 ? pillar.eli5 : pillar.pro;

@@ -73,98 +73,112 @@ export const HERO_COMMAND_TABS = [
 export const CORE_PILLARS = [
   {
     rank: '01',
+    id: 'multicard',
+    pro: {
+      badge: '#1 Why We Built This',
+      title: 'Track 5, 10, or 20+ Cards Together',
+      desc: 'Bank apps only show their own cards. FundTrack unifies Chase, Amex, Citi, Bilt, Capital One, Apple Card, and corporate cards into one ledger with 1-click card filtering and dynamic virtual wallet cards.',
+    },
+    eli5: {
+      badge: '#1 The Whole Point',
+      title: 'All 5, 10, or 20+ of Your Cards in One Spot',
+      desc: 'Juggling Chase, Amex, Bilt, and store cards? No single bank app can show your real total spend. FundTrack merges every card automatically and lets you slice by 1 card or all 20 in one tap.',
+    },
+  },
+  {
+    rank: '02',
     id: 'security',
     pro: {
-      badge: '#1 Data Sovereignty',
+      badge: '#2 Data Sovereignty',
       title: '100% Data Sovereignty & Zero Telemetry',
       desc: 'Your ledger lives as portable JSON on your device or your own private cloud. Fail-closed Bearer auth, strict CSP headers, CodeQL SAST, and OpenSSF 5.7 — zero SaaS lock-in.',
     },
     eli5: {
-      badge: '#1 Nobody Touches Your Stuff',
+      badge: '#2 Nobody Touches Your Stuff',
       title: '100% Yours. Zero Creepy Spying.',
       desc: 'Other apps sell your burrito history to advertisers. Here, your data stays on your own browser, laptop, or private cloud. We literally cannot see it even if we tried.',
     },
   },
   {
-    rank: '02',
+    rank: '03',
     id: 'automation',
     pro: {
-      badge: '#2 Automated Pipeline',
+      badge: '#3 Automated Pipeline',
       title: 'Set Once, Automated Forever',
       desc: 'Connect Plaid, SimpleFIN, or local CSV once. Daily sync, transfer exclusion, deduplication, and rule-based + optional AI categorization run automatically.',
     },
     eli5: {
-      badge: '#2 Lazy Mode Approved',
+      badge: '#3 Lazy Mode Approved',
       title: 'Set It Once. Never Touch a Spreadsheet Again.',
       desc: 'Hook it up one time and forget about it. It grabs new transactions, hides boring credit-card autopays, and sorts your groceries from your late-night tacos automatically.',
     },
   },
   {
-    rank: '03',
+    rank: '04',
     id: 'cloud247',
     pro: {
-      badge: '#3 Always-On Private Cloud',
+      badge: '#4 Always-On Private Cloud',
       title: 'Easy Deploy & Your Own 24/7 Cloud',
       desc: 'Boot in ~2–3 minutes on Cloudflare Pages + KV, Vercel + Turso, or Docker + Tailscale. Always-on 24/7 private access that never sleeps.',
     },
     eli5: {
-      badge: '#3 Open 24/7 Like a Waffle House',
+      badge: '#4 Open 24/7 Like a Waffle House',
       title: 'Your Own Private Cloud That Never Sleeps',
       desc: 'Takes ~3 minutes to put on your own free cloud (or paste our prompt into an AI agent to do it for you). Check your money at 3 AM from anywhere — zero sleep-mode delays.',
     },
   },
   {
-    rank: '04',
+    rank: '05',
     id: 'free',
     pro: {
-      badge: '#4 Free & Accessible',
+      badge: '#5 Free & Accessible',
       title: 'Built for Everyone · 100% Free ($0)',
-      desc: 'Zero coding required for in-browser CSV trial. MIT-licensed open source with $0/month cloud tiers — no credit card and no surprise paywalls.',
+      desc: 'Zero coding required. MIT-licensed open source with $0/month cloud tiers and 10 free Plaid OAuth links — no credit card and no surprise paywalls.',
     },
     eli5: {
-      badge: '#4 Actually Free ($0)',
+      badge: '#5 Actually Free ($0)',
       title: 'Zero Coding Needed. Zero Paywalls.',
-      desc: 'Not a programmer? Just drag your bank CSV into the browser. No "7-day free trial then $15/mo" traps — it is $0 forever, even without a credit card.',
+      desc: 'Not a programmer? No problem. No "7-day free trial then $15/mo" traps — it is $0 forever, even without a credit card.',
     },
   },
   {
-    rank: '05',
+    rank: '06',
     id: 'mobile',
     pro: {
-      badge: '#5 Mobile-Ready',
+      badge: '#6 Mobile-Ready',
       title: 'Access Anywhere on Any Phone',
       desc: 'Responsive dark UI built for mobile browsers on the go, complete with a 1-tap Hide $ privacy toggle for public spaces.',
     },
     eli5: {
-      badge: '#5 Phone-Friendly',
+      badge: '#6 Phone-Friendly',
       title: 'Check It on Your Phone (With a Panic-Hide Button)',
       desc: 'Works cleanly on iPhone and Android browsers. Standing in line at Target? One tap hides all dollar amounts so nobody peeking over your shoulder sees your balance.',
     },
   },
   {
-    rank: '06',
+    rank: '07',
     id: 'design',
     pro: {
-      badge: '#6 Modern Craft',
+      badge: '#7 Modern Craft',
       title: 'Modern Design That Feels Calm',
-      desc: 'A refined cherry on top: 4 modern dark palettes and 6 focused chapters replace cluttered 1990s accounting tables.',
+      desc: '4 modern dark palettes and 6 focused chapters replace cluttered 1990s accounting tables.',
     },
     eli5: {
-      badge: '#6 Eye Candy (Bonus)',
-      title: 'Pretty Enough That You Will Actually Open It',
-      desc: 'The cherry on top: 4 clean dark themes and 6 calm screens instead of depressing beige spreadsheets that feel like doing your taxes.',
+      badge: '#7 Clean & Calm',
+      title: 'Clean Enough That You Will Actually Open It',
+      desc: '4 clean dark themes and 6 calm screens instead of depressing beige spreadsheets that feel like doing your taxes.',
     },
   },
   {
-    rank: '07',
+    rank: '08',
     id: 'ai',
     pro: {
-      badge: '#7 AI Co-Pilot',
+      badge: '#8 AI Co-Pilot',
       title: 'Complements Claude & ChatGPT Finance',
       desc: 'Chatbots are great at advice, not persistent visual dashboards or 2,000-row arithmetic. Feed your outlier-excluded baselines, spike drivers, and custom rules into Claude or ChatGPT via fundtrack-mcp or 1-click structured context packs (privacy_first or full forensic).',
     },
     eli5: {
-      badge: '#7 Supercharges Your AI',
+      badge: '#8 Supercharges Your AI',
       title: 'Makes Claude & ChatGPT Way Smarter About Your Money',
       desc: 'Already use Claude or ChatGPT for finance? FundTrack is the visual home base they are missing — it hands your AI exact, mistake-free totals, your custom categories, and spike alerts so you get way better advice.',
     },
@@ -313,11 +327,11 @@ export const SETUP_PATHS = [
 
 export const LANDING_COPY = {
   pro: {
-    eyebrow: '100% Data Sovereignty · Automated · $0 Free Cloud · MIT',
-    heroTitleLead: 'Own your spending clarity.',
-    heroTitleHighlight: '100% data sovereignty.',
+    eyebrow: 'Track 5, 10, or 20+ Cards · 100% Data Sovereignty · $0 Free Cloud · MIT',
+    heroTitleLead: 'Track all 5, 10, or 20+ cards in one private view.',
+    heroTitleHighlight: 'No single bank app can do this.',
     heroSubtitle:
-      'Set it once and let it run 24/7 on your own $0 private cloud or local Docker — 100% free, mobile-ready, and built to complement Claude & ChatGPT Finance.',
+      'Chase only shows Chase. Amex only shows Amex. FundTrack unifies every credit card and bank account automatically on your own $0 24/7 cloud or local Docker — with 100% data sovereignty and Claude/ChatGPT MCP.',
     ctaDemo: 'Try Interactive Demo',
     ctaSecondary: 'Connect Banks & Deploy',
     csvTrialLink: 'Want to test ingestion with zero real data? Generate a synthetic statement & drag it in',
@@ -325,7 +339,7 @@ export const LANDING_COPY = {
     connectionsEyebrow: 'Automated Bank Connections',
     connectionsHeading: 'Connect safely via OAuth or Bridge — zero stored bank passwords',
     pillarsEyebrow: 'Ranked by What Matters Most',
-    pillarsHeading: 'Privacy first. Fully automated. Always yours.',
+    pillarsHeading: 'Every card in one place. 100% private. Fully automated.',
     previewEyebrow: 'Interactive Architecture Preview',
     previewHeading: '4 Modern Dark Palettes. 6 Calm Chapters.',
     chapters: {
@@ -381,11 +395,11 @@ export const LANDING_COPY = {
     ],
   },
   eli5: {
-    eyebrow: 'Zero Spying · Free Forever ($0) · Runs 24/7 on Your Own Cloud',
-    heroTitleLead: 'Where did my paycheck go?',
-    heroTitleHighlight: 'See the full picture — 100% private.',
+    eyebrow: 'All Your Cards Together · Free Forever ($0) · Runs 24/7 on Your Own Cloud',
+    heroTitleLead: '5, 10, or 20+ cards. One calm dashboard.',
+    heroTitleHighlight: "What your bank's app can never do.",
     heroSubtitle:
-      'Think of this like your own private money robot: set it up once, it runs 24/7 for $0, works on your phone, and teams up with Claude or ChatGPT using exact, mistake-free numbers and your own custom rules.',
+      'Your Chase app only knows Chase. Your Amex app only knows Amex. FundTrack pulls every card you own into one private, $0 automated app that runs 24/7 on your own cloud — and teams up with Claude & ChatGPT.',
     ctaDemo: 'Try Interactive Demo',
     ctaSecondary: 'Set Up Auto-Sync ($0 Cloud)',
     csvTrialLink: 'Want to test without real data? Generate a fake bank statement PDF & drag it in',
@@ -393,7 +407,7 @@ export const LANDING_COPY = {
     connectionsEyebrow: 'Safe Bank Connections',
     connectionsHeading: 'Hook up your banks automatically — we never see or store your passwords',
     pillarsEyebrow: 'Why This Exists (In Plain English)',
-    pillarsHeading: '100% private. Runs on autopilot. Free forever.',
+    pillarsHeading: 'All your cards together. 100% private. Runs on autopilot.',
     previewEyebrow: 'Interactive Preview',
     previewHeading: '4 Dark Themes. 6 No-Headache Screens.',
     chapters: {

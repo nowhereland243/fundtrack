@@ -21,10 +21,10 @@ test('HERO_COMMAND_TABS contains all 4 deployment/usage tabs with pro and eli5 c
   });
 });
 
-test('CORE_PILLARS preserves exact #1-#7 priority order with pro and eli5 copy', () => {
+test('CORE_PILLARS preserves exact #1-#8 priority order leading with multi-card tracking', () => {
   assert.deepEqual(
     CORE_PILLARS.map((p) => p.id),
-    ['security', 'automation', 'cloud247', 'free', 'mobile', 'design', 'ai']
+    ['multicard', 'security', 'automation', 'cloud247', 'free', 'mobile', 'design', 'ai']
   );
   CORE_PILLARS.forEach((p) => {
     assert.ok(p.pro.title.length > 0 && p.pro.desc.length > 0);
