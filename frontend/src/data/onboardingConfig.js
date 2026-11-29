@@ -219,46 +219,50 @@ export const BANK_CONNECTIONS = [
   {
     id: 'plaid',
     name: 'Plaid',
-    priceBadge: '$0 · Up to 10 Free Links',
-    tag: 'Recommended · OAuth',
+    priceBadge: '$0 · Free up to 10 Links',
+    tag: 'Best for ≤10 Cards',
+    pricingUrl: 'https://plaid.com/pricing/',
+    pricingLabel: 'Plaid Pay-as-you-go pricing',
     proDesc:
-      'Bank-grade OAuth across 12,000+ US & Canadian banks and credit cards. Zero stored passwords, instant automated sync.',
+      'Best choice under 10 cards. Free Trial includes up to 10 live OAuth bank logins (US & Canada) with zero stored passwords. Past 10 links, Plaid bills per active login on Pay-as-you-go (no monthly minimum).',
     eli5Desc:
-      'The same official bank connector used by Venmo & Robinhood. Free for up to 10 accounts, and you never hand over your password.',
+      'Best if you have 10 cards or fewer. Free up to 10 bank logins with official OAuth (never share your password). Over 10 logins switches to Plaid Pay-as-you-go.',
     highlights: [
-      'Up to 10 live OAuth connections free',
-      '12,000+ US/CA banks & credit cards',
-      'Automated daily sync',
+      'Free up to 10 live OAuth bank links (US/CA)',
+      'Pay-as-you-go per login past 10 (no minimum)',
+      '12,000+ US & Canadian banks · Daily auto-sync',
     ],
   },
   {
     id: 'simplefin',
     name: 'SimpleFIN Bridge',
-    priceBadge: '~$1.25 / mo ($15/yr) · Unlimited',
-    tag: 'Hands-Off · Cron Sync',
+    priceBadge: '~$1.25 / mo ($15/yr) · Up to 25 Banks',
+    tag: 'Best for 10+ Cards',
+    pricingUrl: 'https://beta-bridge.simplefin.org/',
+    pricingLabel: 'SimpleFIN Bridge ($1.50/mo or $15/yr)',
     proDesc:
-      'Zero-maintenance bridge with daily scheduled sync and no developer app approval needed. Native Actual Budget ecosystem compatibility.',
+      'Best for 10–25+ US & Canadian cards. Flat $1.50/mo or $15/yr covers up to 25 bank institutions with zero-maintenance daily cron sync — no developer app approval needed.',
     eli5Desc:
-      'About $1.25/month for a set-it-and-forget-it bank bridge. No developer keys needed — just paste one token and it syncs every morning.',
+      'Best if you carry 10+ US or Canadian cards. Flat $1.50/mo (or $15/yr) covers up to 25 banks — just paste one token and it syncs every morning.',
     highlights: [
-      'No developer app approval required',
-      'Zero-maintenance daily auto-sync',
-      'Actual Budget compatible',
+      'Up to 25 US/CA bank institutions (10–50+ cards)',
+      'Flat $1.50/mo or $15/yr · No developer approval',
+      'Zero-maintenance daily auto-sync · Actual Budget ready',
     ],
   },
   {
     id: 'csv',
     name: 'Local CSV Drop',
-    priceBadge: '$0 Forever · Offline',
-    tag: '10s Trial / Global Banks',
+    priceBadge: '$0 Forever · Any Country',
+    tag: 'Global / EU / History',
     proDesc:
-      'Optional air-gapped fallback for international banks, historical multi-year backfills, or an instant 10-second browser preview.',
+      'Works for European, UK, Asian, and niche store cards that US/CA aggregators do not cover — plus 2–10+ year historical backfills and 100% air-gapped privacy with zero third-party aggregators.',
     eli5Desc:
-      'Optional backup for non-US banks, old statements, or taking FundTrack for a 10-second test drive without connecting anything.',
+      'Works for European/Asian/global cards, importing years of old statements that bank APIs miss, or staying 100% offline with zero third-party bank connections.',
     highlights: [
-      'Works with any bank worldwide',
-      '100% offline / zero credentials',
-      'Great for 10s trial or historical backfill',
+      'Global & EU/UK/Asia cards not on US/CA bridges',
+      'Backfill 2–10+ years of past statements instantly',
+      '100% offline / zero third-party bank aggregator',
     ],
   },
 ];
