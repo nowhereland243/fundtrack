@@ -700,7 +700,7 @@ export function LandingPage({
                 {/* Crisp 4-Stat Proof Bar */}
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2 border-t border-white/10 font-mono">
                   <div className="pt-2">
-                    <div className="text-base font-bold text-white">5–20+ Cards</div>
+                    <div className="text-base font-bold text-white">1 or 100+ Cards</div>
                     <div className="text-[11px] text-emerald-200/60">Unified Ledger</div>
                   </div>
                   <div className="pt-2">
