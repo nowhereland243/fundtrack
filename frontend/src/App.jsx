@@ -1,0 +1,817 @@
+import React, { useState, useEffect, useMemo, useRef } from 'react';
+import { Navbar } from './components/Navbar';
+import { FilterBar } from './components/FilterBar';
+import { OutlierModal } from './components/OutlierModal';
+import { AskAiModal } from './components/AskAiModal';
+import { ProfileSettingsModal } from './components/ProfileSettingsModal';
+import { MonthlyCheckInModal } from './components/MonthlyCheckInModal';
+import { TabList, Tab } from './components/tremor/TabGroup';
+import TopographicBackground from './components/TopographicBackground';
+import { fetchAnalyticsData, reclassifyTransaction, isDemoMode } from './data/api';
+import { recalculateAnalytics } from './data/analyticsEngine';
+import { buildCardCatalogFromTransactions } from './data/cardCatalog';
+import { computePersonaIntelligence } from './data/personaIntelligenceEngine';
+import { getInitialTheme, applyTheme } from './data/themes';
+import {
+  loadLocalProfile,
+  saveLocalProfile,
+  loadLifeMoments,
+  saveLifeMoments,
+} from './data/localProfile';
+import {
+  computeMonthPace,
+  computeSpendingRhythm,
+  computeLittleTaps,
+  computePriceHikesAndOverlaps,
+  computeOneOffsVsEveryday,
+  computeSafetyCushion,
+  computePaycheckFlow,
+  computeMoneyPulse,
+} from './data/healthMetricsEngine';
+
+import { OverviewTab } from './tabs/OverviewTab';
+import { MonthlyPeaksTab } from './tabs/MonthlyPeaksTab';
+import { FoodDeepDiveTab } from './tabs/FoodDeepDiveTab';
+import { SubscriptionsTab } from './tabs/SubscriptionsTab';
+import { SavingsSimulatorTab } from './tabs/SavingsSimulatorTab';
+import { MaslowPyramidTab } from './tabs/MaslowPyramidTab';
+import { TransactionsTab } from './tabs/TransactionsTab';
+import HowTheWorldSeesYouSection from './components/HowTheWorldSeesYouSection';
+
+import {
+  HeartPulse,
+  TrendingUp,
+  Sparkles,
+  CreditCard,
+  Compass,
+  Receipt,
+  ShieldCheck,
+  ChevronDown,
+  ChevronRight,
+} from 'lucide-react';
+
+const EMPTY_DATA = {
+  summary: {},
+  months: [],
+  allTransactions: [],
+  recurringSubscriptions: [],
+  liabilities: [],
+};
+
+const LEGACY_TAB_MAP = {
+  overview: 'pulse',
+  peaks: 'cashflow',
+  food: 'habits',
+  maslow: 'habits',
+  subscriptions: 'bills',
+  simulator: 'future',
+  transactions: 'receipts',
+};
+
+const VALID_TABS = new Set(['pulse', 'cashflow', 'habits', 'bills', 'future', 'receipts']);
+
+function normalizeTabId(raw) {
+  if (!raw) return 'pulse';
+  const mapped = LEGACY_TAB_MAP[raw] || raw;
+  return VALID_TABS.has(mapped) ? mapped : 'pulse';
+}
+
+export default function App() {
+  const [rawData, setRawData] = useState(EMPTY_DATA);
+  const [dataSource, setDataSource] = useState(() => (isDemoMode() ? 'demo' : 'live'));
+  const [isRefreshing, setIsRefreshing] = useState(true);
+
+  // Lifted reclassification overrides so all 6 chapters recalculate in real time
+  const [categoryOverrides, setCategoryOverrides] = useState({});
+  const [reclassifyStatus, setReclassifyStatus] = useState(null);
+  const statusTimerRef = useRef(null);
+
+  // Luxury multi-palette theme state
+  const [themeId, setThemeId] = useState(() => getInitialTheme());
+  useEffect(() => {
+    applyTheme(themeId);
+  }, [themeId]);
+
+  // Local-only Phase 6 state (Profile & Life Moments)
+  const [localProfile, setLocalProfile] = useState(() => loadLocalProfile());
+  const [lifeMomentIds, setLifeMomentIds] = useState(() => loadLifeMoments());
+  const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
+  const [isCheckInOpen, setIsCheckInOpen] = useState(false);
+  const [showMaslowInHabits, setShowMaslowInHabits] = useState(false);
+
+  // Initialize chapter from URL search params (supports legacy tab names)
+  const [activeTab, setActiveTab] = useState(() => {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      return normalizeTabId(params.get('tab'));
+    } catch {
+      return 'pulse';
+    }
+  });
+
+  const handleTabChange = (tabId) => {
+    const normalized = normalizeTabId(tabId);
+    setActiveTab(normalized);
+    try {
+      const url = new URL(window.location);
+      url.searchParams.set('tab', normalized);
+      window.history.replaceState({}, '', url);
+    } catch {
+      // ignore
+    }
+  };
+
+  const [navTargetMonth, setNavTargetMonth] = useState('');
+  const [navTargetCategory, setNavTargetCategory] = useState(null);
+
+  // Filter & Outlier States
+  const [dateFilter, setDateFilter] = useState(() => {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const m = params.get('month');
+      if (m) return { mode: 'month', month: m, label: m };
+      const start = params.get('start');
+      const end = params.get('end');
+      if (start && end) return { mode: 'range', startDate: start, endDate: end, label: `${start} ~ ${end}` };
+      return { mode: 'all' };
+    } catch {
+      return { mode: 'all' };
+    }
+  });
+
+  const [excludedTxIds, setExcludedTxIds] = useState(new Set());
+  const [isOutlierModalOpen, setIsOutlierModalOpen] = useState(() => {
+    try {
+      return new URLSearchParams(window.location.search).get('modal') === 'outlier';
+    } catch {
+      return false;
+    }
+  });
+  const [isAskAiOpen, setIsAskAiOpen] = useState(false);
+
+  // Load analytics data on mount
+  const loadData = async () => {
+    setIsRefreshing(true);
+    try {
+      const res = await fetchAnalyticsData();
+      if (res && res.data) {
+        setRawData(res.data);
+        setDataSource(res.source || (isDemoMode() ? 'demo' : 'live'));
+      }
+    } catch (e) {
+      console.warn('Data load error', e);
+    } finally {
+      setIsRefreshing(false);
+    }
+  };
+
+  useEffect(() => {
+    loadData();
+    return () => {
+      if (statusTimerRef.current) clearTimeout(statusTimerRef.current);
+    };
+  }, []);
+
+  // Apply lifted category overrides over raw transactions
+  const effectiveTransactions = useMemo(() => {
+    const baseTxs = rawData?.allTransactions || [];
+    if (!categoryOverrides || Object.keys(categoryOverrides).length === 0) {
+      return baseTxs;
+    }
+    return baseTxs.map((tx) =>
+      categoryOverrides[tx.id]
+        ? { ...tx, category: categoryOverrides[tx.id] }
+        : tx
+    );
+  }, [rawData, categoryOverrides]);
+
+  // Dynamic Wallet Card Catalog derived from active transaction accounts
+  const walletCards = useMemo(() => {
+    return buildCardCatalogFromTransactions(effectiveTransactions);
+  }, [effectiveTransactions]);
+
+  const allCardNames = useMemo(() => walletCards.map((c) => c.name), [walletCards]);
+  const [selectedCardNames, setSelectedCardNames] = useState([]);
+
+  // Keep selectedCardNames synchronized when walletCards loads/changes
+  useEffect(() => {
+    if (allCardNames.length === 0) {
+      setSelectedCardNames([]);
+      return;
+    }
+    setSelectedCardNames((prev) => {
+      if (prev.length === 0) return allCardNames;
+      const validSet = new Set(allCardNames);
+      const retained = prev.filter((name) => validSet.has(name));
+      return retained.length > 0 ? retained : allCardNames;
+    });
+  }, [allCardNames]);
+
+  const handleToggleCard = (cardName) => {
+    setSelectedCardNames((prev) => {
+      if (allCardNames.length === 0) return [];
+      if (prev.length === allCardNames.length) {
+        return [cardName];
+      }
+      if (prev.includes(cardName)) {
+        const next = prev.filter((n) => n !== cardName);
+        return next.length === 0 ? allCardNames : next;
+      }
+      return [...prev, cardName];
+    });
+  };
+
+  const handleSelectAllCards = () => {
+    setSelectedCardNames(allCardNames);
+  };
+
+  const handleClearAllCards = () => {
+    setSelectedCardNames(allCardNames);
+  };
+
+  const handleToggleExclude = (txId) => {
+    setExcludedTxIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(txId)) {
+        next.delete(txId);
+      } else {
+        next.add(txId);
+      }
+      return next;
+    });
+  };
+
+  const handleSaveProfile = (nextProfile) => {
+    const saved = saveLocalProfile(nextProfile);
+    setLocalProfile(saved);
+  };
+
+  const handleToggleHideAmounts = () => {
+    const saved = saveLocalProfile({
+      ...localProfile,
+      hideAmounts: !localProfile.hideAmounts,
+    });
+    setLocalProfile(saved);
+  };
+
+  const handleToggleLifeMoment = (txId) => {
+    const key = String(txId);
+    setLifeMomentIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(key)) next.delete(key);
+      else next.add(key);
+      return saveLifeMoments(next);
+    });
+  };
+
+  // Persistent inline reclassification handler
+  const handleReclassifyTransaction = async (
+    tx,
+    newCategory,
+    { applyToPayee = false, persistRule = true } = {}
+  ) => {
+    if (!tx || !newCategory) return;
+
+    const payee = tx.payee || tx.merchantName || '';
+    const matchingIds = [tx.id];
+    if (applyToPayee && payee) {
+      effectiveTransactions.forEach((item) => {
+        const itemPayee = item.payee || item.merchantName || '';
+        if (itemPayee === payee && item.id !== tx.id) {
+          matchingIds.push(item.id);
+        }
+      });
+    }
+
+    setCategoryOverrides((prev) => {
+      const next = { ...prev };
+      matchingIds.forEach((id) => {
+        next[id] = newCategory;
+      });
+      return next;
+    });
+
+    setReclassifyStatus({
+      state: 'saving',
+      mode: dataSource === 'live' ? 'live' : 'demo',
+      message: `Updating ${payee || 'transaction'} → ${newCategory}...`,
+    });
+
+    const result = await reclassifyTransaction({
+      txId: tx.id,
+      payee,
+      category: newCategory,
+      applyToPayee,
+      persistRule,
+    });
+
+    if (statusTimerRef.current) clearTimeout(statusTimerRef.current);
+
+    if (result.ok && result.mode === 'live') {
+      setReclassifyStatus({
+        state: 'saved',
+        mode: 'live',
+        message: 'Saved to rules',
+      });
+    } else if (result.ok && result.mode === 'demo') {
+      setReclassifyStatus({
+        state: 'saved',
+        mode: 'demo',
+        message: 'Demo session only',
+      });
+    } else {
+      setReclassifyStatus({
+        state: 'error',
+        mode: 'demo',
+        message: 'Session only (rules API offline)',
+      });
+    }
+
+    statusTimerRef.current = setTimeout(() => {
+      setReclassifyStatus(null);
+    }, 3500);
+  };
+
+  // Full-horizon baseline analytics (always reflects live categoryOverrides)
+  const baselineAnalytics = useMemo(() => {
+    return recalculateAnalytics(effectiveTransactions, new Set(), { mode: 'all' }, null);
+  }, [effectiveTransactions]);
+
+  const fullHorizonRecurringPayees = useMemo(() => {
+    return new Set((baselineAnalytics.recurringSubscriptions || []).map((r) => r.payee));
+  }, [baselineAnalytics]);
+
+  // Active filtered analytics across all 6 chapters
+  const activeData = useMemo(() => {
+    const isAllCards = allCardNames.length === 0 || selectedCardNames.length === allCardNames.length;
+    const activeCardFilter = isAllCards ? null : selectedCardNames;
+    const calculated = recalculateAnalytics(
+      effectiveTransactions,
+      excludedTxIds,
+      dateFilter,
+      activeCardFilter,
+      fullHorizonRecurringPayees
+    );
+
+    return {
+      ...rawData,
+      ...calculated,
+      recurringSubscriptions:
+        calculated.recurringSubscriptions !== undefined
+          ? calculated.recurringSubscriptions
+          : rawData?.recurringSubscriptions || [],
+      excludedTxIds,
+    };
+  }, [rawData, effectiveTransactions, excludedTxIds, dateFilter, selectedCardNames, allCardNames, fullHorizonRecurringPayees]);
+
+  const isDemoDataset = dataSource === 'demo' || dataSource === 'demo-fallback' || dataSource === 'auth-required';
+
+  const personaIntelligence = useMemo(() => {
+    return computePersonaIntelligence(
+      activeData.activeTransactions || effectiveTransactions,
+      { isDemo: isDemoDataset }
+    );
+  }, [activeData.activeTransactions, effectiveTransactions, isDemoDataset]);
+
+  const availableMonths = useMemo(() => {
+    if (baselineAnalytics.months && baselineAnalytics.months.length > 0) {
+      return baselineAnalytics.months.map((m) => m.month);
+    }
+    return (rawData?.months || []).map((m) => m.month);
+  }, [baselineAnalytics, rawData]);
+
+  // Phase 6 Wave 1-3 Health Metrics
+  const monthPace = useMemo(
+    () =>
+      computeMonthPace(
+        activeData.activeTransactions || [],
+        baselineAnalytics.months || [],
+        dateFilter
+      ),
+    [activeData.activeTransactions, baselineAnalytics.months, dateFilter]
+  );
+
+  const spendingRhythm = useMemo(
+    () => computeSpendingRhythm(activeData.activeTransactions || [], dateFilter),
+    [activeData.activeTransactions, dateFilter]
+  );
+
+  const littleTaps = useMemo(
+    () =>
+      computeLittleTaps(
+        activeData.activeTransactions || [],
+        activeData.summary?.monthsCount || 1
+      ),
+    [activeData.activeTransactions, activeData.summary?.monthsCount]
+  );
+
+  const priceHikesAndOverlaps = useMemo(
+    () =>
+      computePriceHikesAndOverlaps(
+        effectiveTransactions,
+        activeData.recurringSubscriptions || []
+      ),
+    [effectiveTransactions, activeData.recurringSubscriptions]
+  );
+
+  const oneOffsVsEveryday = useMemo(
+    () => computeOneOffsVsEveryday(activeData.activeTransactions || [], lifeMomentIds),
+    [activeData.activeTransactions, lifeMomentIds]
+  );
+
+  const monthlyEssentialBurn = useMemo(() => {
+    const monthsCnt = Math.max(1, baselineAnalytics.summary?.monthsCount || 1);
+    return (baselineAnalytics.summary?.fixedTotal || 0) / monthsCnt;
+  }, [baselineAnalytics.summary]);
+
+  const safetyCushion = useMemo(
+    () => computeSafetyCushion(localProfile.liquidCash, monthlyEssentialBurn),
+    [localProfile.liquidCash, monthlyEssentialBurn]
+  );
+
+  const paycheckFlow = useMemo(
+    () =>
+      computePaycheckFlow(
+        localProfile.monthlyTakeHome,
+        activeData.summary,
+        activeData.recurringSubscriptions,
+        activeData.summary?.monthsCount || 1
+      ),
+    [
+      localProfile.monthlyTakeHome,
+      activeData.summary,
+      activeData.recurringSubscriptions,
+    ]
+  );
+
+  const moneyPulse = useMemo(
+    () =>
+      computeMoneyPulse({
+        profile: localProfile,
+        activeSummary: activeData.summary,
+        flexPaceStatus: monthPace?.status || 'calm',
+      }),
+    [localProfile, activeData.summary, monthPace?.status]
+  );
+
+  // Default Cashflow target month to peak or latest month once available
+  useEffect(() => {
+    if (!navTargetMonth && availableMonths.length > 0) {
+      const topPeak = [...(baselineAnalytics.months || [])].sort(
+        (a, b) => (Number(b.total) || 0) - (Number(a.total) || 0)
+      )[0];
+      setNavTargetMonth(topPeak?.month || availableMonths[availableMonths.length - 1]);
+    }
+  }, [availableMonths, baselineAnalytics, navTargetMonth]);
+
+  const handleNavigateToMonth = (month) => {
+    setNavTargetMonth(month);
+    handleTabChange('cashflow');
+  };
+
+  const handleNavigateToTab = (tabId, opts = {}) => {
+    const normalized = normalizeTabId(tabId);
+    if (opts && opts.category) {
+      setNavTargetCategory(opts.category);
+    } else if (normalized !== 'receipts') {
+      setNavTargetCategory(null);
+    }
+    handleTabChange(normalized);
+  };
+
+  const hasProfileNumbers = Boolean(
+    localProfile.monthlyTakeHome ||
+      (localProfile.liquidCash !== null && localProfile.liquidCash !== undefined)
+  );
+
+  return (
+    <div className="min-h-screen text-slate-100 flex flex-col antialiased selection:bg-lime-400 selection:text-neutral-950 relative overflow-x-hidden">
+      {/* Dynamic Topographic Elevation Background */}
+      <TopographicBackground />
+
+      <div className="relative z-10 flex flex-col min-h-screen">
+        {/* Top Navbar */}
+        <Navbar
+          summary={activeData?.summary}
+          onRefresh={loadData}
+          isRefreshing={isRefreshing}
+          dataSource={dataSource}
+          onOpenAskAi={() => setIsAskAiOpen(true)}
+          onOpenProfileModal={() => setIsProfileModalOpen(true)}
+          hasProfileNumbers={hasProfileNumbers}
+          themeId={themeId}
+          onSelectTheme={setThemeId}
+        />
+
+        {/* Subtle Global Save Status Toast */}
+        {reclassifyStatus && (
+          <div className="fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-2xl border bg-[#0D1A10]/95 backdrop-blur-xl shadow-2xl flex items-center gap-2.5 text-xs font-mono border-lime-400/40 text-white animate-in fade-in duration-200">
+            <span
+              className={`w-2 h-2 rounded-full ${
+                reclassifyStatus.state === 'error'
+                  ? 'bg-amber-400'
+                  : reclassifyStatus.mode === 'live'
+                  ? 'bg-lime-400'
+                  : 'bg-emerald-400'
+              }`}
+            />
+            <span>{reclassifyStatus.message}</span>
+          </div>
+        )}
+
+        {/* Main Content Area */}
+        <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-8 sm:space-y-10">
+          {/* Clean Metric Strip */}
+          <div className="rounded-[28px] sm:rounded-[32px] border border-white/10 bg-[#0D1A10]/95 backdrop-blur-xl p-5 sm:p-7 text-xs text-emerald-100/90 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-2xl">
+            <div>
+              <div className="flex items-center gap-2">
+                <span className="font-bold text-white text-sm">
+                  FundTrack Intelligence
+                </span>
+                <span className="px-2.5 py-0.5 rounded-full text-[10px] bg-white/10 text-emerald-300 border border-white/15 font-mono font-semibold">
+                  {availableMonths.length > 0
+                    ? `${availableMonths.length}-MONTH CONTINUOUS LEDGER`
+                    : 'CONTINUOUS LEDGER'}
+                </span>
+              </div>
+              <p className="text-emerald-200/60 mt-0.5 leading-relaxed text-xs">
+                Calm, jargon-free cashflow clarity, habit attribution, and local-first financial forensics.
+              </p>
+            </div>
+
+            <div className="flex items-center gap-3 font-mono text-[11px] self-end sm:self-auto">
+              <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 text-emerald-300">
+                <ShieldCheck className="w-3.5 h-3.5 text-lime-400" />
+                <span>
+                  {dataSource === 'demo'
+                    ? 'Synthetic Demo Showcase'
+                    : dataSource === 'auth-required'
+                    ? 'API token required — add it in Settings'
+                    : dataSource === 'demo-fallback'
+                    ? 'Offline Demo Fallback'
+                    : 'Live Actual Sync'}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          {/* Horizon & Outlier Filter Bar */}
+          <FilterBar
+            dateFilter={dateFilter}
+            onChangeDateFilter={setDateFilter}
+            outlierStats={activeData?.outlierStats}
+            onOpenOutlierModal={() => setIsOutlierModalOpen(true)}
+            availableMonths={availableMonths}
+            summary={activeData?.summary}
+            cards={walletCards}
+            selectedCardNames={selectedCardNames}
+            onToggleCard={handleToggleCard}
+            onSelectAllCards={handleSelectAllCards}
+            onClearAllCards={handleClearAllCards}
+            cardSpendMap={activeData?.cardSpendMap}
+            cardTxCountMap={activeData?.cardTxCountMap}
+          />
+
+          {/* Sticky 6-Page Story Navigation Bar */}
+          <div className="sticky top-20 z-30 pt-1 pb-1">
+            <TabList>
+              <Tab
+                active={activeTab === 'pulse'}
+                onClick={() => handleTabChange('pulse')}
+                icon={HeartPulse}
+              >
+                Pulse
+              </Tab>
+
+              <Tab
+                active={activeTab === 'cashflow'}
+                onClick={() => handleTabChange('cashflow')}
+                icon={TrendingUp}
+                badge="Flow & Peaks"
+              >
+                Cashflow
+              </Tab>
+
+              <Tab
+                active={activeTab === 'habits'}
+                onClick={() => handleTabChange('habits')}
+                icon={Sparkles}
+                badge="Rhythm & Food"
+              >
+                Habits
+              </Tab>
+
+              <Tab
+                active={activeTab === 'bills'}
+                onClick={() => handleTabChange('bills')}
+                icon={CreditCard}
+                badge="Recurring"
+              >
+                Bills &amp; Cards
+              </Tab>
+
+              <Tab
+                active={activeTab === 'future'}
+                onClick={() => handleTabChange('future')}
+                icon={Compass}
+                badge="1Y–10Y"
+              >
+                Future
+              </Tab>
+
+              <Tab
+                active={activeTab === 'receipts'}
+                onClick={() => handleTabChange('receipts')}
+                icon={Receipt}
+                badge={`${activeData?.activeTransactions?.length || 0} txs`}
+              >
+                Receipts
+              </Tab>
+            </TabList>
+          </div>
+
+          {/* 6-Chapter Content Display */}
+          <div className="transition-all duration-300">
+            {activeTab === 'pulse' && (
+              <OverviewTab
+                data={activeData}
+                baselineMonths={baselineAnalytics.months}
+                onNavigateToMonth={handleNavigateToMonth}
+                onNavigateToTab={handleNavigateToTab}
+                monthPace={monthPace}
+                moneyPulse={moneyPulse}
+                safetyCushion={safetyCushion}
+                oneOffsVsEveryday={oneOffsVsEveryday}
+                onOpenProfileModal={() => setIsProfileModalOpen(true)}
+                onOpenCheckIn={() => setIsCheckInOpen(true)}
+              />
+            )}
+
+            {activeTab === 'cashflow' && (
+              <MonthlyPeaksTab
+                data={activeData}
+                initialMonth={navTargetMonth}
+                fullHorizonTransactions={effectiveTransactions}
+                fullHorizonMonths={availableMonths}
+                paycheckFlow={paycheckFlow}
+                hideAmounts={localProfile.hideAmounts}
+                onToggleHideAmounts={handleToggleHideAmounts}
+                onOpenProfileModal={() => setIsProfileModalOpen(true)}
+              />
+            )}
+
+            {activeTab === 'habits' && (
+              <div className="space-y-8">
+                <FoodDeepDiveTab
+                  data={activeData}
+                  spendingRhythm={spendingRhythm}
+                  littleTaps={littleTaps}
+                />
+
+                <div className="rounded-[28px] border border-white/10 bg-[#0D1A10]/95 p-5 sm:p-6">
+                  <button
+                    type="button"
+                    onClick={() => setShowMaslowInHabits((v) => !v)}
+                    className="w-full flex items-center justify-between text-left cursor-pointer"
+                  >
+                    <div>
+                      <h3 className="text-base font-bold text-white">
+                        Life Priorities Pyramid (Maslow Stratum)
+                      </h3>
+                      <p className="text-xs text-emerald-200/70 mt-0.5">
+                        See how your spending splits across Survival, Security, Belonging, Esteem, and Growth.
+                      </p>
+                    </div>
+                    <span className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 text-xs font-mono text-lime-300">
+                      {showMaslowInHabits ? (
+                        <>
+                          <span>Hide</span>
+                          <ChevronDown className="w-4 h-4" />
+                        </>
+                      ) : (
+                        <>
+                          <span>Expand</span>
+                          <ChevronRight className="w-4 h-4" />
+                        </>
+                      )}
+                    </span>
+                  </button>
+                  {showMaslowInHabits && (
+                    <div className="mt-6">
+                      <MaslowPyramidTab data={activeData} />
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {activeTab === 'bills' && (
+              <SubscriptionsTab
+                data={activeData}
+                priceHikesAndOverlaps={priceHikesAndOverlaps}
+              />
+            )}
+
+            {activeTab === 'future' && (
+              <div className="space-y-8">
+                <SavingsSimulatorTab
+                  data={activeData}
+                  fullHorizonMonths={baselineAnalytics.months}
+                  hourlyRate={localProfile.hourlyRate}
+                />
+                <HowTheWorldSeesYouSection
+                  allTransactions={effectiveTransactions}
+                  activeTransactions={activeData.activeTransactions}
+                  activeMonth={dateFilter.mode === 'month' ? dateFilter.month : undefined}
+                  isDemo={isDemoDataset}
+                />
+              </div>
+            )}
+
+            {activeTab === 'receipts' && (
+              <TransactionsTab
+                data={activeData}
+                excludedTxIds={excludedTxIds}
+                onToggleExclude={handleToggleExclude}
+                selectedCardNames={selectedCardNames}
+                totalCardCount={walletCards.length}
+                onToggleCard={handleToggleCard}
+                onSelectAllCards={handleSelectAllCards}
+                initialCategory={navTargetCategory}
+                categoryOverrides={categoryOverrides}
+                onReclassifyTransaction={handleReclassifyTransaction}
+                reclassifyStatus={reclassifyStatus}
+                lifeMomentIds={lifeMomentIds}
+                onToggleLifeMoment={handleToggleLifeMoment}
+              />
+            )}
+          </div>
+        </main>
+
+        {/* Local Profile Settings Modal */}
+        <ProfileSettingsModal
+          isOpen={isProfileModalOpen}
+          onClose={() => setIsProfileModalOpen(false)}
+          profile={localProfile}
+          onSaveProfile={handleSaveProfile}
+        />
+
+        {/* Wins-First 30s Monthly Check-In Modal */}
+        <MonthlyCheckInModal
+          isOpen={isCheckInOpen}
+          onClose={() => setIsCheckInOpen(false)}
+          pace={monthPace}
+          littleTaps={littleTaps}
+          hikesCount={priceHikesAndOverlaps.hikes.length}
+          oneOffs={oneOffsVsEveryday}
+        />
+
+        {/* Outlier Exclusion Management Modal */}
+        <OutlierModal
+          isOpen={isOutlierModalOpen}
+          onClose={() => setIsOutlierModalOpen(false)}
+          candidateOutliers={activeData?.candidateOutliers || []}
+          allCandidateOutliers={activeData?.allCandidateOutliers || []}
+          dateFilter={dateFilter}
+          excludedTxIds={excludedTxIds}
+          onToggleExclude={handleToggleExclude}
+          onBatchSetExcluded={setExcludedTxIds}
+          outlierStats={activeData?.outlierStats || {}}
+        />
+
+        {/* Redacted AI Context Exporter Modal */}
+        <AskAiModal
+          isOpen={isAskAiOpen}
+          onClose={() => setIsAskAiOpen(false)}
+          activeData={activeData}
+          baselineMonths={baselineAnalytics.months}
+          dateFilter={dateFilter}
+          selectedCardNames={selectedCardNames}
+          walletCards={walletCards}
+          personaIntelligence={personaIntelligence}
+        />
+
+        {/* Clean English Footer */}
+        <footer className="border-t border-white/10 bg-[#08120A]/90 py-8 px-4 sm:px-6 lg:px-8 text-xs text-emerald-200/50 mt-12">
+          <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div className="flex items-center gap-2">
+              <span className="font-extrabold text-white text-base tracking-tight font-sans">
+                FUNDTRACK
+              </span>
+              <span>
+                &bull; Living Expense Intelligence &bull;{' '}
+                {isDemoDataset ? 'Interactive Demo Edition' : 'Self-Hosted Live Edition'}
+              </span>
+            </div>
+
+            <div className="flex items-center gap-4">
+              <span className="font-mono text-[11px] text-emerald-300/70">
+                Actual Budget Compatible &bull; Local-First Privacy Vault
+              </span>
+            </div>
+          </div>
+        </footer>
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,67 @@
+# ==============================================================================
+# FundTrack Root .gitignore — Strict Privacy & Open-Source Safety Lock
+# ==============================================================================
+
+# 1. Private / PII Data & Personal Documentation (NEVER COMMIT)
+bank_statements/
+MEMORY.md
+MASTER_PRD.md
+spade_personal_src/src/data/embeddedData.js
+tremor_src/src/data/embeddedData.js
+extract_tremor.py
+generate_demo_dataset.py
+
+# 2. Secrets, Credentials, Certificates & Runtime Configs
+.env
+.env.*
+!.env.example
+ingestion/config.json
+ingestion/certs/
+*.pem
+*.key
+*.sqlite
+*.db
+
+# 3. Generated Artifacts, Scratch & QA Scripts
+demo_data.json
+spade_demo_data.json
+scratch/
+
+# 4. Dependencies, Build Outputs & OS/Log Noise
+node_modules/
+*/node_modules/
+dist/
+*/dist/
+__pycache__/
+*.pyc
+.DS_Store
+*.log
+
+# wrangler files
+.wrangler
+.wrangler/
+.dev.vars*
+!.dev.vars.example
+
+# 5. Legacy / Private / Archive Directories (OSS Repo Boundary)
+spade_personal_src/
+spade_demo_src/
+tremor_src/
+tremor_demo_src/
+echarts-lab/
+evidence/
+
+# 6. Legacy Root Scripts & Local Wrangler Config
+/build_spending_data.py
+/enrich_for_spade.py
+/generate_nyc_persona_dataset.py
+/wrangler.jsonc
+
+# 7. Runtime Data & Ledger Outputs
+/data/
+/imports/
+**/parsed_payloads/
+analytics_data.json
+monthly_spending.json
+manual_overrides.json
+ai_learned_rules.json

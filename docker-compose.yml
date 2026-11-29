@@ -1,0 +1,35 @@
+services:
+  api:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    environment:
+      FUNDTRACK_API_TOKEN: ${FUNDTRACK_API_TOKEN:-}
+      FUNDTRACK_ALLOW_ANONYMOUS: ${FUNDTRACK_ALLOW_ANONYMOUS:-true}
+      FUNDTRACK_CORS_ORIGIN: ${FUNDTRACK_CORS_ORIGIN:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+    volumes:
+      - ./data:/data
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+
+  web:
+    build:
+      context: ./frontend
+    ports:
+      - "127.0.0.1:${FUNDTRACK_PORT:-8080}:8080"
+    depends_on:
+      - api
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /var/cache/nginx
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true

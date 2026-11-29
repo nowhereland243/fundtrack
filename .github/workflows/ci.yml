@@ -1,0 +1,86 @@
+name: FundTrack CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Syntax check Python modules
+        run: python -m py_compile backend/*.py ingestion/*.py mcp_server/*.py scripts/*.py
+
+      - name: Run Python unit & security tests
+        run: python -m unittest discover -s tests -v
+
+  frontend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: npm ci
+
+      - name: Audit npm dependencies
+        working-directory: frontend
+        run: npm audit --audit-level=high
+
+      - name: Run frontend unit tests
+        working-directory: frontend
+        run: npm test
+
+      - name: Run cloud API tests
+        working-directory: frontend
+        run: node --test ../cloud/tests/
+
+      - name: Build frontend (Demo mode) & Zero-Chinese check
+        working-directory: frontend
+        env:
+          VITE_DEMO_MODE: "true"
+        run: |
+          npm run build
+          python3 -c "import glob, re, sys; hits=[f for f in glob.glob('dist/assets/*.js') if re.search(r'[\u4e00-\u9fff]', open(f, encoding='utf-8').read())]; sys.exit(1 if hits else 0)"
+
+      - name: Build frontend (Live mode) & Zero-Chinese check
+        working-directory: frontend
+        env:
+          VITE_DEMO_MODE: "false"
+        run: |
+          npm run build
+          python3 -c "import glob, re, sys; hits=[f for f in glob.glob('dist/assets/*.js') if re.search(r'[\u4e00-\u9fff]', open(f, encoding='utf-8').read())]; sys.exit(1 if hits else 0)"
+
+      - name: Run PII & bundle security audit
+        run: python3 scripts/audit_pii.py --check-bundles

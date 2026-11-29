@@ -1,0 +1,107 @@
+name: FundTrack Daily Cloud Sync
+
+# Template workflow for PRIVATE user forks deploying to Cloudflare Pages + KV
+# or Vercel + Turso.
+# Security policy:
+#   - Disabled by default; requires repository variable FUNDTRACK_DAILY_SYNC_ENABLED=true.
+#   - Refuses to run on public repositories because GitHub Actions logs are world-readable.
+on:
+  schedule:
+    - cron: "15 4 * * *" # Daily at 04:15 UTC
+  workflow_dispatch:
+    inputs:
+      provider:
+        description: "Target cloud provider (auto, cloudflare, or turso)"
+        required: false
+        default: "auto"
+      dry_run:
+        description: "Preview push_to_cloud without uploading"
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  sync-and-push:
+    if: ${{ vars.FUNDTRACK_DAILY_SYNC_ENABLED == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      FUNDTRACK_BASE_DIR: ${{ github.workspace }}/data
+      FUNDTRACK_DATA_DIR: ${{ github.workspace }}/data/parsed_payloads
+      FUNDTRACK_SORTER_DIR: ${{ github.workspace }}/data/sorter
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+      CF_KV_NAMESPACE_ID: ${{ secrets.CF_KV_NAMESPACE_ID }}
+      CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+      TURSO_DATABASE_URL: ${{ secrets.TURSO_DATABASE_URL }}
+      TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN }}
+
+    steps:
+      - name: Enforce private repository boundary
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          IS_PRIVATE="$(gh api "repos/${{ github.repository }}" --jq .private)"
+          if [ "$IS_PRIVATE" != "true" ]; then
+            echo "::error::Daily sync refuses to run on a public repository (Actions logs are world-readable)"
+            exit 1
+          fi
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
+
+      - name: Restore ingestion config from secret (if provided)
+        env:
+          INGESTION_CFG: ${{ secrets.FUNDTRACK_INGESTION_CONFIG_JSON }}
+        run: |
+          mkdir -p "$FUNDTRACK_DATA_DIR" "$FUNDTRACK_SORTER_DIR"
+          if [ -n "$INGESTION_CFG" ]; then
+            umask 077
+            printf '%s' "$INGESTION_CFG" > ingestion/config.json
+          fi
+
+      - name: Run bank ingestion pipeline
+        run: python3 ingestion/sync_pipeline.py --base-dir "$FUNDTRACK_BASE_DIR"
+
+      - name: Build spending ledger
+        run: python3 backend/build_spending_data.py
+
+      - name: Generate analytics payload
+        run: python3 backend/generate_analytics_data.py
+
+      - name: Push analytics_data.json to free cloud store
+        env:
+          SELECTED_PROVIDER: ${{ inputs.provider || vars.FUNDTRACK_CLOUD_PROVIDER || 'auto' }}
+          DRY_RUN: ${{ inputs.dry_run || false }}
+        run: |
+          case "$SELECTED_PROVIDER" in
+            auto|cloudflare|turso) ;;
+            *)
+              echo "::error::Invalid provider '$SELECTED_PROVIDER'. Must be auto, cloudflare, or turso."
+              exit 1
+              ;;
+          esac
+          if [ "$DRY_RUN" = "true" ]; then
+            python3 backend/push_to_cloud.py --provider "$SELECTED_PROVIDER" --dry-run
+          else
+            python3 backend/push_to_cloud.py --provider "$SELECTED_PROVIDER"
+          fi

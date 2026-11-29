@@ -1,0 +1,383 @@
+{
+  "account_map": {},
+  "transfer_exclusions": [
+    "autopay",
+    "automatic payment",
+    "payment - thank you",
+    "online payment",
+    "credit card payment",
+    "card payment",
+    "ach payment",
+    "gsbank payment",
+    "overdraft protection",
+    "online banking transfer",
+    "transfer from chk",
+    "transfer to chk",
+    "transfer from sav",
+    "transfer to sav",
+    "internal transfer",
+    "wire transfer",
+    "zelle payment",
+    "venmo cashout"
+  ],
+  "non_consumer_categories": [
+    "Transfer / Payment",
+    "Income",
+    "Pass-Through",
+    "Starting Balances"
+  ],
+  "default_category": "Shopping",
+  "category_rules": {
+    "Philanthropy": {
+      "keywords": [
+        "metropolitan museum",
+        "met museum",
+        "moma membership",
+        "museum of modern art",
+        "guggenheim",
+        "whitney museum",
+        "natural history museum",
+        "brooklyn museum",
+        "smithsonian",
+        "art foundation",
+        "cultural foundation",
+        "lincoln center",
+        "carnegie hall",
+        "wikimedia",
+        "npr.org",
+        "public radio",
+        "american red cross",
+        "doctors without borders",
+        "nature conservancy",
+        "aclu foundation",
+        "philanthropy",
+        "nonprofit donation",
+        "museum membership",
+        "patron donation"
+      ],
+      "exclude_keywords": [
+        "gift shop",
+        "museum store",
+        "design store",
+        "bookstore",
+        "cafe",
+        "coffee",
+        "restaurant",
+        "dining",
+        "bistro",
+        "bar"
+      ]
+    },
+    "AI + Tech": {
+      "keywords": [
+        "openai",
+        "chatgpt",
+        "anthropic",
+        "claude",
+        "cursor",
+        "midjourney",
+        "runway",
+        "elevenlabs",
+        "modal labs",
+        "perplexity",
+        "notion",
+        "figma",
+        "vercel",
+        "github",
+        "cloudflare",
+        "openrouter",
+        "replicate",
+        "linear",
+        "amazon web services",
+        "aws",
+        "google cloud",
+        "google *g1",
+        "godaddy",
+        "vultr",
+        "digitalocean",
+        "capcut"
+      ]
+    },
+    "Takeouts": {
+      "keywords": [
+        "uber eats",
+        "ubereats",
+        "doordash",
+        "grubhub",
+        "seamless",
+        "caviar",
+        "postmates",
+        "sweetgreen",
+        "chipotle",
+        "shake shack",
+        "chick-fil-a",
+        "mcdonald",
+        "wingstop",
+        "cava",
+        "dig inn",
+        "fantuan"
+      ]
+    },
+    "Groceries": {
+      "keywords": [
+        "whole foods",
+        "trader joe",
+        "wegmans",
+        "costco whse",
+        "costco gas",
+        "aldi",
+        "safeway",
+        "kroger",
+        "freshdirect",
+        "weee",
+        "erewhon",
+        "sprouts",
+        "publix",
+        "h mart",
+        "hmart",
+        "mitsuwa",
+        "greenmarket"
+      ]
+    },
+    "Store Bought Food": {
+      "keywords": [
+        "starbucks",
+        "blue bottle",
+        "devocion",
+        "arabica",
+        "dunkin",
+        "pret a manger",
+        "joe & the juice",
+        "juice generation",
+        "7-eleven",
+        "matchaful",
+        "bakery",
+        "coffee",
+        "cafe",
+        "tea bar",
+        "boba",
+        "gelato",
+        "ice cream"
+      ]
+    },
+    "Dining out": {
+      "keywords": [
+        "balthazar",
+        "via carota",
+        "pastis",
+        "omakase",
+        "steakhouse",
+        "bistro",
+        "trattoria",
+        "izakaya",
+        "ramen",
+        "sushi",
+        "brasserie",
+        "osteria",
+        "resy",
+        "opentable",
+        "restaurant"
+      ]
+    },
+    "Local Travel - Private": {
+      "keywords": [
+        "uber",
+        "lyft",
+        "waymo",
+        "curb taxi",
+        "yellow cab",
+        "revel"
+      ],
+      "exclude_keywords": [
+        "uber eats",
+        "ubereats"
+      ]
+    },
+    "Local Travel - Public": {
+      "keywords": [
+        "mta",
+        "omny",
+        "subway",
+        "metro-north",
+        "lirr",
+        "nj transit",
+        "bart",
+        "caltrain",
+        "citibike",
+        "citi bike",
+        "amtrak"
+      ]
+    },
+    "Medical": {
+      "keywords": [
+        "mount sinai",
+        "nyu langone",
+        "one medical",
+        "cvs/pharmacy",
+        "cvs pharmacy",
+        "walgreens",
+        "duane reade",
+        "dentist",
+        "dental",
+        "optometry",
+        "eyecare",
+        "therapy",
+        "hospital",
+        "clinic",
+        "urgent care",
+        "quest diagnostics",
+        "labcorp"
+      ]
+    },
+    "Supplement": {
+      "keywords": [
+        "fullscript",
+        "athletic greens",
+        "ag1",
+        "thorne",
+        "seed health",
+        "ritual",
+        "vitamin shoppe",
+        "gnc",
+        "supplement",
+        "vitamin"
+      ]
+    },
+    "On the looks": {
+      "keywords": [
+        "ssense",
+        "equinox",
+        "sephora",
+        "aesop",
+        "le labo",
+        "uniqlo",
+        "zara",
+        "nike",
+        "acne studios",
+        "comme des garcons",
+        "issey miyake",
+        "the row",
+        "dry clean",
+        "barber",
+        "hair salon",
+        "skincare"
+      ]
+    },
+    "Going Out": {
+      "keywords": [
+        "amc theatres",
+        "regal cinema",
+        "alamo drafthouse",
+        "ticketmaster",
+        "stubhub",
+        "comedy cellar",
+        "bowery ballroom",
+        "cocktail",
+        "lounge",
+        "brewery",
+        "wine & spirits",
+        "liquor"
+      ]
+    },
+    "Vacation": {
+      "keywords": [
+        "airbnb",
+        "delta air",
+        "united air",
+        "american air",
+        "jetblue",
+        "marriott",
+        "hilton",
+        "hyatt",
+        "expedia",
+        "booking.com",
+        "hotel",
+        "resort",
+        "ski pass",
+        "flight"
+      ]
+    },
+    "House Keeping": {
+      "keywords": [
+        "home depot",
+        "lowes",
+        "ikea",
+        "crate & barrel",
+        "container store",
+        "housekeeping",
+        "cleaning service",
+        "maid",
+        "laundromat",
+        "aquasana",
+        "water filter"
+      ]
+    },
+    "Utility": {
+      "keywords": [
+        "verizon",
+        "at&t",
+        "t-mobile",
+        "comcast",
+        "xfinity",
+        "spectrum",
+        "con edison",
+        "coned",
+        "pg&e",
+        "national grid",
+        "water utility",
+        "electric",
+        "internet",
+        "monthly service fee"
+      ]
+    },
+    "Gifting": {
+      "keywords": [
+        "1-800-flowers",
+        "florist",
+        "hallmark",
+        "xoom",
+        "wedding gift",
+        "birthday gift",
+        "gift wrap"
+      ]
+    },
+    "Shopping": {
+      "keywords": [
+        "amazon",
+        "target",
+        "walmart",
+        "apple store",
+        "best buy",
+        "etsy",
+        "shopify",
+        "gift shop",
+        "museum store",
+        "design store",
+        "bookstore"
+      ]
+    }
+  },
+  "category_metadata": {
+    "Groceries": { "maslowLevel": 1, "maslowName": "Physiological", "isDiscretionary": false },
+    "Utility": { "maslowLevel": 1, "maslowName": "Physiological", "isDiscretionary": false },
+    "House Keeping": { "maslowLevel": 1, "maslowName": "Physiological", "isDiscretionary": false },
+    "Takeouts": { "maslowLevel": 1, "maslowName": "Physiological", "isDiscretionary": true },
+    "Medical": { "maslowLevel": 2, "maslowName": "Safety & Health", "isDiscretionary": false },
+    "Supplement": { "maslowLevel": 2, "maslowName": "Safety & Health", "isDiscretionary": false },
+    "Health": { "maslowLevel": 2, "maslowName": "Safety & Health", "isDiscretionary": false },
+    "Local Travel - Public": { "maslowLevel": 2, "maslowName": "Safety & Health", "isDiscretionary": false },
+    "Daily Travel - Public": { "maslowLevel": 2, "maslowName": "Safety & Health", "isDiscretionary": false },
+    "Store Bought Food": { "maslowLevel": 3, "maslowName": "Love & Belonging", "isDiscretionary": true },
+    "Dining out": { "maslowLevel": 3, "maslowName": "Love & Belonging", "isDiscretionary": true },
+    "Gifting": { "maslowLevel": 3, "maslowName": "Love & Belonging", "isDiscretionary": true },
+    "Going Out": { "maslowLevel": 3, "maslowName": "Love & Belonging", "isDiscretionary": true },
+    "Local Travel - Private": { "maslowLevel": 4, "maslowName": "Esteem & Prestige", "isDiscretionary": true },
+    "On the looks": { "maslowLevel": 4, "maslowName": "Esteem & Prestige", "isDiscretionary": true },
+    "Shopping": { "maslowLevel": 4, "maslowName": "Esteem & Prestige", "isDiscretionary": true },
+    "Professional Services": { "maslowLevel": 4, "maslowName": "Esteem & Prestige", "isDiscretionary": false },
+    "AI + Tech": { "maslowLevel": 5, "maslowName": "Self-Actualization", "isDiscretionary": true },
+    "Vacation": { "maslowLevel": 5, "maslowName": "Self-Actualization", "isDiscretionary": true },
+    "Philanthropy": { "maslowLevel": 5, "maslowName": "Self-Actualization", "isDiscretionary": true }
+  },
+  "confirmed_rules": []
+}

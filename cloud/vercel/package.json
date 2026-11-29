@@ -1,0 +1,5 @@
+{
+  "name": "fundtrack-vercel-api",
+  "private": true,
+  "type": "module"
+}

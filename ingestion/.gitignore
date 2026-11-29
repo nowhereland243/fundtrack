@@ -1,0 +1,5 @@
+config.json
+certs/
+*.pem
+*.key
+__pycache__/

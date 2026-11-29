@@ -1,0 +1,23 @@
+# FundTrack — Cloudflare Pages + Workers KV Configuration Template
+# Copy to `wrangler.toml` at your deployment root (or Cloudflare Pages project)
+# and fill in your KV namespace ID.
+#
+# Quick Setup:
+#   1. npx wrangler kv namespace create FUNDTRACK_KV
+#   2. Copy the returned `id` below
+#   3. Optional: npx wrangler pages secret put FUNDTRACK_API_TOKEN
+#   4. Deploy: npx wrangler pages deploy frontend/dist
+
+name = "fundtrack"
+compatibility_date = "2026-01-01"
+pages_build_output_dir = "frontend/dist"
+
+[[kv_namespaces]]
+binding = "FUNDTRACK_KV"
+id = "REPLACE_WITH_YOUR_KV_NAMESPACE_ID"
+preview_id = "REPLACE_WITH_YOUR_PREVIEW_KV_NAMESPACE_ID"
+
+[vars]
+# Optional: comma-separated allowlist of origins for CORS (empty = same-origin only, no ACAO header)
+FUNDTRACK_CORS_ORIGIN = ""
+# Store FUNDTRACK_API_TOKEN as an encrypted secret via `wrangler pages secret put FUNDTRACK_API_TOKEN`

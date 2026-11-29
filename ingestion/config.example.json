@@ -1,0 +1,27 @@
+{
+  "enabled_adapters": ["plaid"],
+  "payloads_dir": "./data/parsed_payloads",
+  "imports_dir": "./data/imports",
+  "scripts_dir": "./backend",
+  "plaid": {
+    "client_id": "",
+    "secret": "",
+    "env": "production",
+    "items": [],
+    "account_payload_map": {}
+  },
+  "simplefin": {
+    "access_url": "",
+    "account_payload_map": {}
+  },
+  "csv": {
+    "account_payload_map": {}
+  },
+  "teller": {
+    "_legacy_note": "Legacy — self-serve closed",
+    "cert_path": "./ingestion/certs/certificate.pem",
+    "key_path": "./ingestion/certs/private_key.pem",
+    "access_tokens": [],
+    "account_payload_map": {}
+  }
+}
