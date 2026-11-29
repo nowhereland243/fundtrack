@@ -135,7 +135,7 @@ def bearer_matches(header_value: Optional[str], expected: str) -> bool:
     parts = auth_header.split(None, 1)
     if len(parts) != 2 or parts[0].lower() != "bearer":
         return False
-    return hmac.compare_digest(parts[1].strip(), expected)
+    return hmac.compare_digest(parts[1].strip().encode("utf-8"), expected.encode("utf-8"))
 
 
 def parse_cors_allowlist(env_value: Optional[str]) -> List[str]:

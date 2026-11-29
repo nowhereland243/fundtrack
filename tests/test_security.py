@@ -333,6 +333,10 @@ class TestMcpAndInputSecurity(unittest.TestCase):
             security.validate_month("2026-13")
         self.assertEqual(security.validate_month("2026-02"), "2026-02")
 
+    def test_bearer_matches_handles_non_ascii_safely(self):
+        self.assertFalse(security.bearer_matches("Bearer caf\u00e9", "secret-token"))
+        self.assertTrue(security.bearer_matches("Bearer secret-token", "secret-token"))
+
 
 class TestIngestionAndEtlSecurity(unittest.TestCase):
     def test_save_config_0600_and_safe_override_filename(self):
