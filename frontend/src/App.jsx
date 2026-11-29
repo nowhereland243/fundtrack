@@ -633,18 +633,26 @@ export default function App() {
           {/* 6-Chapter Content Display */}
           <div className="transition-all duration-300">
             {activeTab === 'pulse' && (
-              <OverviewTab
-                data={activeData}
-                baselineMonths={baselineAnalytics.months}
-                onNavigateToMonth={handleNavigateToMonth}
-                onNavigateToTab={handleNavigateToTab}
-                monthPace={monthPace}
-                moneyPulse={moneyPulse}
-                safetyCushion={safetyCushion}
-                oneOffsVsEveryday={oneOffsVsEveryday}
-                onOpenProfileModal={() => setIsProfileModalOpen(true)}
-                onOpenCheckIn={() => setIsCheckInOpen(true)}
-              />
+              <div className="space-y-8">
+                <OverviewTab
+                  data={activeData}
+                  baselineMonths={baselineAnalytics.months}
+                  onNavigateToMonth={handleNavigateToMonth}
+                  onNavigateToTab={handleNavigateToTab}
+                  monthPace={monthPace}
+                  moneyPulse={moneyPulse}
+                  safetyCushion={safetyCushion}
+                  oneOffsVsEveryday={oneOffsVsEveryday}
+                  onOpenProfileModal={() => setIsProfileModalOpen(true)}
+                  onOpenCheckIn={() => setIsCheckInOpen(true)}
+                />
+                <HowTheWorldSeesYouSection
+                  allTransactions={effectiveTransactions}
+                  activeTransactions={activeData.activeTransactions}
+                  activeMonth={dateFilter.mode === 'month' ? dateFilter.month : undefined}
+                  isDemo={isDemoDataset}
+                />
+              </div>
             )}
 
             {activeTab === 'cashflow' && (
@@ -713,19 +721,11 @@ export default function App() {
             )}
 
             {activeTab === 'future' && (
-              <div className="space-y-8">
-                <SavingsSimulatorTab
-                  data={activeData}
-                  fullHorizonMonths={baselineAnalytics.months}
-                  hourlyRate={localProfile.hourlyRate}
-                />
-                <HowTheWorldSeesYouSection
-                  allTransactions={effectiveTransactions}
-                  activeTransactions={activeData.activeTransactions}
-                  activeMonth={dateFilter.mode === 'month' ? dateFilter.month : undefined}
-                  isDemo={isDemoDataset}
-                />
-              </div>
+              <SavingsSimulatorTab
+                data={activeData}
+                fullHorizonMonths={baselineAnalytics.months}
+                hourlyRate={localProfile.hourlyRate}
+              />
             )}
 
             {activeTab === 'receipts' && (
