@@ -53,10 +53,10 @@ export const HERO_COMMAND_TABS = [
   {
     id: 'mcp',
     label: 'Claude & GPT MCP',
-    badge: 'Privacy-First',
+    badge: 'MCP Co-Pilot',
     command: 'python3 -m mcp_server.server --transport stdio --privacy-mode privacy_first',
-    caption: 'Exposes 6 deterministic financial tools to Claude Desktop, Claude.ai, and ChatGPT MCP.',
-    captionEli5: 'Lets Claude or ChatGPT roast your coffee habit without ever seeing your bank password.',
+    caption: 'Complements Claude & ChatGPT Finance with deterministic pre-computed baselines, custom rules, and zero-hallucination math via MCP.',
+    captionEli5: 'Supercharges Claude or ChatGPT with your clean charts, custom categories, and exact math — no AI counting mistakes.',
     docsUrl: MCP_GUIDE_URL,
   },
   {
@@ -159,14 +159,14 @@ export const CORE_PILLARS = [
     rank: '07',
     id: 'ai',
     pro: {
-      badge: '#7 AI Ready',
-      title: 'Works With Claude & ChatGPT',
-      desc: 'Native fundtrack-mcp server (default redacted privacy_first mode) plus 1-click Ask Claude / GPT zero-PII prompt exports.',
+      badge: '#7 AI Co-Pilot',
+      title: 'Complements Claude & ChatGPT Finance',
+      desc: 'Chatbots are great at advice, not persistent visual dashboards or 2,000-row arithmetic. Feed your outlier-excluded baselines, spike drivers, and custom rules into Claude or ChatGPT via fundtrack-mcp or 1-click structured context packs (privacy_first or full forensic).',
     },
     eli5: {
-      badge: '#7 AI Bestie',
-      title: 'Chat With Claude or ChatGPT Safely',
-      desc: 'One click copies a scrubbed summary (no bank names or account numbers) so AI can tell you where your money went without oversharing.',
+      badge: '#7 Supercharges Your AI',
+      title: 'Makes Claude & ChatGPT Way Smarter About Your Money',
+      desc: 'Already use Claude or ChatGPT for finance? FundTrack is the visual home base they are missing — it hands your AI exact, mistake-free totals, your custom categories, and spike alerts so you get way better advice.',
     },
   },
 ];
@@ -288,7 +288,7 @@ export const LANDING_COPY = {
     heroTitleLead: 'Where did my paycheck go?',
     heroTitleHighlight: 'Find out without selling your soul.',
     heroSubtitle:
-      'Think of this like your own private money robot: set it up once, it runs 24/7 for $0, works on your phone, and lets Claude or ChatGPT explain your spending without seeing your bank logins.',
+      'Think of this like your own private money robot: set it up once, it runs 24/7 for $0, works on your phone, and teams up with Claude or ChatGPT using exact, mistake-free numbers and your own custom rules.',
     ctaDemo: 'Play With Fake Money Demo',
     ctaCsv: 'Drop My Bank CSV (Never Leaves Browser)',
     wizardLink: 'Help! Show me the easiest way to set this up',
