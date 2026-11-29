@@ -27,7 +27,6 @@ import {
   Gift,
 } from 'lucide-react';
 import { FUNDTRACK_THEMES } from '../data/themes';
-import { EditorialLandingPage } from './EditorialLandingPage';
 import {
   HERO_COMMAND_TABS,
   CORE_PILLARS,
@@ -504,27 +503,6 @@ export function LandingPage({
   const [copiedCmd, setCopiedCmd] = useState(false);
   const [activeChapterId, setActiveChapterId] = useState('pulse');
   const [activeSampleIdx, setActiveSampleIdx] = useState(0);
-  const [designVariant, setDesignVariant] = useState(() => {
-    try {
-      const d = new URLSearchParams(window.location.search).get('design');
-      if (d === 'a' || d === 'b' || d === 'c') return d;
-    } catch {
-      // ignore
-    }
-    return 'a';
-  });
-
-  const handleSelectDesign = (variant) => {
-    const next = variant === 'b' || variant === 'c' ? variant : 'a';
-    setDesignVariant(next);
-    try {
-      const url = new URL(window.location);
-      url.searchParams.set('design', next);
-      window.history.replaceState({}, '', url);
-    } catch {
-      // ignore
-    }
-  };
 
   const isEli5 = copyTone === 'eli5' || copyTone === 'genz';
   const copy = LANDING_COPY[isEli5 ? 'eli5' : 'pro'];
@@ -552,21 +530,6 @@ export function LandingPage({
 
   const topPillars = CORE_PILLARS.slice(0, 4);
   const morePillars = CORE_PILLARS.slice(4);
-
-  if (designVariant === 'c') {
-    return (
-      <EditorialLandingPage
-        summary={summary}
-        copyTone={copyTone}
-        onChangeCopyTone={onChangeCopyTone}
-        designVariant={designVariant}
-        onSelectDesign={handleSelectDesign}
-        onLaunchDemo={onLaunchDemo}
-        onOpenCsvModal={onOpenCsvModal}
-        onOpenSetupWizard={onOpenSetupWizard}
-      />
-    );
-  }
 
   return (
     <div className="min-h-screen text-slate-100 flex flex-col antialiased selection:bg-lime-400 selection:text-neutral-950 relative overflow-x-hidden">
@@ -607,32 +570,6 @@ export function LandingPage({
           </nav>
 
           <div className="flex items-center gap-2 sm:gap-2.5">
-            {/* Design Variant A / B / C Switcher */}
-            <div
-              className="hidden sm:flex items-center p-0.5 rounded-xl bg-white/5 border border-white/15 text-[11px] font-mono"
-              role="group"
-              aria-label="Hero layout variant"
-            >
-              {[
-                { id: 'a', label: 'A · Split' },
-                { id: 'b', label: 'B · Bento' },
-                { id: 'c', label: 'C · Editorial' },
-              ].map((v) => (
-                <button
-                  key={v.id}
-                  type="button"
-                  onClick={() => handleSelectDesign(v.id)}
-                  className={`px-2 py-1.5 rounded-lg transition-all cursor-pointer whitespace-nowrap ${
-                    designVariant === v.id
-                      ? 'bg-white/15 text-lime-300 font-bold'
-                      : 'text-emerald-200/65 hover:text-white'
-                  }`}
-                >
-                  {v.label}
-                </button>
-              ))}
-            </div>
-
             {/* Dev Mode vs Like I'm 5 Copy Tone Switcher */}
             {onChangeCopyTone && (
               <div
@@ -707,10 +644,9 @@ export function LandingPage({
       </header>
 
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 space-y-20">
-        {/* 1. HERO SECTION (3 Switchable Design Variants: A · Split, B · Bento, C · Pipeline) */}
-        <section className="space-y-10" data-design-variant={designVariant}>
-          {designVariant === 'a' && (
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+        {/* 1. EDITORIAL SPLIT HERO + LIVE ENRICHMENT & COMMAND BAR */}
+        <section className="space-y-10">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
               {/* Left Column: Editorial Headline, CTAs & Proof Strip */}
               <div className="lg:col-span-7 space-y-6 text-left">
                 <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/5 border border-white/15 text-xs font-mono text-emerald-200">
@@ -858,249 +794,6 @@ export function LandingPage({
                 </div>
               </div>
             </div>
-          )}
-
-          {designVariant === 'b' && (
-            <div className="space-y-8">
-              <div className="text-center max-w-4xl mx-auto space-y-6">
-                <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/5 border border-white/15 text-xs font-mono text-emerald-200">
-                  <ShieldCheck className="w-3.5 h-3.5 text-lime-400" />
-                  <span>{copy.eyebrow}</span>
-                </div>
-
-                <h1 className="text-4xl sm:text-6xl font-extrabold tracking-tight text-white leading-[1.06]">
-                  {copy.heroTitleLead}{' '}
-                  <span className="text-lime-400">{copy.heroTitleHighlight}</span>
-                </h1>
-
-                <p className="text-base sm:text-lg text-emerald-200/75 max-w-2xl mx-auto leading-relaxed">
-                  {copy.heroSubtitle}
-                </p>
-
-                <div className="flex flex-col sm:flex-row items-center justify-center gap-3.5">
-                  <button
-                    type="button"
-                    onClick={() => onLaunchDemo('pulse')}
-                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl bg-lime-400 hover:bg-lime-300 text-sm font-bold text-neutral-950 shadow-lg transition-all cursor-pointer"
-                  >
-                    <span>{copy.ctaDemo}</span>
-                    <ArrowRight className="w-4 h-4" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={onOpenSetupWizard}
-                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl bg-[#0D1A10]/95 hover:bg-[#132516] border border-lime-400/40 text-sm font-semibold text-white transition-all cursor-pointer"
-                  >
-                    <Terminal className="w-4 h-4 text-lime-400" />
-                    <span>{copy.ctaSecondary}</span>
-                  </button>
-                </div>
-
-                <div>
-                  <button
-                    type="button"
-                    onClick={onOpenCsvModal}
-                    className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-300/80 hover:text-lime-300 transition-colors cursor-pointer"
-                  >
-                    <Upload className="w-3.5 h-3.5 text-lime-400" />
-                    <span>{copy.csvTrialLink}</span>
-                  </button>
-                </div>
-              </div>
-
-              {/* 3-Column High-Density Bento Showcase */}
-              <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-                <div className="rounded-[24px] border border-white/15 bg-[#0D1A10]/95 p-5 space-y-3">
-                  <div className="text-[11px] font-mono uppercase text-lime-400">
-                    1. Unified 5–20+ Card Wallet
-                  </div>
-                  <div className="space-y-2 font-mono text-xs">
-                    {['Chase Sapphire', 'Amex Gold', 'Bilt Mastercard', 'Apple Card'].map((c, i) => (
-                      <div
-                        key={c}
-                        className="flex items-center justify-between px-3 py-2 rounded-xl bg-black/35 border border-white/10"
-                      >
-                        <span className="text-white">{c}</span>
-                        <span className="text-lime-300">{['$3,420', '$2,180', '$1,850', '$640'][i]}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                <div
-                  data-testid="enrichment-preview"
-                  className="rounded-[24px] border border-lime-400/35 bg-[#132516]/85 p-5 space-y-3"
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="text-[11px] font-mono uppercase text-lime-300">
-                      2. Messy &rarr; Verified Record
-                    </span>
-                    <div className="flex gap-1">
-                      {ENRICHMENT_SAMPLES.map((s, idx) => (
-                        <button
-                          key={s.id}
-                          type="button"
-                          onClick={() => setActiveSampleIdx(idx)}
-                          className={`px-2 py-0.5 rounded text-[10px] font-mono cursor-pointer ${
-                            idx === activeSampleIdx
-                              ? 'bg-lime-400 text-neutral-950 font-bold'
-                              : 'bg-white/10 text-emerald-200'
-                          }`}
-                        >
-                          {s.card.split(' ')[0]}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                  <div className="p-2.5 rounded-lg bg-black/50 text-[11px] font-mono text-amber-300 truncate">
-                    {activeSample.raw}
-                  </div>
-                  <div className="p-3 rounded-xl bg-black/30 border border-white/10 space-y-1">
-                    <div className="flex justify-between text-sm font-bold text-white">
-                      <span>{activeSample.merchant}</span>
-                      <span className="font-mono text-lime-400">{activeSample.amount}</span>
-                    </div>
-                    <div className="text-[11px] font-mono text-emerald-300">
-                      {activeSample.category} &bull; {activeSample.tag}
-                    </div>
-                  </div>
-                </div>
-
-                <div className="rounded-[24px] border border-white/15 bg-[#0D1A10]/95 p-5 space-y-3">
-                  <div className="text-[11px] font-mono uppercase text-lime-400">
-                    3. BYO-API AI Agent Layer
-                  </div>
-                  <p className="text-xs text-emerald-200/75 leading-relaxed">
-                    Plug in your own API key for autonomous classification and MCP co-pilot insights:
-                  </p>
-                  <div className="grid grid-cols-2 gap-2 font-mono text-xs">
-                    {['Gemini API', 'Claude MCP', 'ChatGPT MCP', 'Cached Rules'].map((item) => (
-                      <div
-                        key={item}
-                        className="px-3 py-2 rounded-xl bg-black/35 border border-white/10 text-emerald-100 text-center"
-                      >
-                        {item}
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {designVariant === 'c' && (
-            <div className="space-y-8">
-              <div className="border-b border-white/10 pb-8 space-y-6">
-                <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/5 border border-white/15 text-xs font-mono text-emerald-200">
-                  <ShieldCheck className="w-3.5 h-3.5 text-lime-400" />
-                  <span>{copy.eyebrow}</span>
-                </div>
-
-                <h1 className="text-4xl sm:text-6xl font-extrabold tracking-tight text-white leading-[1.06] max-w-4xl">
-                  {copy.heroTitleLead}{' '}
-                  <span className="text-lime-400">{copy.heroTitleHighlight}</span>
-                </h1>
-
-                <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-                  <p className="text-base sm:text-lg text-emerald-200/75 max-w-2xl leading-relaxed">
-                    {copy.heroSubtitle}
-                  </p>
-                  <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 flex-shrink-0">
-                    <button
-                      type="button"
-                      onClick={() => onLaunchDemo('pulse')}
-                      className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl bg-lime-400 hover:bg-lime-300 text-sm font-bold text-neutral-950 shadow-lg transition-all cursor-pointer"
-                    >
-                      <span>{copy.ctaDemo}</span>
-                      <ArrowRight className="w-4 h-4" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={onOpenSetupWizard}
-                      className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl bg-[#0D1A10]/95 hover:bg-[#132516] border border-lime-400/40 text-sm font-semibold text-white transition-all cursor-pointer"
-                    >
-                      <Terminal className="w-4 h-4 text-lime-400" />
-                      <span>{copy.ctaSecondary}</span>
-                    </button>
-                  </div>
-                </div>
-              </div>
-
-              {/* Horizontal 3-Stage Data Infrastructure Pipeline */}
-              <div
-                data-testid="enrichment-preview"
-                className="rounded-[28px] border border-white/15 bg-[#0D1A10]/95 p-6 space-y-5"
-              >
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <span className="text-xs font-mono uppercase tracking-widest text-lime-400">
-                    End-to-End Financial Data Pipeline
-                  </span>
-                  <div className="flex flex-wrap gap-1.5">
-                    {ENRICHMENT_SAMPLES.map((s, idx) => (
-                      <button
-                        key={s.id}
-                        type="button"
-                        onClick={() => setActiveSampleIdx(idx)}
-                        className={`px-2.5 py-1 rounded-lg text-[11px] font-mono transition-all cursor-pointer ${
-                          idx === activeSampleIdx
-                            ? 'bg-lime-400 text-neutral-950 font-bold'
-                            : 'bg-white/5 text-emerald-200/75 border border-white/10'
-                        }`}
-                      >
-                        {s.card}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-stretch">
-                  <div className="p-4 rounded-2xl bg-black/45 border border-white/10 space-y-2">
-                    <div className="text-[10px] font-mono uppercase text-emerald-200/60">
-                      Stage 01 &bull; Raw Multi-Card Feed
-                    </div>
-                    <div className="text-xs font-mono text-amber-300 break-all">
-                      {activeSample.raw}
-                    </div>
-                    <div className="text-[11px] text-emerald-200/60">
-                      Plaid (10 free) &bull; SimpleFIN (~$1.25/mo) &bull; Local CSV
-                    </div>
-                  </div>
-
-                  <div className="p-4 rounded-2xl bg-[#132516]/90 border border-lime-400/35 space-y-2">
-                    <div className="flex items-center justify-between text-[10px] font-mono uppercase text-lime-300">
-                      <span>Stage 02 &bull; Verified Record</span>
-                      <span className="text-white font-bold">{activeSample.amount}</span>
-                    </div>
-                    <div className="text-sm font-bold text-white">{activeSample.merchant}</div>
-                    <div className="text-[11px] font-mono text-emerald-200">
-                      {activeSample.category} &bull; {activeSample.tag}
-                    </div>
-                  </div>
-
-                  <div className="p-4 rounded-2xl bg-black/45 border border-white/10 space-y-2">
-                    <div className="text-[10px] font-mono uppercase text-sky-300">
-                      Stage 03 &bull; BYO-API AI Agents
-                    </div>
-                    <div className="text-sm font-bold text-white">Gemini · Claude · OpenAI</div>
-                    <div className="text-[11px] text-emerald-200/70">
-                      Use your own API key for auto-rules &amp; MCP financial insights everywhere.
-                    </div>
-                  </div>
-                </div>
-
-                <div className="flex justify-end">
-                  <button
-                    type="button"
-                    onClick={onOpenCsvModal}
-                    className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-300/80 hover:text-lime-300 transition-colors cursor-pointer"
-                  >
-                    <Upload className="w-3.5 h-3.5 text-lime-400" />
-                    <span>{copy.csvTrialLink}</span>
-                  </button>
-                </div>
-              </div>
-            </div>
-          )}
 
           {/* orca.dev-style Tabbed 1-Click Copy Command Bar */}
           <div className="max-w-4xl mx-auto text-left">
