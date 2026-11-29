@@ -45,7 +45,7 @@
 
 ## Phase 4: One-Command Self-Hosting, GitHub CI/CD & Zero-PII Security Gate
 **Goal**: Enable any developer to boot FundTrack locally in <2 minutes, enforce Zero-PII gates, and move all deployments onto auditable GitHub Actions pipelines.
-- [ ] Rename `master` → `main` and connect private GitHub remote during Phase 1–4 cleanup (ready to flip public in Phase 5).
+- [x] Rename `master` → `main` and connect private GitHub remote during Phase 1–4 cleanup (ready to flip public in Phase 5).
 - [x] Add root `.env.example`, `docker-compose.yml` (frontend + backend API + optional cron sync), and `Dockerfile`s.
 - [x] Write `scripts/audit_pii.py` to scan all git-tracked / staged files for PII patterns (personal names, card last-4s, private IPs, API keys) and Chinese chars in frontend bundles.
 - [x] Add `.github/PULL_REQUEST_TEMPLATE.md` and `.github/workflows/ci.yml` (PR gate: Vite build + Zero-Chinese check + Python unit tests + `audit_pii.py`).
@@ -82,4 +82,4 @@
 - [x] **7.2 — Auth, CORS, Validation & Prototype Pollution Hardening**: Added `backend/security.py`, fail-closed auth (`503` on cloud, `401`/`403` DNS-rebinding Host check on local API), constant-time token checks in JS/Python, strict CORS allowlists, `415`/`413`/`400` validation, `Object.create(null)` maps, and generic `500` responses.
 - [x] **7.3 — MCP, Frontend, Ingestion & Workflow Hardening**: Gated MCP writes (`FUNDTRACK_MCP_ALLOW_WRITES=true`), sanitized untrusted text, extended `privacy_first` address redaction, added `BearerAuthASGIMiddleware`, neutralized CSV formula injection (`csvExport.js`), added runtime Settings token input, upgraded Vite to `7.3.8` (`0` npm audit vulns), enforced `0o600` ingestion config writes + safe override basenames + local `Host`/`Origin` checks in `onboard.py`, moved Gemini key to `x-goog-api-key`, and added private-repo guard to `daily-sync.yml`.
 - [x] **7.4 — Security Regression Suites & CSP Smoke Test**: Added `tests/test_security.py`, `cloud/tests/cloud_api.test.mjs`, and `frontend/tests/csvExport.test.mjs`; verified `31` Python + `6` Cloud + `4` Frontend tests, `audit_pii --check-bundles`, and headless Chrome CSP smoke test.
-- [ ] **7.5 — Private-First Push & Green CI**: Create `nowhereland243/fundtrack` (`--private`), rename `master` → `main`, run `audit_pii.py --staged --check-bundles`, push, and verify GitHub Actions `ci.yml` passes green *(awaiting Nolan approval)*.
+- [x] **7.5 — Private-First Push & Green CI**: Created `nowhereland243/fundtrack` (`--private`), renamed `master` → `main`, passed `audit_pii.py --staged --check-bundles`, pushed, and verified GitHub Actions `ci.yml` Run `#46312456966` passes green *(keeping Private until Nolan approves Public launch)*.

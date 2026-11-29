@@ -16,7 +16,7 @@
 
 ## Git & Deployment Pipeline
 
-- **Current Git State**: Local branch `master` (`891c31a Initial commit`, 0 tracked files), **no GitHub remote connected yet**.
+- **Current Git State**: Connected to private GitHub repo [`nowhereland243/fundtrack`](https://github.com/nowhereland243/fundtrack) (`isPrivate: true`, branch `main`, commit `823c7c8`), GitHub Actions `FundTrack CI` Run `#46312456966` **passing green** (`python` + `frontend` + `audit_pii`).
 - **Current Deploy Method**: Manual `rsync` over Tailscale SSH (interim only — migrating to GitHub Actions CI/CD with `demo-public` & `personal-live` deployment audit logs in Phase 4/5).
 
 ---
