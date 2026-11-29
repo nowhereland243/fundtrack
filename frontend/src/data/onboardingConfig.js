@@ -359,7 +359,7 @@ export const LANDING_COPY = {
   pro: {
     eyebrow: 'Track 5, 10, or 20+ Cards · BYO-API AI Agents · $0 Free Cloud · MIT',
     heroTitleLead: 'All your cards. Structured, verified, and automated.',
-    heroTitleHighlight: 'No single bank app can do this.',
+    heroTitleHighlight: "Your bank app just won't do.",
     heroSubtitle:
       'FundTrack takes messy transaction data across 5, 10, or 20+ cards and turns it into structured, verified records — with BYO-API AI agents (Gemini, Claude, OpenAI, or any model you choose) that help you use it everywhere it matters.',
     ctaDemo: 'Try Interactive Demo',

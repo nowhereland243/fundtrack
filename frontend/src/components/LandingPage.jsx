@@ -656,8 +656,10 @@ export function LandingPage({
                 </div>
 
                 <h1 className="text-4xl sm:text-5xl xl:text-[56px] font-extrabold tracking-tight text-white leading-[1.06]">
-                  {copy.heroTitleLead}{' '}
-                  <span className="text-lime-400">{copy.heroTitleHighlight}</span>
+                  {copy.heroTitleLead}
+                  <span className="block mt-3 text-lg sm:text-2xl xl:text-[28px] font-extrabold tracking-tight text-lime-400 leading-snug">
+                    {copy.heroTitleHighlight}
+                  </span>
                 </h1>
 
                 <p className="text-base sm:text-lg text-emerald-200/75 max-w-2xl leading-relaxed">
