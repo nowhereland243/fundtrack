@@ -143,16 +143,16 @@ export function OverviewTab({
     <div className="space-y-6">
       {/* Pulse Chapter Header & 30s Check-In Trigger */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2.5">
-          <h2 className="text-lg sm:text-xl font-bold text-white tracking-tight">Your Money Pulse</h2>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <h2 className="text-lg sm:text-xl font-bold text-white tracking-tight whitespace-nowrap">Your Money Pulse</h2>
           <ScopeBadge scope="FILTERED PERIOD" />
         </div>
         {onOpenCheckIn && (
           <button
             onClick={onOpenCheckIn}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-lime-400/15 hover:bg-lime-400/25 border border-lime-400/40 text-xs font-semibold text-lime-300 transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-lime-400/15 hover:bg-lime-400/25 border border-lime-400/40 text-xs font-semibold text-lime-300 transition-colors cursor-pointer whitespace-nowrap flex-shrink-0"
           >
-            <CalendarCheck2 className="w-3.5 h-3.5 text-lime-400" />
+            <CalendarCheck2 className="w-3.5 h-3.5 text-lime-400 flex-shrink-0" />
             <span>30s Monthly Check-In</span>
           </button>
         )}
@@ -172,12 +172,12 @@ export function OverviewTab({
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Left: Where It Went & Why (Spike Attribution) */}
         <Card showContour={true}>
-          <div className="flex items-center justify-between pb-4 border-b border-white/10">
-            <div>
+          <div className="flex items-start sm:items-center justify-between gap-2 pb-4 border-b border-white/10">
+            <div className="min-w-0">
               <Title>Where It Went &amp; Why (Spike Attribution)</Title>
               <Subtitle>Click any slice to see Top-4 merchant drivers vs. your baseline</Subtitle>
             </div>
-            <Badge color="lime">Top 6 Categories</Badge>
+            <Badge color="lime" className="whitespace-nowrap flex-shrink-0">Top 6 Categories</Badge>
           </div>
           <div className="mt-4">
             <DonutChart
@@ -193,14 +193,14 @@ export function OverviewTab({
         {/* Right: Top Merchants & Monthly Check-In */}
         <Card showContour={true} className="flex flex-col justify-between">
           <div>
-            <div className="flex items-center justify-between pb-4 border-b border-white/10">
-              <div>
+            <div className="flex items-start sm:items-center justify-between gap-2 pb-4 border-b border-white/10">
+              <div className="min-w-0">
                 <Title>Top Merchants &amp; Monthly Check-In</Title>
                 <Subtitle>Your highest-volume payees + 30-second monthly recap</Subtitle>
               </div>
               <button
                 onClick={() => onNavigateToTab && onNavigateToTab('transactions')}
-                className="text-xs text-lime-400 hover:text-lime-300 font-mono flex items-center gap-1 cursor-pointer"
+                className="text-xs text-lime-400 hover:text-lime-300 font-mono flex items-center gap-1 cursor-pointer whitespace-nowrap flex-shrink-0"
               >
                 <span>Receipts</span>
                 <ArrowUpRight className="w-3 h-3" />
@@ -218,14 +218,14 @@ export function OverviewTab({
               className="mt-5 w-full text-left px-4 py-3 rounded-2xl bg-emerald-400/10 hover:bg-emerald-400/15 border border-emerald-400/25 flex flex-wrap items-center justify-between gap-2 transition-colors cursor-pointer"
             >
               <div className="flex flex-wrap items-center gap-2 text-xs">
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase bg-lime-400 text-neutral-950">
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase bg-lime-400 text-neutral-950 whitespace-nowrap flex-shrink-0">
                   CHECK-IN
                 </span>
                 <span className="text-emerald-100 font-medium">
                   Your {monthPace?.month || 'Monthly'} Check-In is ready: 3 wins ({Math.round(food.groceriesPct ?? 0)}% home cooking, {spendingRhythm?.zeroSpendDays ?? 0} no-spend days)
                 </span>
               </div>
-              <span className="text-xs font-mono font-bold text-lime-400 underline">
+              <span className="text-xs font-mono font-bold text-lime-400 underline whitespace-nowrap flex-shrink-0">
                 Open 30s Recap &rarr;
               </span>
             </button>
@@ -239,7 +239,7 @@ export function OverviewTab({
         <Card decoration="top" decorationColor="lime" showContour={true} className="p-5 sm:p-6 lg:p-7">
           <div className="flex items-center justify-between gap-2 min-w-0">
             <span className="text-xs font-mono uppercase tracking-wider text-emerald-200/70 truncate">TOTAL LIVING SPEND</span>
-            <Badge color="lime" size="xs" className="flex-shrink-0">
+            <Badge color="lime" size="xs" className="flex-shrink-0 whitespace-nowrap">
               {summary.monthsCount > 1 ? `${summary.monthsCount}M Scope` : (months[0]?.month || 'Active Window')}
             </Badge>
           </div>
@@ -255,7 +255,7 @@ export function OverviewTab({
         <Card decoration="top" decorationColor="emerald" showContour={true} className="p-5 sm:p-6 lg:p-7">
           <div className="flex items-center justify-between gap-2 min-w-0">
             <span className="text-xs font-mono uppercase tracking-wider text-emerald-200/70 truncate">MONTHLY BURN RATE</span>
-            <Badge color="emerald" size="xs" className="flex-shrink-0">Velocity</Badge>
+            <Badge color="emerald" size="xs" className="flex-shrink-0 whitespace-nowrap">Velocity</Badge>
           </div>
           <Metric className="mt-2 text-white">
             ${(summary.avgMonthlySpend ?? 0).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}
@@ -270,7 +270,7 @@ export function OverviewTab({
         <Card decoration="top" decorationColor="lime" showContour={true} className="p-5 sm:p-6 lg:p-7">
           <div className="flex items-center justify-between gap-2 min-w-0">
             <span className="text-xs font-mono uppercase tracking-wider text-emerald-200/70 truncate">FIXED / DISCRETIONARY</span>
-            <Badge color="lime" size="xs" className="flex-shrink-0">Disc {summary.discretionaryPct ?? 0}%</Badge>
+            <Badge color="lime" size="xs" className="flex-shrink-0 whitespace-nowrap">Disc {summary.discretionaryPct ?? 0}%</Badge>
           </div>
           <Metric className="mt-2 text-white">
             {summary.discretionaryPct ?? 0}%
@@ -298,7 +298,7 @@ export function OverviewTab({
         <Card decoration="top" decorationColor="emerald" showContour={true} className="p-5 sm:p-6 lg:p-7">
           <div className="flex items-center justify-between gap-2 min-w-0">
             <span className="text-xs font-mono uppercase tracking-wider text-emerald-200/70 truncate">FOOD &amp; DINING</span>
-            <Badge color="emerald" size="xs" className="flex-shrink-0">{foodPct}% Total</Badge>
+            <Badge color="emerald" size="xs" className="flex-shrink-0 whitespace-nowrap">{foodPct}% Total</Badge>
           </div>
           <Metric className="mt-2 text-white">
             ${foodTotal.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}
@@ -331,11 +331,11 @@ export function OverviewTab({
             </Subtitle>
           </div>
 
-          {/* Toggle buttons */}
-          <div className="flex items-center gap-1 bg-[#08120A] p-1 rounded-xl border border-white/10 self-start sm:self-auto">
+          {/* Toggle buttons (single-row horizontal rail on mobile) */}
+          <div className="flex items-center flex-nowrap overflow-x-auto no-scrollbar max-w-full gap-1 bg-[#08120A] p-1 rounded-xl border border-white/10 self-start sm:self-auto">
             <button
               onClick={() => setChartView('total')}
-              className={`px-3 py-1 text-xs rounded-lg font-mono transition-all ${
+              className={`px-3 py-1.5 text-xs rounded-lg font-mono transition-all whitespace-nowrap flex-shrink-0 ${
                 chartView === 'total'
                   ? 'bg-lime-400 text-neutral-950 font-bold shadow-sm'
                   : 'text-emerald-200/60 hover:text-white'
@@ -345,7 +345,7 @@ export function OverviewTab({
             </button>
             <button
               onClick={() => setChartView('fixed_disc')}
-              className={`px-3 py-1 text-xs rounded-lg font-mono transition-all ${
+              className={`px-3 py-1.5 text-xs rounded-lg font-mono transition-all whitespace-nowrap flex-shrink-0 ${
                 chartView === 'fixed_disc'
                   ? 'bg-lime-400 text-neutral-950 font-bold shadow-sm'
                   : 'text-emerald-200/60 hover:text-white'
@@ -355,7 +355,7 @@ export function OverviewTab({
             </button>
             <button
               onClick={() => setChartView('food')}
-              className={`px-3 py-1 text-xs rounded-lg font-mono transition-all ${
+              className={`px-3 py-1.5 text-xs rounded-lg font-mono transition-all whitespace-nowrap flex-shrink-0 ${
                 chartView === 'food'
                   ? 'bg-lime-400 text-neutral-950 font-bold shadow-sm'
                   : 'text-emerald-200/60 hover:text-white'
@@ -379,17 +379,17 @@ export function OverviewTab({
 
         {/* Quick Month Jump Bar */}
         {dynamicPeaks.length > 0 && (
-          <div className="mt-5 pt-4 border-t border-white/10 flex flex-wrap items-center justify-between text-xs text-emerald-200/70 gap-2">
-            <span className="flex items-center gap-1.5 font-mono text-[11px]">
-              <Sparkles className="w-3.5 h-3.5 text-lime-400" />
+          <div className="mt-5 pt-4 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between text-xs text-emerald-200/70 gap-2.5">
+            <span className="flex items-center gap-1.5 font-mono text-[11px] whitespace-nowrap flex-shrink-0">
+              <Sparkles className="w-3.5 h-3.5 text-lime-400 flex-shrink-0" />
               STRATUM DRILLDOWN PEAKS:
             </span>
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex items-center flex-nowrap overflow-x-auto no-scrollbar gap-2 w-full sm:w-auto sm:flex-wrap py-0.5">
               {dynamicPeaks.map((peak) => (
                 <button
                   key={peak.m}
                   onClick={() => onNavigateToMonth && onNavigateToMonth(peak.m)}
-                  className="px-3 py-1 rounded-xl bg-white/5 hover:bg-white/10 text-slate-200 border border-white/10 flex items-center gap-2 transition-all cursor-pointer"
+                  className="px-3 py-1 rounded-xl bg-white/5 hover:bg-white/10 text-slate-200 border border-white/10 flex items-center gap-2 transition-all cursor-pointer flex-shrink-0 whitespace-nowrap"
                 >
                   <span className="font-mono font-bold text-lime-400">{peak.m}</span>
                   <span className="font-mono text-white font-medium">{peak.val}</span>

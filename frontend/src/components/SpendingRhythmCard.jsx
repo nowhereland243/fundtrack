@@ -25,7 +25,7 @@ export function SpendingRhythmCard({ rhythm }) {
   const showCalendar = viewMode === 'calendar' && calendar && calendar.cells?.length > 0;
 
   return (
-    <Card showContour={false} className="p-5 sm:p-6 flex flex-col justify-between">
+    <Card showContour={false} className="p-4 sm:p-6 flex flex-col justify-between">
       <div>
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div>
@@ -34,12 +34,12 @@ export function SpendingRhythmCard({ rhythm }) {
               Weekends = {rhythm.weekendPctOfSpend ?? 0}% of fun spend (${rhythm.weekendDailyAvg ?? 0}/day vs ${rhythm.weekdayDailyAvg ?? 0}/day)
             </p>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 flex-shrink-0">
             <div className="flex items-center rounded-lg bg-[#08120A] p-0.5 border border-white/10 text-[10px] font-mono">
               <button
                 type="button"
                 onClick={() => setViewMode('calendar')}
-                className={`px-2 py-0.5 rounded-md transition-colors cursor-pointer ${
+                className={`px-2 py-0.5 rounded-md transition-colors cursor-pointer whitespace-nowrap flex-shrink-0 ${
                   showCalendar ? 'bg-lime-400 text-neutral-950 font-bold' : 'text-emerald-200/70 hover:text-white'
                 }`}
               >
@@ -48,7 +48,7 @@ export function SpendingRhythmCard({ rhythm }) {
               <button
                 type="button"
                 onClick={() => setViewMode('weekday')}
-                className={`px-2 py-0.5 rounded-md transition-colors cursor-pointer ${
+                className={`px-2 py-0.5 rounded-md transition-colors cursor-pointer whitespace-nowrap flex-shrink-0 ${
                   !showCalendar ? 'bg-lime-400 text-neutral-950 font-bold' : 'text-emerald-200/70 hover:text-white'
                 }`}
               >
@@ -63,27 +63,27 @@ export function SpendingRhythmCard({ rhythm }) {
 
         {showCalendar ? (
           <div className="mt-4 space-y-2.5">
-            <div className="grid grid-cols-7 gap-1.5 text-center text-[10px] font-mono text-emerald-200/55">
+            <div className="grid grid-cols-7 gap-1 sm:gap-1.5 text-center text-[10px] font-mono text-emerald-200/55">
               {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((d) => (
                 <div key={d}>{d}</div>
               ))}
             </div>
-            <div className="grid grid-cols-7 gap-1.5">
+            <div className="grid grid-cols-7 gap-1 sm:gap-1.5">
               {calendar.cells.map((cell, idx) =>
                 cell.empty ? (
-                  <div key={`pad-${idx}`} className="h-10 rounded-lg" />
+                  <div key={`pad-${idx}`} className="h-10 sm:h-11 rounded-lg" />
                 ) : (
                   <div
                     key={cell.date}
                     title={`${cell.date}: $${cell.spend.toLocaleString('en-US')} (${cell.count} txs)`}
-                    className={`relative h-10 rounded-lg border flex items-center justify-center text-[11px] font-mono tabular-nums transition-transform hover:scale-[1.03] ${
+                    className={`relative h-10 sm:h-11 rounded-lg border flex items-center justify-center px-0.5 text-[9.5px] sm:text-[11px] font-mono tabular-nums tracking-tighter sm:tracking-normal transition-transform hover:scale-[1.03] ${
                       cell.isPeak ? LEVEL_COLORS[4] : LEVEL_COLORS[cell.level]
                     }`}
                   >
                     <span className="absolute top-0.5 left-1 text-[8px] opacity-55 leading-none">
                       {cell.day}
                     </span>
-                    <span className="mt-1">
+                    <span className="mt-1.5 whitespace-nowrap">
                       {cell.spend > 0 ? `$${Math.round(cell.spend)}` : '—'}
                     </span>
                   </div>

@@ -263,9 +263,11 @@ function renderChapterVisual(chapterId, totalSpend, monthsCount, txCount) {
     ];
     return (
       <div data-preview-visual="cashflow" className="w-full space-y-4">
-        <div className="flex items-center justify-between text-[11px] font-mono">
-          <span className="text-emerald-200/70 uppercase tracking-wider">4-Bucket Paycheck Flow</span>
-          <span className="px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-sky-300">
+        <div className="flex items-center justify-between gap-2 text-[10px] sm:text-[11px] font-mono">
+          <span className="text-emerald-200/70 uppercase tracking-wider whitespace-nowrap truncate">
+            4-Bucket Paycheck Flow
+          </span>
+          <span className="px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-sky-300 whitespace-nowrap flex-shrink-0">
             Hide $ Ready
           </span>
         </div>
@@ -302,9 +304,11 @@ function renderChapterVisual(chapterId, totalSpend, monthsCount, txCount) {
     ];
     return (
       <div data-preview-visual="habits" className="w-full space-y-4">
-        <div className="flex items-center justify-between text-[11px] font-mono">
-          <span className="text-emerald-200/70 uppercase tracking-wider">Spending Rhythm · 7x5</span>
-          <span className="text-lime-300">Peak: Fri–Sat</span>
+        <div className="flex items-center justify-between gap-2 text-[10px] sm:text-[11px] font-mono">
+          <span className="text-emerald-200/70 uppercase tracking-wider whitespace-nowrap truncate">
+            Spending Rhythm · 7x5
+          </span>
+          <span className="text-lime-300 whitespace-nowrap flex-shrink-0">Peak: Fri–Sat</span>
         </div>
         <div className="grid grid-cols-7 gap-1.5 text-center font-mono text-[10px] text-emerald-200/60">
           {days.map((d, i) => (
@@ -350,19 +354,19 @@ function renderChapterVisual(chapterId, totalSpend, monthsCount, txCount) {
           {bills.map((b) => (
             <div
               key={b.name}
-              className="flex items-center justify-between px-3 py-2.5 rounded-xl bg-black/30 border border-white/10 text-xs"
+              className="flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-black/30 border border-white/10 text-xs"
             >
-              <div>
-                <div className="font-semibold text-white">{b.name}</div>
+              <div className="min-w-0">
+                <div className="font-semibold text-white truncate">{b.name}</div>
                 <div className="text-[10px] font-mono text-emerald-200/60">{b.cycle}</div>
               </div>
-              <div className="flex items-center gap-2 font-mono">
+              <div className="flex items-center gap-2 font-mono flex-shrink-0">
                 {b.alert && (
-                  <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-400/15 text-amber-300 border border-amber-400/30">
+                  <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-400/15 text-amber-300 border border-amber-400/30 whitespace-nowrap flex-shrink-0">
                     {b.alert}
                   </span>
                 )}
-                <span className="font-bold text-white">{b.amt}</span>
+                <span className="font-bold text-white whitespace-nowrap">{b.amt}</span>
               </div>
             </div>
           ))}
@@ -374,9 +378,13 @@ function renderChapterVisual(chapterId, totalSpend, monthsCount, txCount) {
   if (chapterId === 'future') {
     return (
       <div data-preview-visual="future" className="w-full space-y-4">
-        <div className="flex items-center justify-between text-[11px] font-mono">
-          <span className="text-emerald-200/70 uppercase tracking-wider">1Y–10Y Compound Projection</span>
-          <span className="text-lime-400 font-bold">+$114,900 @ 10Y</span>
+        <div className="flex items-center justify-between gap-2 text-[10px] sm:text-[11px] font-mono">
+          <span className="text-emerald-200/70 uppercase tracking-wider whitespace-nowrap truncate">
+            1Y–10Y Compound Projection
+          </span>
+          <span className="text-lime-400 font-bold whitespace-nowrap flex-shrink-0">
+            +$114,900 @ 10Y
+          </span>
         </div>
         <svg viewBox="0 0 320 150" className="w-full h-36">
           <defs>
@@ -427,11 +435,11 @@ function renderChapterVisual(chapterId, totalSpend, monthsCount, txCount) {
     ];
     return (
       <div data-preview-visual="receipts" className="w-full space-y-3">
-        <div className="flex items-center justify-between text-[11px] font-mono">
-          <span className="text-emerald-200/70 uppercase tracking-wider">
+        <div className="flex items-center justify-between gap-2 text-[10px] sm:text-[11px] font-mono">
+          <span className="text-emerald-200/70 uppercase tracking-wider whitespace-nowrap truncate">
             Ledger ({txCount.toLocaleString('en-US')} txs)
           </span>
-          <span className="px-2 py-0.5 rounded-full bg-lime-400/15 text-lime-300 border border-lime-400/30">
+          <span className="px-2 py-0.5 rounded-full bg-lime-400/15 text-lime-300 border border-lime-400/30 whitespace-nowrap flex-shrink-0">
             1-Click Reclassify
           </span>
         </div>
@@ -557,11 +565,11 @@ export function LandingPage({
       {/* Top Navbar */}
       <header className="sticky top-0 z-40 w-full border-b border-white/10 bg-[#08120A]/90 backdrop-blur-xl">
         <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-2 sm:gap-3">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <span className="font-extrabold tracking-tight text-white text-base sm:text-2xl font-sans">
+          <div className="flex items-center gap-2.5 min-w-0 flex-shrink-0">
+            <span className="font-extrabold tracking-tight text-white text-base sm:text-2xl font-sans whitespace-nowrap">
               FUNDTRACK
             </span>
-            <span className="hidden sm:inline-block text-[10px] uppercase font-mono tracking-widest px-2.5 py-0.5 rounded-full bg-white/10 text-lime-300 border border-white/15">
+            <span className="hidden sm:inline-block text-[10px] uppercase font-mono tracking-widest px-2.5 py-0.5 rounded-full bg-white/10 text-lime-300 border border-white/15 whitespace-nowrap flex-shrink-0">
               v1.0.0
             </span>
           </div>
@@ -670,10 +678,22 @@ export function LandingPage({
         <section className="space-y-10">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
               {/* Left Column: Editorial Headline, CTAs & Proof Strip */}
-              <div className="lg:col-span-7 space-y-6 text-left">
-                <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/5 border border-white/15 text-xs font-mono text-emerald-200">
-                  <ShieldCheck className="w-3.5 h-3.5 text-lime-400" />
-                  <span>{copy.eyebrow}</span>
+              <div className="lg:col-span-7 space-y-6 text-left min-w-0">
+                {/* Mobile: single-row horizontal swipe rail of eyebrow pills; Desktop: unified single-line pill */}
+                <div className="flex sm:hidden items-center flex-nowrap overflow-x-auto no-scrollbar gap-2">
+                  {copy.eyebrow.split(' · ').map((segment, idx) => (
+                    <span
+                      key={segment}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/5 border border-white/15 text-[11px] font-mono text-emerald-200 flex-shrink-0 whitespace-nowrap"
+                    >
+                      {idx === 0 && <ShieldCheck className="w-3.5 h-3.5 text-lime-400 flex-shrink-0" />}
+                      <span>{segment}</span>
+                    </span>
+                  ))}
+                </div>
+                <div className="hidden sm:inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/5 border border-white/15 text-xs font-mono text-emerald-200">
+                  <ShieldCheck className="w-3.5 h-3.5 text-lime-400 flex-shrink-0" />
+                  <span className="whitespace-nowrap">{copy.eyebrow}</span>
                 </div>
 
                 <h1 className="text-4xl sm:text-5xl xl:text-[56px] font-extrabold tracking-tight text-white leading-[1.06]">
@@ -693,18 +713,18 @@ export function LandingPage({
                     <button
                       type="button"
                       onClick={() => onLaunchDemo('pulse')}
-                      className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl bg-lime-400 hover:bg-lime-300 text-sm font-bold text-neutral-950 shadow-lg transition-all cursor-pointer"
+                      className="inline-flex items-center justify-center gap-2 px-6 py-2.5 sm:py-3.5 rounded-2xl bg-lime-400 hover:bg-lime-300 text-sm font-bold text-neutral-950 shadow-lg transition-all cursor-pointer whitespace-nowrap"
                     >
                       <span>{copy.ctaDemo}</span>
-                      <ArrowRight className="w-4 h-4" />
+                      <ArrowRight className="w-4 h-4 flex-shrink-0" />
                     </button>
 
                     <button
                       type="button"
                       onClick={onOpenSetupWizard}
-                      className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl bg-[#0D1A10]/95 hover:bg-[#132516] border border-lime-400/40 text-sm font-semibold text-white transition-all cursor-pointer"
+                      className="inline-flex items-center justify-center gap-2 px-6 py-2.5 sm:py-3.5 rounded-2xl bg-[#0D1A10]/95 hover:bg-[#132516] border border-lime-400/40 text-sm font-semibold text-white transition-all cursor-pointer whitespace-nowrap"
                     >
-                      <Terminal className="w-4 h-4 text-lime-400" />
+                      <Terminal className="w-4 h-4 text-lime-400 flex-shrink-0" />
                       <span>{copy.ctaSecondary}</span>
                     </button>
                   </div>
@@ -713,9 +733,9 @@ export function LandingPage({
                     <button
                       type="button"
                       onClick={onOpenCsvModal}
-                      className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-300/80 hover:text-lime-300 transition-colors cursor-pointer"
+                      className="inline-flex items-start gap-1.5 text-left text-xs font-medium text-emerald-300/80 hover:text-lime-300 transition-colors cursor-pointer"
                     >
-                      <Upload className="w-3.5 h-3.5 text-lime-400" />
+                      <Upload className="w-3.5 h-3.5 text-lime-400 flex-shrink-0 mt-0.5" />
                       <span>{copy.csvTrialLink}</span>
                     </button>
                   </div>
@@ -745,24 +765,24 @@ export function LandingPage({
               {/* Right Column: Interactive Raw-to-Verified Enrichment & BYO-AI Card */}
               <div
                 data-testid="enrichment-preview"
-                className="lg:col-span-5 rounded-[28px] border border-white/15 bg-[#0D1A10]/95 backdrop-blur-xl p-5 sm:p-6 shadow-2xl space-y-4"
+                className="lg:col-span-5 rounded-[28px] border border-white/15 bg-[#0D1A10]/95 backdrop-blur-xl p-5 sm:p-6 shadow-2xl space-y-4 min-w-0"
               >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-[11px] font-mono uppercase tracking-widest text-lime-400">
+                <div className="flex items-center justify-between gap-2 flex-nowrap">
+                  <span className="text-[10px] sm:text-[11px] font-mono uppercase tracking-wider sm:tracking-widest text-lime-400 whitespace-nowrap truncate">
                     Live Enrichment Pipeline
                   </span>
-                  <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-emerald-200">
+                  <span className="text-[10px] font-mono px-2.5 py-0.5 rounded-full bg-white/5 border border-white/10 text-emerald-200 whitespace-nowrap flex-shrink-0">
                     Raw &rarr; Verified Record
                   </span>
                 </div>
 
-                <div className="flex flex-wrap gap-1.5">
+                <div className="flex items-center flex-nowrap overflow-x-auto no-scrollbar gap-2">
                   {ENRICHMENT_SAMPLES.map((s, idx) => (
                     <button
                       key={s.id}
                       type="button"
                       onClick={() => setActiveSampleIdx(idx)}
-                      className={`px-2.5 py-1 rounded-lg text-[11px] font-mono transition-all cursor-pointer ${
+                      className={`px-2.5 py-1.5 rounded-lg text-[11px] font-mono transition-all cursor-pointer flex-shrink-0 whitespace-nowrap ${
                         idx === activeSampleIdx
                           ? 'bg-lime-400 text-neutral-950 font-bold'
                           : 'bg-white/5 text-emerald-200/75 hover:bg-white/10 border border-white/10'
@@ -784,10 +804,10 @@ export function LandingPage({
 
                 <div className="p-4 rounded-2xl bg-[#132516]/90 border border-lime-400/35 space-y-3">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-[10px] font-mono uppercase text-lime-300">
+                    <span className="text-[10px] font-mono uppercase text-lime-300 whitespace-nowrap">
                       2. Structured, Verified Record
                     </span>
-                    <span className="text-sm font-mono font-bold text-white">
+                    <span className="text-sm font-mono font-bold text-white whitespace-nowrap flex-shrink-0">
                       {activeSample.amount}
                     </span>
                   </div>
@@ -799,22 +819,24 @@ export function LandingPage({
                     </div>
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-mono">
-                    <span className="px-2.5 py-0.5 rounded-full bg-lime-400/15 border border-lime-400/35 text-lime-300">
+                  <div className="flex items-center flex-nowrap overflow-x-auto no-scrollbar gap-2 text-[11px] font-mono">
+                    <span className="px-2.5 py-0.5 rounded-full bg-lime-400/15 border border-lime-400/35 text-lime-300 flex-shrink-0 whitespace-nowrap">
                       {activeSample.category}
                     </span>
-                    <span className="px-2.5 py-0.5 rounded-full bg-white/5 border border-white/15 text-emerald-100">
+                    <span className="px-2.5 py-0.5 rounded-full bg-white/5 border border-white/15 text-emerald-100 flex-shrink-0 whitespace-nowrap">
                       {activeSample.tag}
                     </span>
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-black/35 border border-white/10 text-[11px] font-mono">
-                  <div className="flex items-center gap-2 text-emerald-200/80">
+                <div className="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl bg-black/35 border border-white/10 text-[11px] font-mono overflow-x-auto no-scrollbar">
+                  <div className="flex items-center gap-2 text-emerald-200/80 flex-shrink-0 whitespace-nowrap">
                     <Bot className="w-3.5 h-3.5 text-lime-400 flex-shrink-0" />
                     <span>AI Agent Layer (Your API Key):</span>
                   </div>
-                  <span className="text-lime-300 font-semibold">Gemini · Claude · OpenAI</span>
+                  <span className="text-lime-300 font-semibold flex-shrink-0 whitespace-nowrap">
+                    Gemini · Claude · OpenAI
+                  </span>
                 </div>
               </div>
             </div>
@@ -823,8 +845,8 @@ export function LandingPage({
           <div className="max-w-4xl mx-auto text-left">
             <div className="rounded-[24px] border border-white/15 bg-[#0D1A10]/95 backdrop-blur-xl shadow-2xl overflow-hidden">
               {/* Tabs */}
-              <div className="flex items-center justify-between gap-2 px-4 py-2.5 border-b border-white/10 bg-black/25 overflow-x-auto no-scrollbar">
-                <div className="flex items-center gap-1.5">
+              <div className="flex items-center flex-nowrap justify-between gap-2 px-4 py-2.5 border-b border-white/10 bg-black/25 overflow-x-auto no-scrollbar">
+                <div className="flex items-center flex-nowrap gap-2">
                   {HERO_COMMAND_TABS.map((tab) => {
                     const active = tab.id === activeCmdId;
                     return (
@@ -835,7 +857,7 @@ export function LandingPage({
                           setActiveCmdId(tab.id);
                           setCopiedCmd(false);
                         }}
-                        className={`px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
+                        className={`px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap flex-shrink-0 transition-all cursor-pointer ${
                           active
                             ? 'bg-lime-400 text-neutral-950'
                             : 'text-emerald-200/70 hover:text-white hover:bg-white/5'
@@ -846,7 +868,7 @@ export function LandingPage({
                     );
                   })}
                 </div>
-                <span className="hidden sm:inline-block text-[10px] font-mono text-emerald-300/80 px-2.5 py-1 rounded-full bg-white/5 border border-white/10 whitespace-nowrap">
+                <span className="hidden sm:inline-block text-[10px] font-mono text-emerald-300/80 px-2.5 py-1 rounded-full bg-white/5 border border-white/10 whitespace-nowrap flex-shrink-0">
                   {activeCmd.badge}
                 </span>
               </div>
@@ -861,7 +883,7 @@ export function LandingPage({
                   type="button"
                   onClick={handleCopyCommand}
                   aria-label="Copy command"
-                  className="flex-shrink-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-semibold text-white transition-all cursor-pointer"
+                  className="flex-shrink-0 whitespace-nowrap inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-semibold text-white transition-all cursor-pointer"
                 >
                   {copiedCmd ? (
                     <>
@@ -915,10 +937,10 @@ export function LandingPage({
                   className="rounded-[28px] border border-lime-400/25 bg-[#0D1A10]/95 p-6 sm:p-7 space-y-3.5 shadow-xl"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <div className="w-10 h-10 rounded-2xl bg-lime-400/15 border border-lime-400/30 flex items-center justify-center text-lime-400">
+                    <div className="w-10 h-10 rounded-2xl bg-lime-400/15 border border-lime-400/30 flex items-center justify-center text-lime-400 flex-shrink-0">
                       <Icon className="w-5 h-5" />
                     </div>
-                    <span className="text-[11px] font-mono font-semibold px-2.5 py-1 rounded-full bg-white/5 border border-white/10 text-lime-300">
+                    <span className="text-[11px] font-mono font-semibold px-2.5 py-1 rounded-full bg-white/5 border border-white/10 text-lime-300 whitespace-nowrap flex-shrink-0">
                       {content.badge}
                     </span>
                   </div>
@@ -940,10 +962,10 @@ export function LandingPage({
                   className="rounded-[24px] border border-white/10 bg-[#0D1A10]/90 p-5 space-y-2.5"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <div className="w-8 h-8 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-lime-400">
+                    <div className="w-8 h-8 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-lime-400 flex-shrink-0">
                       <Icon className="w-4 h-4" />
                     </div>
-                    <span className="text-[10px] font-mono text-emerald-300/80">
+                    <span className="text-[10px] font-mono text-emerald-300/80 whitespace-nowrap flex-shrink-0">
                       {content.badge}
                     </span>
                   </div>
@@ -969,14 +991,14 @@ export function LandingPage({
 
             {/* Clean US/CA vs EU/UK Switcher */}
             <div
-              className="inline-flex items-center p-1 rounded-2xl bg-white/5 border border-white/15 self-start md:self-auto flex-shrink-0"
+              className="inline-flex items-center flex-nowrap overflow-x-auto no-scrollbar gap-1 p-1 rounded-2xl bg-white/5 border border-white/15 self-start md:self-auto flex-shrink-0 max-w-full"
               role="group"
               aria-label="Bank region selector"
             >
               <button
                 type="button"
                 onClick={() => setBankRegion('us')}
-                className={`px-3.5 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
+                className={`px-3.5 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer whitespace-nowrap flex-shrink-0 ${
                   bankRegion === 'us'
                     ? 'bg-lime-400 text-neutral-950 font-bold shadow-sm'
                     : 'text-emerald-200/75 hover:text-white'
@@ -987,7 +1009,7 @@ export function LandingPage({
               <button
                 type="button"
                 onClick={() => setBankRegion('eu')}
-                className={`px-3.5 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
+                className={`px-3.5 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer whitespace-nowrap flex-shrink-0 ${
                   bankRegion === 'eu'
                     ? 'bg-lime-400 text-neutral-950 font-bold shadow-sm'
                     : 'text-emerald-200/75 hover:text-white'
@@ -1010,16 +1032,22 @@ export function LandingPage({
               >
                 <div className="space-y-3.5">
                   <div className="space-y-2.5">
-                    <div className="flex items-center justify-between gap-2 flex-wrap">
+                    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                       <div className="flex items-center gap-3 min-w-0">
                         <div className="flex-shrink-0">{renderConnectionLogo(conn.id)}</div>
-                        <h3 className="text-base font-bold text-white truncate">{conn.name}</h3>
+                        <h3 className="text-base font-bold text-white whitespace-nowrap">
+                          {conn.name}
+                        </h3>
                       </div>
-                      <span className="text-[10px] font-mono px-2.5 py-1 rounded-full bg-white/5 border border-white/15 text-emerald-200 whitespace-nowrap flex-shrink-0">
-                        {conn.tag}
-                      </span>
+                      <div className="flex items-center flex-nowrap overflow-x-auto no-scrollbar gap-2">
+                        <span className="text-[10px] font-mono px-2.5 py-1 rounded-full bg-white/5 border border-white/15 text-emerald-200 whitespace-nowrap flex-shrink-0">
+                          {conn.tag}
+                        </span>
+                      </div>
                     </div>
-                    <div className="text-xs font-mono text-lime-300">{conn.priceBadge}</div>
+                    <div className="text-xs font-mono text-lime-300 overflow-x-auto no-scrollbar whitespace-nowrap">
+                      {conn.priceBadge}
+                    </div>
                   </div>
 
                   <p className="text-xs text-emerald-200/75 leading-relaxed">
@@ -1056,19 +1084,19 @@ export function LandingPage({
                     <button
                       type="button"
                       onClick={onOpenCsvModal}
-                      className="w-full inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-xs font-semibold text-white transition-all cursor-pointer"
+                      className="w-full inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-xs font-semibold text-white transition-all cursor-pointer whitespace-nowrap"
                     >
-                      <Upload className="w-3.5 h-3.5 text-lime-400" />
+                      <Upload className="w-3.5 h-3.5 text-lime-400 flex-shrink-0" />
                       <span>Try 10s Browser CSV</span>
                     </button>
                   ) : (
                     <button
                       type="button"
                       onClick={onOpenSetupWizard}
-                      className="w-full inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-xs font-semibold text-white transition-all cursor-pointer"
+                      className="w-full inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-xs font-semibold text-white transition-all cursor-pointer whitespace-nowrap"
                     >
                       <span>Open Step-by-Step Guide</span>
-                      <ArrowRight className="w-3.5 h-3.5 text-lime-400" />
+                      <ArrowRight className="w-3.5 h-3.5 text-lime-400 flex-shrink-0" />
                     </button>
                   )}
                 </div>
@@ -1091,21 +1119,21 @@ export function LandingPage({
                 {copy.onboardingHeading}
               </h2>
             </div>
-            <div className="flex items-center gap-2.5 flex-wrap">
+            <div className="flex items-center flex-nowrap overflow-x-auto no-scrollbar gap-2">
               <button
                 type="button"
                 onClick={onOpenSetupWizard}
-                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-lime-400 hover:bg-lime-300 text-xs font-bold text-neutral-950 transition-all cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-lime-400 hover:bg-lime-300 text-xs font-bold text-neutral-950 transition-all cursor-pointer flex-shrink-0 whitespace-nowrap"
               >
-                <Sparkles className="w-3.5 h-3.5" />
+                <Sparkles className="w-3.5 h-3.5 flex-shrink-0" />
                 <span>Open Step-by-Step Guide</span>
               </button>
               <button
                 type="button"
                 onClick={onOpenCsvModal}
-                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-semibold text-white transition-all cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-semibold text-white transition-all cursor-pointer flex-shrink-0 whitespace-nowrap"
               >
-                <Upload className="w-3.5 h-3.5 text-lime-400" />
+                <Upload className="w-3.5 h-3.5 text-lime-400 flex-shrink-0" />
                 <span>Try 10s CSV Sandbox</span>
               </button>
             </div>
@@ -1123,14 +1151,14 @@ export function LandingPage({
                 }`}
               >
                 <div className="space-y-3">
-                  <div className="flex items-center justify-between gap-2 flex-wrap">
-                    <span className="inline-flex items-center gap-1 text-[11px] font-mono text-emerald-200 bg-white/5 border border-white/10 px-2.5 py-1 rounded-full">
-                      <Clock className="w-3 h-3 text-lime-400" />
+                  <div className="flex items-center flex-nowrap justify-between overflow-x-auto no-scrollbar gap-2">
+                    <span className="inline-flex items-center gap-1 text-[11px] font-mono text-emerald-200 bg-white/5 border border-white/10 px-2.5 py-1 rounded-full flex-shrink-0 whitespace-nowrap">
+                      <Clock className="w-3 h-3 text-lime-400 flex-shrink-0" />
                       <span>Est. {path.estimatedTime}</span>
                     </span>
                     {path.recommended && (
-                      <span className="inline-flex items-center gap-1 text-[10px] font-mono uppercase px-2 py-0.5 rounded-full bg-lime-400/15 text-lime-300 border border-lime-400/30">
-                        <Star className="w-2.5 h-2.5 fill-lime-400 text-lime-400" />
+                      <span className="inline-flex items-center gap-1 text-[10px] font-mono uppercase px-2 py-0.5 rounded-full bg-lime-400/15 text-lime-300 border border-lime-400/30 flex-shrink-0 whitespace-nowrap">
+                        <Star className="w-2.5 h-2.5 fill-lime-400 text-lime-400 flex-shrink-0" />
                         <span>Recommended</span>
                       </span>
                     )}
@@ -1195,7 +1223,7 @@ export function LandingPage({
             </div>
 
             {/* 4-Theme Live Morph Switcher */}
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex items-center flex-nowrap overflow-x-auto no-scrollbar gap-2">
               {FUNDTRACK_THEMES.map((t) => {
                 const selected = t.id === themeId;
                 return (
@@ -1203,14 +1231,14 @@ export function LandingPage({
                     key={t.id}
                     type="button"
                     onClick={() => onSelectTheme(t.id)}
-                    className={`inline-flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold border transition-all cursor-pointer ${
+                    className={`inline-flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold border transition-all cursor-pointer flex-shrink-0 whitespace-nowrap ${
                       selected
                         ? 'bg-white/10 border-lime-400/50 text-white'
                         : 'bg-[#0D1A10]/90 border-white/10 text-emerald-200/70 hover:text-white'
                     }`}
                   >
                     <span
-                      className="w-3 h-3 rounded-full border border-white/30"
+                      className="w-3 h-3 rounded-full border border-white/30 flex-shrink-0"
                       style={{ backgroundColor: t.swatches[2] }}
                     />
                     <span>{t.name}</span>
@@ -1223,8 +1251,8 @@ export function LandingPage({
           {/* App Window Frame */}
           <div className="rounded-[32px] border border-white/15 bg-[#0D1A10]/95 backdrop-blur-xl shadow-2xl overflow-hidden">
             {/* Chapter Tabs Bar */}
-            <div className="px-5 py-3.5 border-b border-white/10 bg-black/25 flex items-center justify-between gap-4 overflow-x-auto no-scrollbar">
-              <div className="flex items-center gap-1.5">
+            <div className="px-4 sm:px-5 py-3.5 border-b border-white/10 bg-black/25 flex items-center flex-nowrap justify-between gap-4 overflow-x-auto no-scrollbar">
+              <div className="flex items-center flex-nowrap gap-2">
                 {CHAPTER_META.map((ch) => {
                   const Icon = ch.icon;
                   const active = ch.id === activeChapterId;
@@ -1233,19 +1261,19 @@ export function LandingPage({
                       key={ch.id}
                       type="button"
                       onClick={() => setActiveChapterId(ch.id)}
-                      className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
+                      className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap flex-shrink-0 transition-all cursor-pointer ${
                         active
                           ? 'bg-lime-400 text-neutral-950'
                           : 'text-emerald-200/70 hover:text-white hover:bg-white/5'
                       }`}
                     >
-                      <Icon className="w-3.5 h-3.5" />
+                      <Icon className="w-3.5 h-3.5 flex-shrink-0" />
                       <span>{ch.label}</span>
                     </button>
                   );
                 })}
               </div>
-              <span className="hidden lg:inline-block text-[11px] font-mono text-emerald-200/60 whitespace-nowrap">
+              <span className="hidden lg:inline-block text-[11px] font-mono text-emerald-200/60 whitespace-nowrap flex-shrink-0">
                 Demo Dataset: {monthsCount} mos &bull; {txCount.toLocaleString('en-US')} txs &bull; $
                 {Math.round(totalSpend).toLocaleString('en-US')}
               </span>
@@ -1260,7 +1288,7 @@ export function LandingPage({
 
               {/* Right: Chapter Details */}
               <div className="lg:col-span-7 space-y-5">
-                <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/5 border border-white/10 text-[11px] font-mono text-lime-300">
+                <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/5 border border-white/10 text-[11px] font-mono text-lime-300 whitespace-nowrap">
                   <span>Chapter: {activeChapterMeta.label}</span>
                 </div>
                 <h3 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
@@ -1290,10 +1318,10 @@ export function LandingPage({
                   <button
                     type="button"
                     onClick={() => onLaunchDemo(activeChapterMeta.id)}
-                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-lime-400 hover:bg-lime-300 text-xs font-bold text-neutral-950 transition-all cursor-pointer"
+                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-lime-400 hover:bg-lime-300 text-xs font-bold text-neutral-950 transition-all cursor-pointer whitespace-nowrap"
                   >
                     <span>Open {activeChapterMeta.label} in Live Demo</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
+                    <ArrowRight className="w-3.5 h-3.5 flex-shrink-0" />
                   </button>
                 </div>
               </div>
@@ -1331,7 +1359,7 @@ export function LandingPage({
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
                       <span className="text-sm font-bold text-white truncate">{cert.title}</span>
-                      <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-lime-400/15 text-lime-300 border border-lime-400/30 flex-shrink-0">
+                      <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-lime-400/15 text-lime-300 border border-lime-400/30 flex-shrink-0 whitespace-nowrap">
                         {cert.metric}
                       </span>
                     </div>
@@ -1349,9 +1377,9 @@ export function LandingPage({
 
       {/* Footer */}
       <footer className="border-t border-white/10 bg-[#08120A]/90 py-8 px-4 sm:px-6 lg:px-8 text-xs text-emerald-200/50 mt-12">
-        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div className="flex items-center gap-2">
-            <span className="font-extrabold text-white text-base tracking-tight font-sans">
+        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
+          <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+            <span className="font-extrabold text-white text-base tracking-tight font-sans whitespace-nowrap">
               FUNDTRACK
             </span>
             <span>&bull; Living Expense Intelligence &bull; Open Source (MIT)</span>

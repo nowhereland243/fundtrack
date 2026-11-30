@@ -72,7 +72,7 @@ export function MonthPaceCard({ pace }) {
   const accentStroke = isAhead ? '#38BDF8' : '#E5B869';
 
   return (
-    <Card showContour={false} className="p-5 sm:p-6">
+    <Card showContour={false} className="p-4 sm:p-6">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
           <h3 className="text-[17px] font-bold text-white tracking-tight">

@@ -361,10 +361,10 @@ export function TransactionsTab({
     <div className="space-y-10">
       
       {/* 1. HERO ACCOUNTING & FORENSIC SUITE (Mercury Layout + Dark Luxury Forest Styling) */}
-      <div className="bg-[#0D1A10]/95 backdrop-blur-2xl text-white rounded-[32px] sm:rounded-[36px] p-6 sm:p-8 lg:p-10 shadow-2xl border border-white/10 transition-all space-y-8 relative overflow-hidden">
+      <div className="bg-[#0D1A10]/95 backdrop-blur-2xl text-white rounded-[28px] sm:rounded-[36px] p-4 sm:p-8 lg:p-10 shadow-2xl border border-white/10 transition-all space-y-6 sm:space-y-8 relative overflow-hidden">
         
         {/* Top Mercury Command Bar */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-white/10">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3.5 sm:gap-4 pb-5 sm:pb-6 border-b border-white/10">
           {/* Left: Mercury Command Search Bar */}
           <div className="relative flex-1 max-w-xl">
             <Search className="w-4 h-4 text-emerald-400 absolute left-4 top-1/2 -translate-y-1/2" />
@@ -383,22 +383,22 @@ export function TransactionsTab({
           </div>
 
           {/* Right: Actions & Mode Switcher */}
-          <div className="flex items-center gap-3 self-end md:self-auto">
+          <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 sm:gap-3 w-full md:w-auto self-start md:self-auto">
             {/* Mercury CSV Action Button */}
             <button
               onClick={handleExportCSV}
-              className="px-4 py-2.5 rounded-xl border border-white/15 bg-white/5 hover:bg-white/10 text-xs font-semibold text-emerald-200 hover:text-white tracking-tight transition shadow-sm flex items-center gap-1.5 cursor-pointer font-sans"
+              className="px-2.5 sm:px-4 py-1.5 sm:py-2.5 rounded-xl border border-white/15 bg-white/5 hover:bg-white/10 text-[11px] sm:text-xs font-semibold text-emerald-200 hover:text-white tracking-tight transition shadow-sm flex items-center gap-1.5 cursor-pointer font-sans whitespace-nowrap flex-shrink-0"
               title="Export ledger as standard CSV"
             >
-              <Download className="w-3.5 h-3.5 text-lime-400" />
+              <Download className="w-3.5 h-3.5 text-lime-400 flex-shrink-0" />
               <span>Export CSV</span>
             </button>
 
             {/* Mode Switcher: Enriched vs Raw (Segmented Control) */}
-            <div className="flex items-center bg-[#08120A] p-1 rounded-2xl border border-white/10">
+            <div className="flex items-center flex-nowrap bg-[#08120A] p-1 rounded-2xl border border-white/10 flex-shrink-0">
               <button
                 onClick={() => setDossierMode('enriched')}
-                className={`px-3.5 py-1.5 text-xs font-semibold rounded-xl transition cursor-pointer flex items-center gap-1.5 ${
+                className={`px-2.5 sm:px-3.5 py-1.5 text-[11px] sm:text-xs font-semibold rounded-xl transition cursor-pointer flex items-center gap-1 whitespace-nowrap flex-shrink-0 ${
                   dossierMode === 'enriched'
                     ? 'bg-lime-400 text-neutral-950 font-bold shadow-sm'
                     : 'text-emerald-200/60 hover:text-white'
@@ -408,7 +408,7 @@ export function TransactionsTab({
               </button>
               <button
                 onClick={() => setDossierMode('raw')}
-                className={`px-3.5 py-1.5 text-xs font-mono font-medium rounded-xl transition cursor-pointer flex items-center gap-1.5 ${
+                className={`px-2.5 sm:px-3.5 py-1.5 text-[11px] sm:text-xs font-mono font-medium rounded-xl transition cursor-pointer flex items-center gap-1 whitespace-nowrap flex-shrink-0 ${
                   dossierMode === 'raw'
                     ? 'bg-lime-400 text-neutral-950 font-bold shadow-sm'
                     : 'text-emerald-200/60 hover:text-white'
@@ -429,7 +429,7 @@ export function TransactionsTab({
               </h2>
               {reclassifyStatus && (
                 <span
-                  className={`px-3 py-1 rounded-full text-[11px] font-mono font-semibold border transition-all ${
+                  className={`px-3 py-1 rounded-full text-[11px] font-mono font-semibold border transition-all whitespace-nowrap ${
                     reclassifyStatus.state === 'error'
                       ? 'bg-amber-500/15 text-amber-300 border-amber-400/30'
                       : reclassifyStatus.mode === 'live'
@@ -446,25 +446,25 @@ export function TransactionsTab({
             </div>
           </div>
 
-          {/* Mercury Filter Chips */}
-          <div className="flex flex-wrap items-center gap-2 pt-4">
+          {/* Mercury Filter Chips (single-row swipeable horizontal strip on mobile) */}
+          <div className="flex items-center flex-nowrap overflow-x-auto no-scrollbar md:flex-wrap gap-2 pt-4 -mx-1 px-1">
             <button
               onClick={() => setIsFilterDrawerOpen(!isFilterDrawerOpen)}
-              className={`px-3.5 py-1.5 rounded-full text-xs font-medium border transition cursor-pointer flex items-center gap-1.5 ${
+              className={`px-3.5 py-1.5 rounded-full text-xs font-medium border transition cursor-pointer flex items-center gap-1.5 whitespace-nowrap flex-shrink-0 ${
                 isFilterDrawerOpen || selectedCategory !== 'all' || selectedType !== 'all' || selectedMaslow !== 'all'
                   ? 'bg-lime-400 text-neutral-950 font-bold border-lime-400 shadow-sm'
                   : 'bg-white/5 hover:bg-white/10 text-emerald-200 border border-white/10'
               }`}
             >
-              <Filter className={`w-3 h-3 ${isFilterDrawerOpen || selectedCategory !== 'all' || selectedType !== 'all' || selectedMaslow !== 'all' ? 'text-neutral-950' : 'text-lime-400'}`} />
+              <Filter className={`w-3 h-3 flex-shrink-0 ${isFilterDrawerOpen || selectedCategory !== 'all' || selectedType !== 'all' || selectedMaslow !== 'all' ? 'text-neutral-950' : 'text-lime-400'}`} />
               <span>{isFilterDrawerOpen ? 'Close Filter Drawer' : 'Filter Feed'}</span>
               {(selectedCategory !== 'all' || selectedType !== 'all' || selectedMaslow !== 'all') && (
-                <span className="w-1.5 h-1.5 rounded-full bg-neutral-950 ml-0.5" />
+                <span className="w-1.5 h-1.5 rounded-full bg-neutral-950 ml-0.5 flex-shrink-0" />
               )}
             </button>
 
             {selectedCategory !== 'all' && (
-              <span className="px-3.5 py-1.5 rounded-full text-xs font-medium bg-lime-500/10 text-lime-300 border border-lime-500/20 flex items-center gap-1.5">
+              <span className="px-3.5 py-1.5 rounded-full text-xs font-medium bg-lime-500/10 text-lime-300 border border-lime-500/20 flex items-center gap-1.5 whitespace-nowrap flex-shrink-0">
                 <span>Cat: {selectedCategory}</span>
                 <button onClick={() => setSelectedCategory('all')} className="hover:text-white cursor-pointer">
                   <X className="w-3 h-3" />
@@ -479,7 +479,7 @@ export function TransactionsTab({
                   ? `All ${totalCardCount} cards active`
                   : `Click to reset all ${totalCardCount} cards`
               }
-              className={`px-3.5 py-1.5 rounded-full text-xs font-medium border flex items-center gap-1.5 font-mono cursor-pointer transition ${
+              className={`px-3.5 py-1.5 rounded-full text-xs font-medium border flex items-center gap-1.5 font-mono cursor-pointer transition whitespace-nowrap flex-shrink-0 ${
                 totalCardCount > 0 && selectedCardNames.length === totalCardCount
                   ? 'bg-emerald-500/10 text-emerald-300 border-emerald-500/20 hover:bg-emerald-500/20'
                   : 'bg-lime-400 text-neutral-950 font-bold border-lime-400 shadow-sm'
@@ -491,7 +491,7 @@ export function TransactionsTab({
                   : `Cards: ${selectedCardNames.length}/${totalCardCount} Active`}
               </span>
               {totalCardCount > 0 && selectedCardNames.length < totalCardCount && (
-                <span className="text-[10px] ml-1 bg-neutral-950/40 text-neutral-950 font-bold px-1.5 py-0.5 rounded">
+                <span className="text-[10px] ml-1 bg-neutral-950/40 text-neutral-950 font-bold px-1.5 py-0.5 rounded whitespace-nowrap">
                   Reset
                 </span>
               )}
@@ -501,7 +501,7 @@ export function TransactionsTab({
               type="button"
               onClick={() => setApplyToPayee((prev) => !prev)}
               title="When enabled, changing a transaction category also updates all transactions from the same payee"
-              className={`px-3 py-1.5 rounded-full text-xs font-mono border transition cursor-pointer ${
+              className={`px-3 py-1.5 rounded-full text-xs font-mono border transition cursor-pointer whitespace-nowrap flex-shrink-0 ${
                 applyToPayee
                   ? 'bg-lime-400/15 text-lime-300 border-lime-400/40 font-semibold'
                   : 'bg-white/5 text-emerald-200/60 border-white/10 hover:text-white'
@@ -510,12 +510,12 @@ export function TransactionsTab({
               {applyToPayee ? 'Rule Scope: All Matching Payee' : 'Rule Scope: Single Tx'}
             </button>
 
-            <span className="px-3.5 py-1.5 rounded-full text-xs font-medium bg-lime-500/10 text-lime-300 border border-lime-500/20 flex items-center gap-1.5 font-mono">
+            <span className="px-3.5 py-1.5 rounded-full text-xs font-medium bg-lime-500/10 text-lime-300 border border-lime-500/20 flex items-center gap-1.5 font-mono whitespace-nowrap flex-shrink-0">
               <span>{months.length > 1 ? `${months.length} Months Active` : (months[0]?.month || 'Active Horizon')}</span>
             </span>
 
             {selectedType !== 'all' && (
-              <span className="px-3.5 py-1.5 rounded-full text-xs font-medium bg-amber-500/10 text-amber-300 border border-amber-500/20 flex items-center gap-1.5">
+              <span className="px-3.5 py-1.5 rounded-full text-xs font-medium bg-amber-500/10 text-amber-300 border border-amber-500/20 flex items-center gap-1.5 whitespace-nowrap flex-shrink-0">
                 <span>Type: {selectedType}</span>
                 <button onClick={() => setSelectedType('all')} className="hover:text-white cursor-pointer">
                   <X className="w-3 h-3" />
@@ -524,7 +524,7 @@ export function TransactionsTab({
             )}
 
             {selectedMaslow !== 'all' && (
-              <span className="px-3.5 py-1.5 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-300 border border-emerald-500/20 flex items-center gap-1.5 font-mono">
+              <span className="px-3.5 py-1.5 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-300 border border-emerald-500/20 flex items-center gap-1.5 font-mono whitespace-nowrap flex-shrink-0">
                 <span>Layer: L{selectedMaslow}</span>
                 <button onClick={() => setSelectedMaslow('all')} className="hover:text-white cursor-pointer">
                   <X className="w-3 h-3" />
@@ -533,7 +533,7 @@ export function TransactionsTab({
             )}
 
             {excludedTxIds.size > 0 && (
-              <span className="px-3.5 py-1.5 rounded-full text-xs font-medium bg-white/10 text-slate-300 border border-white/15 flex items-center gap-1.5 font-mono">
+              <span className="px-3.5 py-1.5 rounded-full text-xs font-medium bg-white/10 text-slate-300 border border-white/15 flex items-center gap-1.5 font-mono whitespace-nowrap flex-shrink-0">
                 <span>{excludedTxIds.size} Outliers Excluded</span>
               </span>
             )}
@@ -541,7 +541,7 @@ export function TransactionsTab({
             {(searchTerm || selectedCategory !== 'all' || selectedType !== 'all' || selectedMaslow !== 'all') && (
               <button
                 onClick={resetFilters}
-                className="text-xs text-emerald-400 hover:text-white underline ml-1 font-mono cursor-pointer"
+                className="text-xs text-emerald-400 hover:text-white underline ml-1 font-mono cursor-pointer whitespace-nowrap flex-shrink-0"
               >
                 Clear all filters
               </button>
@@ -699,34 +699,34 @@ export function TransactionsTab({
                     <div
                       key={tx.id}
                       onClick={() => selectTransaction(tx)}
-                      className={`p-4 rounded-2xl flex items-center justify-between cursor-pointer transition-all ${
+                      className={`p-3 sm:p-4 rounded-2xl flex items-center justify-between cursor-pointer transition-all ${
                         isSelected
                           ? 'bg-[#142617] text-white shadow-xl border border-lime-400/60 ring-1 ring-lime-400/40'
                           : 'bg-white/[0.03] hover:bg-white/[0.07] border border-white/5 text-slate-100'
                       }`}
                     >
                       {/* Left: Date + Avatar + Merchant + Subtitle */}
-                      <div className="flex items-center gap-4 min-w-0">
+                      <div className="flex items-center gap-2.5 sm:gap-4 min-w-0">
                         {/* Date Column - Always display formatted date for clear row-level clarity */}
-                        <div className={`w-14 shrink-0 text-xs font-mono ${isSelected ? 'text-lime-300 font-semibold' : 'text-emerald-200/70'}`}>
+                        <div className={`w-11 sm:w-14 shrink-0 text-[11px] sm:text-xs font-mono whitespace-nowrap ${isSelected ? 'text-lime-300 font-semibold' : 'text-emerald-200/70'}`}>
                           {formattedDate}
                         </div>
 
                         {/* Circular Brand Avatar */}
-                        <div className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 shadow-sm font-bold text-xs ${avatar.bg}`}>
+                        <div className={`w-8 h-8 sm:w-10 sm:h-10 rounded-full flex items-center justify-center shrink-0 shadow-sm font-bold text-xs ${avatar.bg}`}>
                           {avatar.isText ? (
                             <span className="text-[10px] tracking-tighter uppercase font-black">{avatar.label.slice(0, 3)}</span>
                           ) : (
-                            <AvatarIcon className="w-5 h-5" />
+                            <AvatarIcon className="w-4 h-4 sm:w-5 sm:h-5" />
                           )}
                         </div>
 
                         {/* Merchant Name & Cardholder */}
-                        <div className="min-w-0 pr-2">
-                          <div className={`font-semibold text-sm tracking-tight truncate ${isSelected ? 'text-white' : 'text-slate-100'}`}>
+                        <div className="min-w-0 pr-1 sm:pr-2">
+                          <div className={`font-semibold text-xs sm:text-sm tracking-tight truncate ${isSelected ? 'text-white' : 'text-slate-100'}`}>
                             {displayName}
                           </div>
-                          <div className={`text-xs truncate font-mono mt-0.5 ${isSelected ? 'text-emerald-200/80' : 'text-emerald-200/50'}`}>
+                          <div className={`text-[11px] sm:text-xs truncate font-mono mt-0.5 ${isSelected ? 'text-emerald-200/80' : 'text-emerald-200/50'}`}>
                             {tx.account || 'Primary Account'} &bull; {tx.date}
                           </div>
                         </div>
@@ -791,9 +791,9 @@ export function TransactionsTab({
                 <div>
                   Showing {(feedPage - 1) * feedPageSize + 1}–{Math.min(feedPage * feedPageSize, filteredTxs.length)} of {filteredTxs.length} transactions
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center justify-center gap-2">
                   {/* Rows per page */}
-                  <div className="flex items-center gap-1 mr-2 text-[11px]">
+                  <div className="flex items-center gap-1 mr-1 sm:mr-2 text-[11px]">
                     <span className="text-emerald-200/40">Rows:</span>
                     {[10, 15, 25, 50].map((size) => (
                       <button
@@ -813,20 +813,20 @@ export function TransactionsTab({
                   <button
                     onClick={() => setFeedPage((p) => Math.max(p - 1, 1))}
                     disabled={feedPage <= 1}
-                    className="p-1.5 rounded-lg bg-white/5 border border-white/10 hover:bg-white/10 text-white disabled:opacity-30 disabled:pointer-events-none transition cursor-pointer"
+                    className="p-1.5 rounded-lg bg-white/5 border border-white/10 hover:bg-white/10 text-white disabled:opacity-30 disabled:pointer-events-none transition cursor-pointer flex-shrink-0"
                     title="Previous Page"
                   >
                     <ChevronLeft className="w-4 h-4" />
                   </button>
 
-                  <span className="px-2.5 py-0.5 bg-white/5 rounded-lg border border-white/10 text-white font-bold text-xs">
+                  <span className="px-2.5 py-1 bg-white/5 rounded-lg border border-white/10 text-white font-bold text-xs whitespace-nowrap flex-shrink-0">
                     Page {feedPage} of {totalFeedPages}
                   </span>
 
                   <button
                     onClick={() => setFeedPage((p) => Math.min(p + 1, totalFeedPages))}
                     disabled={feedPage >= totalFeedPages}
-                    className="p-1.5 rounded-lg bg-white/5 border border-white/10 hover:bg-white/10 text-white disabled:opacity-30 disabled:pointer-events-none transition cursor-pointer"
+                    className="p-1.5 rounded-lg bg-white/5 border border-white/10 hover:bg-white/10 text-white disabled:opacity-30 disabled:pointer-events-none transition cursor-pointer flex-shrink-0"
                     title="Next Page"
                   >
                     <ChevronRight className="w-4 h-4" />
@@ -998,7 +998,7 @@ export function TransactionsTab({
         </div>
 
         {/* Filter Toolbar Card */}
-        <div className="bg-[#0D1A10]/95 border border-white/10 rounded-[28px] sm:rounded-[32px] p-6 sm:p-7 shadow-2xl backdrop-blur-xl space-y-5">
+        <div className="bg-[#0D1A10]/95 border border-white/10 rounded-[24px] sm:rounded-[32px] p-4 sm:p-7 shadow-2xl backdrop-blur-xl space-y-5">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
             {/* 1. Search Bar */}
             <div className="relative">
@@ -1074,15 +1074,15 @@ export function TransactionsTab({
             </div>
           </div>
 
-          {/* Second Row: Maslow Stratum Pills & Reset */}
-          <div className="pt-4 border-t border-white/10 flex flex-wrap items-center justify-between gap-3 text-xs">
-            <div className="flex flex-wrap items-center gap-2 font-mono">
-              <span className="text-emerald-200/60 mr-1 uppercase text-[11px] tracking-wider">Stratum:</span>
+          {/* Second Row: Maslow Stratum Pills & Reset (single-row swipeable rail on mobile) */}
+          <div className="pt-4 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+            <div className="flex items-center flex-nowrap overflow-x-auto no-scrollbar sm:flex-wrap gap-2 font-mono w-full sm:w-auto py-0.5">
+              <span className="text-emerald-200/60 mr-1 uppercase text-[11px] tracking-wider whitespace-nowrap flex-shrink-0">Stratum:</span>
               {['all', '1', '2', '3', '4', '5'].map((lvl) => (
                 <button
                   key={lvl}
                   onClick={() => setSelectedMaslow(lvl)}
-                  className={`px-3.5 py-1.5 rounded-lg text-xs transition-all cursor-pointer ${
+                  className={`px-3.5 py-1.5 rounded-lg text-xs transition-all cursor-pointer whitespace-nowrap flex-shrink-0 ${
                     selectedMaslow === lvl
                       ? 'bg-lime-400 text-neutral-950 font-bold shadow-sm'
                       : 'bg-white/5 text-emerald-100/70 hover:text-white border border-white/5'
@@ -1095,9 +1095,9 @@ export function TransactionsTab({
 
             <button
               onClick={resetFilters}
-              className="flex items-center gap-1.5 text-xs font-mono text-emerald-200/70 hover:text-white px-3.5 py-2 rounded-xl bg-white/5 border border-white/10 hover:bg-white/10 transition-colors cursor-pointer"
+              className="flex items-center gap-1.5 text-xs font-mono text-emerald-200/70 hover:text-white px-3.5 py-2 rounded-xl bg-white/5 border border-white/10 hover:bg-white/10 transition-colors cursor-pointer whitespace-nowrap flex-shrink-0 self-start sm:self-auto"
             >
-              <RotateCcw className="w-3.5 h-3.5" />
+              <RotateCcw className="w-3.5 h-3.5 flex-shrink-0" />
               <span>Reset Filters</span>
             </button>
           </div>

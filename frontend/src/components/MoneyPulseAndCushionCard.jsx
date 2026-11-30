@@ -146,22 +146,22 @@ export function MoneyPulseAndCushionCard({
 
         {safetyCushion && (
           <div className="mt-5 space-y-4">
-            <div className="grid grid-cols-3 gap-3">
-              <div>
-                <div className="text-[11px] text-emerald-200/65">Breathing Room</div>
-                <div className="text-xl sm:text-2xl font-black font-mono text-emerald-300 mt-0.5 tabular-nums">
+            <div className="grid grid-cols-3 gap-2 sm:gap-3">
+              <div className="min-w-0">
+                <div className="text-[10px] sm:text-[11px] text-emerald-200/65 truncate">Breathing Room</div>
+                <div className="text-lg sm:text-2xl font-black font-mono text-emerald-300 mt-0.5 tabular-nums whitespace-nowrap">
                   {runwayDays} Days
                 </div>
               </div>
-              <div>
-                <div className="text-[11px] text-emerald-200/65">Daily Burn</div>
-                <div className="text-xl sm:text-2xl font-black font-mono text-white mt-0.5 tabular-nums">
+              <div className="min-w-0">
+                <div className="text-[10px] sm:text-[11px] text-emerald-200/65 truncate">Daily Burn</div>
+                <div className="text-lg sm:text-2xl font-black font-mono text-white mt-0.5 tabular-nums whitespace-nowrap">
                   ${safetyCushion.dailyBurn}/day
                 </div>
               </div>
-              <div>
-                <div className="text-[11px] text-emerald-200/65">To 90d Target</div>
-                <div className="text-xl sm:text-2xl font-black font-mono text-sky-400 mt-0.5 tabular-nums">
+              <div className="min-w-0">
+                <div className="text-[10px] sm:text-[11px] text-emerald-200/65 truncate">To 90d Target</div>
+                <div className="text-lg sm:text-2xl font-black font-mono text-sky-400 mt-0.5 tabular-nums whitespace-nowrap">
                   {safetyCushion.daysTo90Target === 0 ? 'Reached' : `${safetyCushion.daysTo90Target} Days`}
                 </div>
               </div>
@@ -180,11 +180,11 @@ export function MoneyPulseAndCushionCard({
                   style={{ left: '75%' }}
                 />
               </div>
-              <div className="flex items-center justify-between text-[10px] font-mono text-emerald-200/60 tabular-nums">
-                <span>$2k Starter</span>
-                <span>30d Typical</span>
-                <span className="text-emerald-300 font-bold">{runwayDays}d You</span>
-                <span>90d Sweet Spot</span>
+              <div className="flex items-center justify-between gap-1 text-[9.5px] sm:text-[10px] font-mono text-emerald-200/60 tabular-nums">
+                <span className="whitespace-nowrap">$2k Starter</span>
+                <span className="whitespace-nowrap">30d Typical</span>
+                <span className="text-emerald-300 font-bold whitespace-nowrap">{runwayDays}d You</span>
+                <span className="whitespace-nowrap">90d Sweet Spot</span>
               </div>
             </div>
           </div>

@@ -181,7 +181,7 @@ export function SubscriptionsTab({
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
         <PriceHikesAndOverlapsCard analysis={priceHikesAndOverlaps} compact={true} />
 
-        <Card showContour={false} className="p-5 sm:p-6 flex flex-col justify-between">
+        <Card showContour={false} className="p-4 sm:p-6 flex flex-col justify-between">
           <div>
             <div className="flex flex-wrap items-start justify-between gap-2">
               <div>
@@ -192,27 +192,27 @@ export function SubscriptionsTab({
                   Monthly run-rate, annual VIP dues &amp; payment rails
                 </p>
               </div>
-              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider bg-white/10 text-emerald-200 border border-white/15">
+              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider bg-white/10 text-emerald-200 border border-white/15 whitespace-nowrap flex-shrink-0">
                 SUBSCRIPTIONS
               </span>
             </div>
 
-            <div className="mt-4 grid grid-cols-3 gap-3">
-              <div>
-                <div className="text-[11px] text-emerald-200/65">Monthly Run-Rate</div>
-                <div className="text-xl sm:text-2xl font-black font-mono text-white mt-0.5">
+            <div className="mt-4 grid grid-cols-3 gap-2 sm:gap-3">
+              <div className="min-w-0">
+                <div className="text-[10px] sm:text-[11px] text-emerald-200/65 truncate">Monthly Run-Rate</div>
+                <div className="text-base sm:text-xl xl:text-2xl font-black font-mono text-white mt-0.5 tabular-nums whitespace-nowrap">
                   ${Math.round(totalMonthlyRunRate).toLocaleString('en-US')}/mo
                 </div>
               </div>
-              <div>
-                <div className="text-[11px] text-emerald-200/65">Active Providers</div>
-                <div className="text-xl sm:text-2xl font-black font-mono text-white mt-0.5">
+              <div className="min-w-0">
+                <div className="text-[10px] sm:text-[11px] text-emerald-200/65 truncate">Active Providers</div>
+                <div className="text-base sm:text-xl xl:text-2xl font-black font-mono text-white mt-0.5 tabular-nums whitespace-nowrap">
                   {recurring.length}
                 </div>
               </div>
-              <div>
-                <div className="text-[11px] text-emerald-200/65">Annual VIP Dues</div>
-                <div className="text-xl sm:text-2xl font-black font-mono text-white mt-0.5">
+              <div className="min-w-0">
+                <div className="text-[10px] sm:text-[11px] text-emerald-200/65 truncate">Annual VIP Dues</div>
+                <div className="text-base sm:text-xl xl:text-2xl font-black font-mono text-white mt-0.5 tabular-nums whitespace-nowrap">
                   ${Math.round(totalAnnualDues).toLocaleString('en-US')}/yr
                 </div>
               </div>
@@ -252,11 +252,11 @@ export function SubscriptionsTab({
           </p>
         </div>
 
-        <div className="flex items-center gap-2 bg-white/5 border border-white/10 px-3.5 py-2 rounded-xl text-xs font-mono">
-          <span className="text-emerald-200/60 font-mono">
+        <div className="flex items-center gap-2 bg-white/5 border border-white/10 px-3.5 py-2 rounded-xl text-xs font-mono self-start sm:self-auto">
+          <span className="text-emerald-200/60 font-mono whitespace-nowrap">
             {isSingleMonth ? `${activeMonthStr} Outlay:` : 'Monthly Fixed Floor:'}
           </span>
-          <span className="font-bold text-lime-400">
+          <span className="font-bold text-lime-400 whitespace-nowrap">
             ${isSingleMonth ? currentScopeTotal.toLocaleString('en-US', { minimumFractionDigits: 2 }) : `${totalMonthlyRunRate.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 })} /mo`}
           </span>
         </div>
@@ -266,11 +266,11 @@ export function SubscriptionsTab({
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Total Outlays */}
         <Card decoration="top" decorationColor="lime" showContour={true} className="p-5 sm:p-6 lg:p-6 xl:p-7">
-          <div className="flex items-center justify-between">
-            <Text className="font-medium text-emerald-200/70">
+          <div className="flex items-center justify-between gap-2 min-w-0">
+            <Text className="font-medium text-emerald-200/70 truncate">
               {isSingleMonth ? `${activeMonthStr} Outlay` : 'Total Fixed Outlays'}
             </Text>
-            <Badge color="lime">{isSingleMonth ? '1 Month' : `${summary.monthsCount || 22} Mos Scope`}</Badge>
+            <Badge color="lime" className="whitespace-nowrap flex-shrink-0">{isSingleMonth ? '1 Month' : `${summary.monthsCount || 22} Mos Scope`}</Badge>
           </div>
           <Metric className="mt-2 text-white">
             ${currentScopeTotal.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}
@@ -282,9 +282,9 @@ export function SubscriptionsTab({
 
         {/* Monthly Fixed Burn Rate */}
         <Card decoration="top" decorationColor="emerald" showContour={true} className="p-5 sm:p-6 lg:p-6 xl:p-7">
-          <div className="flex items-center justify-between">
-            <Text className="font-medium text-emerald-200/70">Monthly Run-Rate</Text>
-            <Badge color="emerald">Baseline Floor</Badge>
+          <div className="flex items-center justify-between gap-2 min-w-0">
+            <Text className="font-medium text-emerald-200/70 truncate">Monthly Run-Rate</Text>
+            <Badge color="emerald" className="whitespace-nowrap flex-shrink-0">Baseline Floor</Badge>
           </div>
           <Metric className="mt-2 text-white">
             ${totalMonthlyRunRate.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}
@@ -297,9 +297,9 @@ export function SubscriptionsTab({
 
         {/* Active Providers */}
         <Card decoration="top" decorationColor="amber" showContour={true} className="p-5 sm:p-6 lg:p-6 xl:p-7">
-          <div className="flex items-center justify-between">
-            <Text className="font-medium text-emerald-200/70">Recurring Providers</Text>
-            <Badge color="amber">{recurring.length} Active</Badge>
+          <div className="flex items-center justify-between gap-2 min-w-0">
+            <Text className="font-medium text-emerald-200/70 truncate">Recurring Providers</Text>
+            <Badge color="amber" className="whitespace-nowrap flex-shrink-0">{recurring.length} Active</Badge>
           </div>
           <Metric className="mt-2 text-white font-mono">
             {recurring.length}
@@ -312,9 +312,9 @@ export function SubscriptionsTab({
 
         {/* Annualized Fixed Baseline */}
         <Card decoration="top" decorationColor="rose" showContour={true} className="p-5 sm:p-6 lg:p-6 xl:p-7">
-          <div className="flex items-center justify-between">
-            <Text className="font-medium text-emerald-200/70">Annual Dues &amp; Fees</Text>
-            <Badge color="rose">{collections.annual.items.length} Milestones</Badge>
+          <div className="flex items-center justify-between gap-2 min-w-0">
+            <Text className="font-medium text-emerald-200/70 truncate">Annual Dues &amp; Fees</Text>
+            <Badge color="rose" className="whitespace-nowrap flex-shrink-0">{collections.annual.items.length} Milestones</Badge>
           </div>
           <Metric className="mt-2 text-white">
             ${totalAnnualDues.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}
@@ -346,7 +346,7 @@ export function SubscriptionsTab({
               </span>
               <span className="text-sm font-bold text-white font-sans tracking-tight">AI &amp; Dev Stack</span>
             </div>
-            <span className="text-xs font-mono font-bold text-lime-400 bg-lime-400/10 px-2 py-0.5 rounded-full border border-lime-400/30">
+            <span className="text-xs font-mono font-bold text-lime-400 bg-lime-400/10 px-2 py-0.5 rounded-full border border-lime-400/30 whitespace-nowrap flex-shrink-0">
               ${collections.ai.monthly.toFixed(0)}/mo
             </span>
           </div>
@@ -375,7 +375,7 @@ export function SubscriptionsTab({
               </span>
               <span className="text-sm font-bold text-white font-sans tracking-tight">Longevity &amp; Biohacking</span>
             </div>
-            <span className="text-xs font-mono font-bold text-emerald-400 bg-emerald-400/10 px-2 py-0.5 rounded-full border border-emerald-400/30">
+            <span className="text-xs font-mono font-bold text-emerald-400 bg-emerald-400/10 px-2 py-0.5 rounded-full border border-emerald-400/30 whitespace-nowrap flex-shrink-0">
               ${collections.health.monthly.toFixed(0)}/mo
             </span>
           </div>
@@ -404,7 +404,7 @@ export function SubscriptionsTab({
               </span>
               <span className="text-sm font-bold text-white font-sans tracking-tight">4K Streaming &amp; Sports</span>
             </div>
-            <span className="text-xs font-mono font-bold text-amber-400 bg-amber-400/10 px-2 py-0.5 rounded-full border border-amber-400/30">
+            <span className="text-xs font-mono font-bold text-amber-400 bg-amber-400/10 px-2 py-0.5 rounded-full border border-amber-400/30 whitespace-nowrap flex-shrink-0">
               ${collections.streaming.monthly.toFixed(0)}/mo
             </span>
           </div>
@@ -435,9 +435,9 @@ export function SubscriptionsTab({
           </div>
 
           {/* Quick Suite Chips & Search */}
-          <div className="flex flex-wrap items-center gap-2">
-            {/* Suite selector buttons */}
-            <div className="flex items-center gap-1 bg-[#08120A] p-1 rounded-xl border border-white/15">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 w-full sm:w-auto min-w-0">
+            {/* Suite selector buttons (single-row horizontal rail on mobile) */}
+            <div className="flex items-center flex-nowrap overflow-x-auto no-scrollbar gap-1 bg-[#08120A] p-1 rounded-xl border border-white/15 w-full sm:w-auto max-w-full">
               {[
                 { id: 'all', label: 'All' },
                 { id: 'ai', label: `AI (${collections.ai.items.length})` },
@@ -449,7 +449,7 @@ export function SubscriptionsTab({
                 <button
                   key={btn.id}
                   onClick={() => setSelectedSuite(btn.id)}
-                  className={`px-2.5 py-1 text-[11px] rounded-lg font-mono transition-all cursor-pointer ${
+                  className={`px-2.5 py-1.5 text-[11px] rounded-lg font-mono transition-all cursor-pointer whitespace-nowrap flex-shrink-0 ${
                     selectedSuite === btn.id
                       ? 'bg-lime-400 text-neutral-950 font-bold shadow-sm'
                       : 'text-emerald-200/70 hover:text-white'
@@ -461,14 +461,14 @@ export function SubscriptionsTab({
             </div>
 
             {/* Search */}
-            <div className="relative">
+            <div className="relative w-full sm:w-52 flex-shrink-0">
               <Search className="w-3.5 h-3.5 text-emerald-200/50 absolute left-3 top-2.5" />
               <input
                 type="text"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 placeholder="Search payee, card or category..."
-                className="bg-[#08120A] border border-white/15 text-xs rounded-xl pl-8 pr-3 py-1.5 text-white focus:outline-none focus:border-lime-400 w-44 sm:w-52 font-mono"
+                className="bg-[#08120A] border border-white/15 text-xs rounded-xl pl-8 pr-3 py-1.5 text-white focus:outline-none focus:border-lime-400 w-full font-mono"
               />
             </div>
           </div>

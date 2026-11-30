@@ -146,7 +146,7 @@ export function PaycheckSankeyCard({
           {flow.buckets.map((b) => (
             <div
               key={b.id}
-              className="px-4 py-2.5 rounded-xl border border-white/15 hover:border-white/25 transition-colors bg-white/[0.03] flex flex-wrap items-center justify-between gap-2 relative overflow-hidden"
+              className="px-3.5 sm:px-4 py-2.5 rounded-xl border border-white/15 hover:border-white/25 transition-colors bg-white/[0.03] flex flex-col sm:flex-row sm:items-center justify-between gap-1 sm:gap-2 relative overflow-hidden"
             >
               <div
                 className="absolute inset-y-0 left-0 opacity-15 pointer-events-none"
@@ -159,7 +159,7 @@ export function PaycheckSankeyCard({
                 <span className="w-2 h-2 rounded-full flex-shrink-0" style={{ backgroundColor: b.color }} />
                 <span className="text-xs font-semibold text-white truncate">{b.label}</span>
               </div>
-              <div className="relative z-10 text-xs font-mono text-emerald-100/90 tabular-nums">
+              <div className="relative z-10 text-xs font-mono text-emerald-100/90 tabular-nums whitespace-nowrap flex-shrink-0 pl-4 sm:pl-0">
                 <strong className="text-white">{fmt(b.amount)}</strong>
                 <span className="text-emerald-200/70"> &middot; {b.pct}%</span>
                 {b.targetNote && (

@@ -120,21 +120,21 @@ export function SavingsSimulatorTab({
             : 3;
 
         return (
-          <Card showContour={false} className="p-5 sm:p-6 space-y-4">
+          <Card showContour={false} className="p-4 sm:p-6 space-y-4">
             <div className="flex flex-wrap items-start justify-between gap-2">
-              <div>
+              <div className="min-w-0">
                 <h3 className="text-base font-bold text-white tracking-tight">What This Turns Into</h3>
                 <p className="text-xs text-emerald-200/75 font-mono mt-0.5">
-                  Your 10-year ripple &middot; +${proj.year10.toLocaleString('en-US', { maximumFractionDigits: 0 })} potential from small everyday tweaks
+                  Your 10-year ripple &middot; <span className="whitespace-nowrap">+${proj.year10.toLocaleString('en-US', { maximumFractionDigits: 0 })}</span> potential from small everyday tweaks
                 </p>
               </div>
-              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider bg-emerald-400/15 text-emerald-300 border border-emerald-400/30">
+              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider bg-emerald-400/15 text-emerald-300 border border-emerald-400/30 whitespace-nowrap flex-shrink-0">
                 UPGRADED &middot; WAVE 3
               </span>
             </div>
 
             <div className="px-3.5 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 text-[11px] text-emerald-100/80 leading-relaxed flex items-start gap-2">
-              <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-lime-400 flex-shrink-0 mt-0.5">
+              <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-lime-400 flex-shrink-0 mt-0.5 whitespace-nowrap">
                 INTENTION
               </span>
               <span>
@@ -146,9 +146,9 @@ export function SavingsSimulatorTab({
               {/* Left: Quick Sliders + Result Summary */}
               <div className="lg:col-span-6 p-4 rounded-2xl bg-white/[0.04] border border-white/10 space-y-4">
                 <div className="space-y-2">
-                  <div className="flex items-center justify-between text-xs">
+                  <div className="flex items-center justify-between gap-2 text-xs">
                     <span className="font-semibold text-white">Cut Delivery Apps</span>
-                    <span className="font-mono font-bold text-emerald-300">
+                    <span className="font-mono font-bold text-emerald-300 whitespace-nowrap flex-shrink-0 tabular-nums">
                       -{takeoutCut}% (${Math.round(takeoutSavingMo)}/mo)
                     </span>
                   </div>
@@ -164,9 +164,9 @@ export function SavingsSimulatorTab({
                 </div>
 
                 <div className="space-y-2">
-                  <div className="flex items-center justify-between text-xs">
+                  <div className="flex items-center justify-between gap-2 text-xs">
                     <span className="font-semibold text-white">Trim Rideshares</span>
-                    <span className="font-mono font-bold text-emerald-300">
+                    <span className="font-mono font-bold text-emerald-300 whitespace-nowrap flex-shrink-0 tabular-nums">
                       -{rideCut}% (${Math.round(rideSavingMo)}/mo)
                     </span>
                   </div>
@@ -181,24 +181,28 @@ export function SavingsSimulatorTab({
                   />
                 </div>
 
-                <div className="pt-2 border-t border-white/10 text-xs font-mono text-emerald-100/90">
-                  Result:{' '}
-                  <strong className="text-emerald-300">
+                <div className="pt-2 border-t border-white/10 text-xs font-mono text-emerald-100/90 flex flex-wrap items-center gap-x-1.5 gap-y-1">
+                  <span>Result:</span>
+                  <strong className="text-emerald-300 whitespace-nowrap">
                     3-mo cushion {cushionMonthsSaved} mos sooner
-                  </strong>{' '}
-                  &middot; &#8776; {hoursPerMonth} hrs/mo work saved
+                  </strong>
+                  <span className="whitespace-nowrap">&middot; &#8776; {hoursPerMonth} hrs/mo work saved</span>
                 </div>
               </div>
 
               {/* Right: 1Y/5Y/10Y Ripple Curve */}
               <div className="lg:col-span-6 p-4 rounded-2xl bg-white/[0.04] border border-white/10 space-y-2">
-                <div className="flex items-center justify-between text-xs font-mono">
-                  <span className="text-emerald-200/70">
-                    1Y: <strong className="text-white">${proj.year1.toLocaleString('en-US', { maximumFractionDigits: 0 })}</strong>
-                    {' · '}
-                    5Y: <strong className="text-emerald-300">${proj.year5.toLocaleString('en-US', { maximumFractionDigits: 0 })}</strong>
-                  </span>
-                  <span className="text-emerald-300 font-bold">
+                <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs font-mono tabular-nums">
+                  <div className="flex items-center gap-2 text-emerald-200/70">
+                    <span className="whitespace-nowrap">
+                      1Y: <strong className="text-white">${proj.year1.toLocaleString('en-US', { maximumFractionDigits: 0 })}</strong>
+                    </span>
+                    <span aria-hidden="true">&middot;</span>
+                    <span className="whitespace-nowrap">
+                      5Y: <strong className="text-emerald-300">${proj.year5.toLocaleString('en-US', { maximumFractionDigits: 0 })}</strong>
+                    </span>
+                  </div>
+                  <span className="text-emerald-300 font-bold whitespace-nowrap">
                     +${proj.year10.toLocaleString('en-US', { maximumFractionDigits: 0 })} (10Y)
                   </span>
                 </div>
@@ -245,26 +249,26 @@ export function SavingsSimulatorTab({
                         5-tier geological stratum breakdown
                       </p>
                     </div>
-                    <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider bg-white/10 text-emerald-200 border border-white/15">
+                    <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider bg-white/10 text-emerald-200 border border-white/15 whitespace-nowrap flex-shrink-0">
                       MASLOW STRATUM
                     </span>
                   </div>
 
-                  <div className="mt-5 grid grid-cols-3 gap-3">
-                    <div>
-                      <div className="text-[11px] text-emerald-200/65">Survival (L1–L2)</div>
-                      <div className="text-xl sm:text-2xl font-black font-mono text-white mt-0.5">
+                  <div className="mt-5 grid grid-cols-3 gap-2 sm:gap-3">
+                    <div className="min-w-0">
+                      <div className="text-[10px] sm:text-[11px] text-emerald-200/65 whitespace-nowrap truncate">Survival (L1–L2)</div>
+                      <div className="text-xl sm:text-2xl font-black font-mono text-white mt-0.5 tabular-nums">
                         {Math.round(l12)}%
                       </div>
                     </div>
-                    <div>
-                      <div className="text-[11px] text-emerald-200/65">Flourishing (L3–L5)</div>
-                      <div className="text-xl sm:text-2xl font-black font-mono text-emerald-300 mt-0.5">
+                    <div className="min-w-0">
+                      <div className="text-[10px] sm:text-[11px] text-emerald-200/65 whitespace-nowrap truncate">Flourish (L3–L5)</div>
+                      <div className="text-xl sm:text-2xl font-black font-mono text-emerald-300 mt-0.5 tabular-nums">
                         {l35}%
                       </div>
                     </div>
-                    <div>
-                      <div className="text-[11px] text-emerald-200/65">Top Stratum</div>
+                    <div className="min-w-0">
+                      <div className="text-[10px] sm:text-[11px] text-emerald-200/65 whitespace-nowrap truncate">Top Stratum</div>
                       <div className="text-base sm:text-lg font-bold text-sky-400 mt-1 truncate">
                         {topStratum?.name?.split(' ')[0] || 'Experiences'}
                       </div>
@@ -296,7 +300,7 @@ export function SavingsSimulatorTab({
                         Relocated from global footer to keep other pages clutter-free
                       </p>
                     </div>
-                    <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider bg-white/10 text-emerald-200 border border-white/15">
+                    <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider bg-white/10 text-emerald-200 border border-white/15 whitespace-nowrap flex-shrink-0">
                       IDENTITY
                     </span>
                   </div>
@@ -387,10 +391,10 @@ export function SavingsSimulatorTab({
           </p>
         </div>
 
-        <div className="flex items-center gap-2 bg-white/5 border border-white/10 px-3.5 py-2 rounded-xl text-xs font-mono">
-          <span className="text-emerald-200/60">Total Discretionary Pool:</span>
-          <span className="text-amber-400 font-bold">${discTotal.toLocaleString()}</span>
-          <span className="text-emerald-200/40">({discPct}%)</span>
+        <div className="flex items-center gap-2 bg-white/5 border border-white/10 px-3.5 py-2 rounded-xl text-xs font-mono self-start sm:self-auto flex-wrap">
+          <span className="text-emerald-200/60 whitespace-nowrap">Total Discretionary Pool:</span>
+          <span className="text-amber-400 font-bold whitespace-nowrap">${discTotal.toLocaleString()}</span>
+          <span className="text-emerald-200/40 whitespace-nowrap">({discPct}%)</span>
         </div>
       </div>
 
@@ -403,7 +407,7 @@ export function SavingsSimulatorTab({
                 <cat.icon className="w-4 h-4 text-amber-400 flex-shrink-0" />
                 <span className="truncate">{cat.name}</span>
               </span>
-              <Badge color="amber" size="xs" className="flex-shrink-0">{cat.pct}%</Badge>
+              <Badge color="amber" size="xs" className="flex-shrink-0 whitespace-nowrap">{cat.pct}%</Badge>
             </div>
             <Metric className="mt-2 text-white">
               ${cat.amount.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}
@@ -420,7 +424,7 @@ export function SavingsSimulatorTab({
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-white/10">
           <div>
             <div className="flex items-center gap-2">
-              <Sliders className="w-5 h-5 text-lime-400" />
+              <Sliders className="w-5 h-5 text-lime-400 flex-shrink-0" />
               <Title>Interactive Savings Simulator: Drag sliders to model annual liquidity yield</Title>
             </div>
             <Subtitle>
@@ -428,22 +432,22 @@ export function SavingsSimulatorTab({
             </Subtitle>
           </div>
 
-          <Badge color="lime" size="md">
-            <Sparkles className="w-3.5 h-3.5" />
+          <Badge color="lime" size="md" className="whitespace-nowrap flex-shrink-0 self-start md:self-auto">
+            <Sparkles className="w-3.5 h-3.5 flex-shrink-0" />
             Live Simulation Active
           </Badge>
         </div>
 
         {/* 4 Interactive Sliders */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 mt-6">
           {/* Slider 1: Takeouts */}
           <div className="p-4 sm:p-5 rounded-2xl bg-white/5 border border-white/10 space-y-3">
-            <div className="flex items-center justify-between text-xs">
-              <span className="font-semibold text-slate-200 flex items-center gap-1.5">
-                <Bike className="w-4 h-4 text-amber-400" />
-                Takeout &amp; Delivery Optimization (More Home Cooking)
+            <div className="flex items-start justify-between gap-2 text-xs">
+              <span className="font-semibold text-slate-200 flex items-center gap-1.5 min-w-0">
+                <Bike className="w-4 h-4 text-amber-400 flex-shrink-0" />
+                <span>Takeout &amp; Delivery Optimization (More Home Cooking)</span>
               </span>
-              <span className="font-mono text-lime-400 font-bold">
+              <span className="font-mono text-lime-400 font-bold whitespace-nowrap flex-shrink-0 tabular-nums">
                 -${takeoutSavingMo.toFixed(0)}/mo
               </span>
             </div>
@@ -456,21 +460,21 @@ export function SavingsSimulatorTab({
               onChange={(e) => setTakeoutCut(Number(e.target.value))}
               className="w-full accent-amber-400 cursor-pointer h-1.5 bg-white/10 rounded-lg"
             />
-            <div className="flex justify-between text-[11px] text-emerald-200/60 font-mono">
-              <span>Reduce {takeoutCut}%</span>
-              <span>Baseline: ${monthlyTakeout.toFixed(0)}/mo</span>
-              <span className="text-lime-400 font-semibold">Save ${(takeoutSavingMo * 12).toFixed(0)}/yr</span>
+            <div className="flex flex-wrap justify-between gap-x-3 gap-y-1 text-[11px] text-emerald-200/60 font-mono">
+              <span className="whitespace-nowrap">Reduce {takeoutCut}%</span>
+              <span className="whitespace-nowrap">Baseline: ${monthlyTakeout.toFixed(0)}/mo</span>
+              <span className="text-lime-400 font-semibold whitespace-nowrap">Save ${(takeoutSavingMo * 12).toFixed(0)}/yr</span>
             </div>
           </div>
 
           {/* Slider 2: Private Rides */}
           <div className="p-4 sm:p-5 rounded-2xl bg-white/5 border border-white/10 space-y-3">
-            <div className="flex items-center justify-between text-xs">
-              <span className="font-semibold text-slate-200 flex items-center gap-1.5">
-                <Car className="w-4 h-4 text-emerald-400" />
-                Private Rides (Lyft/Uber to Public Transit Conversion)
+            <div className="flex items-start justify-between gap-2 text-xs">
+              <span className="font-semibold text-slate-200 flex items-center gap-1.5 min-w-0">
+                <Car className="w-4 h-4 text-emerald-400 flex-shrink-0" />
+                <span>Private Rides (Lyft/Uber to Public Transit Conversion)</span>
               </span>
-              <span className="font-mono text-lime-400 font-bold">
+              <span className="font-mono text-lime-400 font-bold whitespace-nowrap flex-shrink-0 tabular-nums">
                 -${rideSavingMo.toFixed(0)}/mo
               </span>
             </div>
@@ -483,21 +487,21 @@ export function SavingsSimulatorTab({
               onChange={(e) => setRideCut(Number(e.target.value))}
               className="w-full accent-emerald-400 cursor-pointer h-1.5 bg-white/10 rounded-lg"
             />
-            <div className="flex justify-between text-[11px] text-emerald-200/60 font-mono">
-              <span>Reduce {rideCut}%</span>
-              <span>Baseline: ${monthlyPrivateRide.toFixed(0)}/mo</span>
-              <span className="text-lime-400 font-semibold">Save ${(rideSavingMo * 12).toFixed(0)}/yr</span>
+            <div className="flex flex-wrap justify-between gap-x-3 gap-y-1 text-[11px] text-emerald-200/60 font-mono">
+              <span className="whitespace-nowrap">Reduce {rideCut}%</span>
+              <span className="whitespace-nowrap">Baseline: ${monthlyPrivateRide.toFixed(0)}/mo</span>
+              <span className="text-lime-400 font-semibold whitespace-nowrap">Save ${(rideSavingMo * 12).toFixed(0)}/yr</span>
             </div>
           </div>
 
           {/* Slider 3: Fashion & Looks */}
           <div className="p-4 sm:p-5 rounded-2xl bg-white/5 border border-white/10 space-y-3">
-            <div className="flex items-center justify-between text-xs">
-              <span className="font-semibold text-slate-200 flex items-center gap-1.5">
-                <ShoppingBag className="w-4 h-4 text-rose-400" />
-                Runway Fashion &amp; Retail Budget Cap
+            <div className="flex items-start justify-between gap-2 text-xs">
+              <span className="font-semibold text-slate-200 flex items-center gap-1.5 min-w-0">
+                <ShoppingBag className="w-4 h-4 text-rose-400 flex-shrink-0" />
+                <span>Runway Fashion &amp; Retail Budget Cap</span>
               </span>
-              <span className="font-mono text-lime-400 font-bold">
+              <span className="font-mono text-lime-400 font-bold whitespace-nowrap flex-shrink-0 tabular-nums">
                 -${shoppingSavingMo.toFixed(0)}/mo
               </span>
             </div>
@@ -510,21 +514,21 @@ export function SavingsSimulatorTab({
               onChange={(e) => setShoppingCut(Number(e.target.value))}
               className="w-full accent-rose-400 cursor-pointer h-1.5 bg-white/10 rounded-lg"
             />
-            <div className="flex justify-between text-[11px] text-emerald-200/60 font-mono">
-              <span>Reduce {shoppingCut}%</span>
-              <span>Baseline: ${monthlyShoppingLooks.toFixed(0)}/mo</span>
-              <span className="text-lime-400 font-semibold">Save ${(shoppingSavingMo * 12).toFixed(0)}/yr</span>
+            <div className="flex flex-wrap justify-between gap-x-3 gap-y-1 text-[11px] text-emerald-200/60 font-mono">
+              <span className="whitespace-nowrap">Reduce {shoppingCut}%</span>
+              <span className="whitespace-nowrap">Baseline: ${monthlyShoppingLooks.toFixed(0)}/mo</span>
+              <span className="text-lime-400 font-semibold whitespace-nowrap">Save ${(shoppingSavingMo * 12).toFixed(0)}/yr</span>
             </div>
           </div>
 
           {/* Slider 4: Vacations */}
           <div className="p-4 sm:p-5 rounded-2xl bg-white/5 border border-white/10 space-y-3">
-            <div className="flex items-center justify-between text-xs">
-              <span className="font-semibold text-slate-200 flex items-center gap-1.5">
-                <Plane className="w-4 h-4 text-lime-400" />
-                Vacation Early-Bird Booking &amp; Travel Optimization
+            <div className="flex items-start justify-between gap-2 text-xs">
+              <span className="font-semibold text-slate-200 flex items-center gap-1.5 min-w-0">
+                <Plane className="w-4 h-4 text-lime-400 flex-shrink-0" />
+                <span>Vacation Early-Bird Booking &amp; Travel Optimization</span>
               </span>
-              <span className="font-mono text-lime-400 font-bold">
+              <span className="font-mono text-lime-400 font-bold whitespace-nowrap flex-shrink-0 tabular-nums">
                 -${vacationSavingMo.toFixed(0)}/mo
               </span>
             </div>
@@ -537,22 +541,22 @@ export function SavingsSimulatorTab({
               onChange={(e) => setVacationCut(Number(e.target.value))}
               className="w-full accent-lime-400 cursor-pointer h-1.5 bg-white/10 rounded-lg"
             />
-            <div className="flex justify-between text-[11px] text-emerald-200/60 font-mono">
-              <span>Optimize {vacationCut}%</span>
-              <span>Baseline: ${monthlyVacation.toFixed(0)}/mo</span>
-              <span className="text-lime-400 font-semibold">Save ${(vacationSavingMo * 12).toFixed(0)}/yr</span>
+            <div className="flex flex-wrap justify-between gap-x-3 gap-y-1 text-[11px] text-emerald-200/60 font-mono">
+              <span className="whitespace-nowrap">Optimize {vacationCut}%</span>
+              <span className="whitespace-nowrap">Baseline: ${monthlyVacation.toFixed(0)}/mo</span>
+              <span className="text-lime-400 font-semibold whitespace-nowrap">Save ${(vacationSavingMo * 12).toFixed(0)}/yr</span>
             </div>
           </div>
         </div>
 
         {/* Big Savings Result Card + Wave 3: What This Turns Into (1Y/5Y/10Y) */}
-        <div className="mt-6 p-6 rounded-2xl bg-[#08120A]/90 border border-lime-400/30 relative overflow-hidden space-y-6 shadow-2xl">
+        <div className="mt-6 p-4 sm:p-6 rounded-2xl bg-[#08120A]/90 border border-lime-400/30 relative overflow-hidden space-y-5 sm:space-y-6 shadow-2xl">
           <TopographicOverlay className="opacity-15" />
-          <div className="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+          <div className="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-5">
             <div>
-              <div className="flex items-center gap-2">
-                <Award className="w-5 h-5 text-lime-400" />
-                <span className="text-xs font-semibold uppercase tracking-wider text-lime-400 font-mono">
+              <div className="flex flex-wrap items-center gap-2">
+                <Award className="w-5 h-5 text-lime-400 flex-shrink-0" />
+                <span className="text-xs font-semibold uppercase tracking-wider text-lime-400 font-mono whitespace-nowrap">
                   What This Turns Into
                 </span>
                 <ScopeBadge scope="FILTERED PERIOD" />
@@ -577,22 +581,22 @@ export function SavingsSimulatorTab({
                 hourlyRate,
               });
               return (
-                <div className="grid grid-cols-3 gap-3 w-full md:w-auto">
-                  <div className="p-3 rounded-xl bg-white/5 border border-white/10">
-                    <div className="text-[10px] font-mono uppercase text-emerald-200/60">1 Year</div>
-                    <div className="text-base font-bold font-mono text-white mt-0.5">
+                <div className="grid grid-cols-3 gap-2 sm:gap-3 w-full md:w-auto">
+                  <div className="p-2.5 sm:p-3 rounded-xl bg-white/5 border border-white/10 min-w-0">
+                    <div className="text-[10px] font-mono uppercase text-emerald-200/60 whitespace-nowrap">1 Year</div>
+                    <div className="text-sm sm:text-base font-bold font-mono text-white mt-0.5 tabular-nums whitespace-nowrap">
                       ${proj.year1.toLocaleString('en-US', { maximumFractionDigits: 0 })}
                     </div>
                   </div>
-                  <div className="p-3 rounded-xl bg-white/5 border border-white/10">
-                    <div className="text-[10px] font-mono uppercase text-emerald-200/60">5 Years</div>
-                    <div className="text-base font-bold font-mono text-emerald-300 mt-0.5">
+                  <div className="p-2.5 sm:p-3 rounded-xl bg-white/5 border border-white/10 min-w-0">
+                    <div className="text-[10px] font-mono uppercase text-emerald-200/60 whitespace-nowrap">5 Years</div>
+                    <div className="text-sm sm:text-base font-bold font-mono text-emerald-300 mt-0.5 tabular-nums whitespace-nowrap">
                       ${proj.year5.toLocaleString('en-US', { maximumFractionDigits: 0 })}
                     </div>
                   </div>
-                  <div className="p-3 rounded-xl bg-lime-400/10 border border-lime-400/30">
-                    <div className="text-[10px] font-mono uppercase text-lime-300">10 Years</div>
-                    <div className="text-base font-bold font-mono text-lime-400 mt-0.5">
+                  <div className="p-2.5 sm:p-3 rounded-xl bg-lime-400/10 border border-lime-400/30 min-w-0">
+                    <div className="text-[10px] font-mono uppercase text-lime-300 whitespace-nowrap">10 Years</div>
+                    <div className="text-sm sm:text-base font-bold font-mono text-lime-400 mt-0.5 tabular-nums whitespace-nowrap">
                       ${proj.year10.toLocaleString('en-US', { maximumFractionDigits: 0 })}
                     </div>
                   </div>
@@ -608,21 +612,23 @@ export function SavingsSimulatorTab({
             });
             return (
               <div className="relative z-10 space-y-4">
-                <div className="flex flex-wrap items-center justify-between gap-3 text-xs font-mono">
-                  <span className="text-emerald-200/75">
-                    Assumed annual return: <strong className="text-lime-400">{annualReturnPct}%</strong>
-                  </span>
-                  <input
-                    type="range"
-                    min="0"
-                    max="10"
-                    step="1"
-                    value={annualReturnPct}
-                    onChange={(e) => setAnnualReturnPct(Number(e.target.value))}
-                    className="w-40 accent-lime-400 cursor-pointer"
-                  />
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs font-mono">
+                  <div className="flex items-center justify-between sm:justify-start gap-3">
+                    <span className="text-emerald-200/75 whitespace-nowrap">
+                      Assumed annual return: <strong className="text-lime-400">{annualReturnPct}%</strong>
+                    </span>
+                    <input
+                      type="range"
+                      min="0"
+                      max="10"
+                      step="1"
+                      value={annualReturnPct}
+                      onChange={(e) => setAnnualReturnPct(Number(e.target.value))}
+                      className="w-28 sm:w-40 accent-lime-400 cursor-pointer"
+                    />
+                  </div>
                   {proj.hoursOfLifeSavedPerYear !== null && (
-                    <span className="px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 text-lime-300">
+                    <span className="px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 text-lime-300 whitespace-nowrap self-start sm:self-auto">
                       ~{proj.hoursOfLifeSavedPerYear} hours of life reclaimed / yr
                     </span>
                   )}
@@ -637,9 +643,9 @@ export function SavingsSimulatorTab({
                   height={180}
                 />
 
-                <div className="flex flex-wrap gap-2 text-[11px] font-mono">
+                <div className="flex items-center flex-nowrap overflow-x-auto no-scrollbar sm:flex-wrap gap-2 text-[11px] font-mono py-0.5">
                   {proj.milestones.map((ms) => (
-                    <span key={ms.target} className="px-2.5 py-1 rounded-full bg-white/5 border border-white/10 text-emerald-100">
+                    <span key={ms.target} className="px-2.5 py-1 rounded-full bg-white/5 border border-white/10 text-emerald-100 whitespace-nowrap flex-shrink-0">
                       ${(ms.target / 1000).toFixed(0)}k: {ms.years !== null ? `~${ms.years} yrs` : '—'}
                     </span>
                   ))}
@@ -653,12 +659,12 @@ export function SavingsSimulatorTab({
 
       {/* Discretionary High-Ticket Examples Table */}
       <Card showContour={true}>
-        <div className="flex items-center justify-between pb-3 border-b border-white/10">
-          <div>
+        <div className="flex items-start sm:items-center justify-between gap-2 pb-3 border-b border-white/10">
+          <div className="min-w-0">
             <Title>Discretionary Spend Audit &amp; Optimization Candidates</Title>
             <Subtitle>Representative high-elasticity outlays serving as primary optimization vectors</Subtitle>
           </div>
-          <Badge color="amber">Top 8 Elastic Spends</Badge>
+          <Badge color="amber" className="whitespace-nowrap flex-shrink-0">Top 8 Elastic Spends</Badge>
         </div>
 
         <div className="mt-4 overflow-x-auto no-scrollbar">

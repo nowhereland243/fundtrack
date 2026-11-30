@@ -127,19 +127,19 @@ export function FilterBar({
   const hasPrevYearData = sortedMonths.some((m) => m.startsWith(`${prevYear}-`));
 
   return (
-    <div className="w-full bg-[#0D1A10]/95 border border-white/10 rounded-[28px] sm:rounded-[32px] p-5 sm:p-7 shadow-2xl backdrop-blur-xl space-y-5">
+    <div className="w-full bg-[#0D1A10]/95 border border-white/10 rounded-[24px] sm:rounded-[32px] p-4 sm:p-6 shadow-2xl backdrop-blur-xl space-y-3.5 sm:space-y-5">
       {/* Top Row: Presets, Month Pills and Outlier Control */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        {/* Left: Quick Date Presets & Custom Trigger */}
-        <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
-          <div className="flex items-center gap-2 text-xs text-emerald-200/60 font-mono uppercase tracking-[0.14em] mr-1">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-4">
+        {/* Left: Quick Date Presets & Custom Trigger (single-row horizontal rail on mobile) */}
+        <div className="flex items-center flex-nowrap overflow-x-auto no-scrollbar gap-2 sm:gap-2.5 lg:flex-wrap py-0.5 -mx-1 px-1">
+          <div className="flex items-center gap-1.5 text-xs text-emerald-200/60 font-mono uppercase tracking-[0.14em] mr-0.5 flex-shrink-0 whitespace-nowrap">
             <SlidersHorizontal className="w-3.5 h-3.5 text-lime-400" />
             <span>Horizon:</span>
           </div>
 
           <button
             onClick={() => setPreset('all')}
-            className={`px-4 py-2 rounded-xl text-xs font-medium tracking-tight transition-all cursor-pointer ${
+            className={`px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs font-medium tracking-tight transition-all cursor-pointer flex-shrink-0 whitespace-nowrap ${
               isAll
                 ? 'bg-lime-400 text-neutral-950 font-bold shadow-md shadow-lime-400/20'
                 : 'bg-white/5 border border-white/10 text-emerald-100/70 hover:bg-white/10 hover:text-white'
@@ -150,7 +150,7 @@ export function FilterBar({
 
           <button
             onClick={() => setPreset('last_3m')}
-            className={`px-4 py-2 rounded-xl text-xs font-medium tracking-tight transition-all cursor-pointer ${
+            className={`px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs font-medium tracking-tight transition-all cursor-pointer flex-shrink-0 whitespace-nowrap ${
               isPreset && dateFilter.preset === 'last_3m'
                 ? 'bg-lime-400 text-neutral-950 font-bold shadow-md shadow-lime-400/20'
                 : 'bg-white/5 border border-white/10 text-emerald-100/70 hover:bg-white/10 hover:text-white'
@@ -161,7 +161,7 @@ export function FilterBar({
 
           <button
             onClick={() => setPreset('last_6m')}
-            className={`px-4 py-2 rounded-xl text-xs font-medium tracking-tight transition-all cursor-pointer ${
+            className={`px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs font-medium tracking-tight transition-all cursor-pointer flex-shrink-0 whitespace-nowrap ${
               isPreset && dateFilter.preset === 'last_6m'
                 ? 'bg-lime-400 text-neutral-950 font-bold shadow-md shadow-lime-400/20'
                 : 'bg-white/5 border border-white/10 text-emerald-100/70 hover:bg-white/10 hover:text-white'
@@ -172,7 +172,7 @@ export function FilterBar({
 
           <button
             onClick={() => setPreset('ytd')}
-            className={`px-4 py-2 rounded-xl text-xs font-medium tracking-tight transition-all cursor-pointer ${
+            className={`px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs font-medium tracking-tight transition-all cursor-pointer flex-shrink-0 whitespace-nowrap ${
               isPreset && (dateFilter.preset === 'ytd' || dateFilter.preset === '2026_ytd')
                 ? 'bg-lime-400 text-neutral-950 font-bold shadow-md shadow-lime-400/20'
                 : 'bg-white/5 border border-white/10 text-emerald-100/70 hover:bg-white/10 hover:text-white'
@@ -184,7 +184,7 @@ export function FilterBar({
           {hasPrevYearData && (
             <button
               onClick={() => setPreset('prev_year')}
-              className={`px-4 py-2 rounded-xl text-xs font-medium tracking-tight transition-all cursor-pointer ${
+              className={`px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs font-medium tracking-tight transition-all cursor-pointer flex-shrink-0 whitespace-nowrap ${
                 isPreset && (dateFilter.preset === 'prev_year' || dateFilter.preset === '2025_all')
                   ? 'bg-lime-400 text-neutral-950 font-bold shadow-md shadow-lime-400/20'
                   : 'bg-white/5 border border-white/10 text-emerald-100/70 hover:bg-white/10 hover:text-white'
@@ -196,31 +196,31 @@ export function FilterBar({
 
           <button
             onClick={() => setShowCustomRange(!showCustomRange)}
-            className={`px-4 py-2 rounded-xl text-xs font-medium tracking-tight flex items-center gap-1.5 transition-all cursor-pointer ${
+            className={`px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs font-medium tracking-tight flex items-center gap-1.5 transition-all cursor-pointer flex-shrink-0 whitespace-nowrap ${
               isRange || showCustomRange
                 ? 'bg-emerald-800 text-white border border-emerald-600'
                 : 'bg-white/5 border border-white/10 text-emerald-100/70 hover:bg-white/10 hover:text-white'
             }`}
           >
-            <CalendarRange className="w-3.5 h-3.5 text-lime-400" />
+            <CalendarRange className="w-3.5 h-3.5 text-lime-400 flex-shrink-0" />
             <span>Custom</span>
           </button>
         </div>
 
         {/* Right: Outlier Management Button */}
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2.5 flex-shrink-0">
           <button
             onClick={onOpenOutlierModal}
-            className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-lime-400/10 border border-lime-400/30 text-lime-400 hover:bg-lime-400/20 transition-all text-xs font-medium tracking-tight cursor-pointer shadow-sm"
+            className="flex items-center gap-2 px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-xl bg-lime-400/10 border border-lime-400/30 text-lime-400 hover:bg-lime-400/20 transition-all text-xs font-medium tracking-tight cursor-pointer shadow-sm whitespace-nowrap flex-shrink-0"
           >
-            <SlidersHorizontal className="w-3.5 h-3.5" />
+            <SlidersHorizontal className="w-3.5 h-3.5 flex-shrink-0" />
             <span>Outlier Forensics</span>
             {outlierStats.excludedCount > 0 ? (
-              <span className="px-2 py-0.5 rounded-full bg-rose-500 text-white text-[10px] font-bold">
+              <span className="px-2 py-0.5 rounded-full bg-rose-500 text-white text-[10px] font-bold flex-shrink-0">
                 {outlierStats.excludedCount}
               </span>
             ) : (
-              <span className="px-2 py-0.5 rounded-full bg-lime-400/20 text-lime-300 text-[10px] font-mono">
+              <span className="px-2 py-0.5 rounded-full bg-lime-400/20 text-lime-300 text-[10px] font-mono flex-shrink-0">
                 {outlierStats.totalCandidates || 0}
               </span>
             )}
@@ -230,7 +230,7 @@ export function FilterBar({
             <button
               onClick={handleReset}
               title="Reset Horizon Filter"
-              className="p-2.5 rounded-xl bg-white/5 border border-white/10 text-emerald-300 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+              className="p-2 sm:p-2.5 rounded-xl bg-white/5 border border-white/10 text-emerald-300 hover:text-white hover:bg-white/10 transition-colors cursor-pointer flex-shrink-0"
             >
               <RotateCcw className="w-3.5 h-3.5" />
             </button>
@@ -266,7 +266,7 @@ export function FilterBar({
 
           <button
             type="submit"
-            className="px-4 py-1.5 rounded-xl bg-lime-400 hover:bg-lime-300 text-neutral-950 font-bold font-mono transition-colors shadow-sm"
+            className="px-4 py-1.5 rounded-xl bg-lime-400 hover:bg-lime-300 text-neutral-950 font-bold font-mono transition-colors shadow-sm whitespace-nowrap flex-shrink-0"
           >
             Apply Range Filter
           </button>
@@ -275,7 +275,7 @@ export function FilterBar({
 
       {/* Bottom Row: Month Pills (Horizontal Scrollable Strip) */}
       <div className="pt-2.5 border-t border-white/10 flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 select-none text-[11px]">
-        <span className="text-emerald-200/50 flex-shrink-0 text-[10px] mr-1 font-mono uppercase tracking-wider">
+        <span className="text-emerald-200/50 flex-shrink-0 text-[10px] mr-1 font-mono uppercase tracking-wider whitespace-nowrap">
           Stratum Month:
         </span>
 
@@ -287,7 +287,7 @@ export function FilterBar({
             <button
               key={m}
               onClick={() => handleSelectMonth(m)}
-              className={`px-2.5 py-1 rounded-lg font-mono flex-shrink-0 transition-all ${
+              className={`px-2.5 py-1 rounded-lg font-mono flex-shrink-0 whitespace-nowrap transition-all ${
                 isSelected
                   ? 'bg-lime-400 text-neutral-950 font-bold shadow-sm'
                   : 'bg-white/5 border border-white/5 text-emerald-100/60 hover:text-white hover:bg-white/10'

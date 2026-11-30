@@ -137,7 +137,7 @@ export function MonthlyPeaksTab({
               onOpenReceipts={onNavigateToTab ? () => onNavigateToTab('receipts') : undefined}
             />
 
-            <Card showContour={false} className="p-5 sm:p-6 flex flex-col justify-between">
+            <Card showContour={false} className="p-4 sm:p-6 flex flex-col justify-between">
               <div>
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div>
@@ -148,27 +148,27 @@ export function MonthlyPeaksTab({
                       Side-by-side cohort totals &amp; biggest MoM category shifts
                     </p>
                   </div>
-                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider bg-white/10 text-emerald-200 border border-white/15">
+                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider bg-white/10 text-emerald-200 border border-white/15 whitespace-nowrap flex-shrink-0">
                     MONTHLY PEAKS
                   </span>
                 </div>
 
                 {recent3.length > 0 && (
-                  <div className="mt-4 grid grid-cols-3 gap-3">
+                  <div className="mt-4 grid grid-cols-3 gap-2 sm:gap-3">
                     {recent3.map((m, i) => {
                       const isLatest = i === recent3.length - 1;
                       return (
                         <div
                           key={m.month}
-                          className={`p-3 rounded-2xl border ${
+                          className={`p-2.5 sm:p-3 rounded-2xl border min-w-0 ${
                             isLatest
                               ? 'bg-sky-400/10 border-sky-400/35'
                               : 'bg-white/[0.04] border-white/10'
                           }`}
                         >
-                          <div className="text-[11px] font-mono text-emerald-200/70">{m.month}</div>
+                          <div className="text-[10px] sm:text-[11px] font-mono text-emerald-200/70 whitespace-nowrap">{m.month}</div>
                           <div
-                            className={`text-lg sm:text-xl font-black font-mono mt-0.5 ${
+                            className={`text-sm sm:text-xl font-black font-mono mt-0.5 tabular-nums whitespace-nowrap ${
                               isLatest ? 'text-sky-400' : 'text-white'
                             }`}
                           >
@@ -187,13 +187,13 @@ export function MonthlyPeaksTab({
                       return (
                         <div
                           key={d.category}
-                          className="px-3.5 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 flex items-center justify-between text-xs"
+                          className="px-3 sm:px-3.5 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 flex items-center justify-between gap-2 text-xs"
                         >
-                          <span className="text-emerald-100 font-medium truncate pr-2">
+                          <span className="text-emerald-100 font-medium truncate pr-1 min-w-0">
                             {d.category} (MoM Delta)
                           </span>
                           <span
-                            className={`font-mono font-bold flex-shrink-0 ${
+                            className={`font-mono font-bold flex-shrink-0 whitespace-nowrap tabular-nums ${
                               up ? 'text-amber-300' : 'text-emerald-300'
                             }`}
                           >
@@ -210,9 +210,9 @@ export function MonthlyPeaksTab({
                 <button
                   type="button"
                   onClick={() => setViewMode(viewMode === 'compare' ? 'single' : 'compare')}
-                  className="inline-flex items-center gap-1.5 text-xs font-mono text-lime-400 hover:underline cursor-pointer"
+                  className="inline-flex items-center gap-1.5 text-xs font-mono text-lime-400 hover:underline cursor-pointer whitespace-nowrap"
                 >
-                  <GitCompare className="w-3.5 h-3.5" />
+                  <GitCompare className="w-3.5 h-3.5 flex-shrink-0" />
                   <span>
                     {viewMode === 'compare' ? 'Back to Single Month Drilldown' : 'Open Full 2–3M Side-by-Side Matrix'}
                   </span>
@@ -226,7 +226,7 @@ export function MonthlyPeaksTab({
       {/* Top View Mode Switcher */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2.5">
             <h2 className="text-xl sm:text-2xl font-bold text-white tracking-tight">
               Cashflow &amp; Monthly Peaks
             </h2>
@@ -237,28 +237,28 @@ export function MonthlyPeaksTab({
           </p>
         </div>
 
-        {/* View Mode Toggle */}
-        <div className="flex items-center rounded-xl bg-[#08120A] p-1 border border-white/10 text-xs">
+        {/* View Mode Toggle (single-row swipeable on mobile) */}
+        <div className="flex items-center flex-nowrap overflow-x-auto no-scrollbar max-w-full rounded-xl bg-[#08120A] p-1 border border-white/10 text-xs self-start sm:self-auto">
           <button
             onClick={() => setViewMode('single')}
-            className={`px-3 py-1.5 rounded-lg font-medium transition-colors flex items-center gap-1.5 ${
+            className={`px-3 py-1.5 rounded-lg font-medium transition-colors flex items-center gap-1.5 whitespace-nowrap flex-shrink-0 ${
               viewMode === 'single'
                 ? 'bg-lime-400 text-neutral-950 font-bold shadow-md'
                 : 'text-emerald-200/70 hover:text-white'
             }`}
           >
-            <Search className="w-3.5 h-3.5" />
+            <Search className="w-3.5 h-3.5 flex-shrink-0" />
             <span>Single Month Drilldown</span>
           </button>
           <button
             onClick={() => setViewMode('compare')}
-            className={`px-3 py-1.5 rounded-lg font-medium transition-colors flex items-center gap-1.5 ${
+            className={`px-3 py-1.5 rounded-lg font-medium transition-colors flex items-center gap-1.5 whitespace-nowrap flex-shrink-0 ${
               viewMode === 'compare'
                 ? 'bg-lime-400 text-neutral-950 font-bold shadow-md'
                 : 'text-emerald-200/70 hover:text-white'
             }`}
           >
-            <GitCompare className="w-3.5 h-3.5" />
+            <GitCompare className="w-3.5 h-3.5 flex-shrink-0" />
             <span>Multi-Month Comparison (2~3M)</span>
           </button>
         </div>
@@ -276,8 +276,8 @@ export function MonthlyPeaksTab({
         <>
           {/* Monthly Trend Area Chart */}
           <Card showContour={true} decoration="top" decorationColor="lime">
-            <div className="flex items-center justify-between pb-3 border-b border-white/10">
-              <div>
+            <div className="flex flex-wrap items-start sm:items-center justify-between gap-2 pb-3 border-b border-white/10">
+              <div className="min-w-0">
                 <Title>
                   <TrendingUp className="w-5 h-5 text-lime-400 inline mr-1" />
                   {months.length > 1
@@ -290,7 +290,7 @@ export function MonthlyPeaksTab({
                     : `Continuous day-by-day velocity in ${months[0]?.month}. Daily peaks reflect highest outlays.`}
                 </Subtitle>
               </div>
-              <Badge color="lime">Monthly Baseline: ${avgMonthly.toFixed(0)}</Badge>
+              <Badge color="lime" className="whitespace-nowrap flex-shrink-0">Monthly Baseline: ${avgMonthly.toFixed(0)}</Badge>
             </div>
 
             <div className="mt-4">
@@ -330,14 +330,14 @@ export function MonthlyPeaksTab({
                   >
                     <TopographicOverlay className="opacity-15" />
                     <div className="relative z-10">
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-2">
-                          <Calendar className="w-4 h-4 text-emerald-300" />
-                          <span className="font-mono font-bold text-base text-white">
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-2 min-w-0">
+                          <Calendar className="w-4 h-4 text-emerald-300 flex-shrink-0" />
+                          <span className="font-mono font-bold text-base text-white whitespace-nowrap">
                             {p.month}
                           </span>
                         </div>
-                        <span className="text-[11px] font-mono font-semibold px-2.5 py-0.5 rounded-full bg-amber-400/10 text-amber-300 border border-amber-400/30">
+                        <span className="text-[11px] font-mono font-semibold px-2.5 py-0.5 rounded-full bg-amber-400/10 text-amber-300 border border-amber-400/30 whitespace-nowrap flex-shrink-0">
                           {p.deltaPct} Above Baseline
                         </span>
                       </div>
@@ -349,11 +349,11 @@ export function MonthlyPeaksTab({
                         <p className="text-xs text-emerald-100/90 font-medium mt-1 leading-snug">{p.headline}</p>
                       </div>
 
-                      <div className="flex flex-wrap gap-1.5 mt-3.5">
+                      <div className="flex items-center flex-nowrap overflow-x-auto no-scrollbar gap-1.5 mt-3.5 sm:flex-wrap">
                         {p.tags.map((t) => (
                           <span
                             key={t}
-                            className="text-[10px] font-mono px-2 py-0.5 rounded-md bg-white/5 text-emerald-200/80 border border-white/10"
+                            className="text-[10px] font-mono px-2 py-0.5 rounded-md bg-white/5 text-emerald-200/80 border border-white/10 whitespace-nowrap flex-shrink-0"
                           >
                             {t}
                           </span>
@@ -388,9 +388,9 @@ export function MonthlyPeaksTab({
           <Card showContour={true} className="border-white/10">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-white/10">
               <div>
-                <div className="flex items-center gap-2">
-                  <span className="text-lg font-bold text-white font-mono">{activeMonth}</span>
-                  <Badge color="lime">Single Month Drilldown</Badge>
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-lg font-bold text-white font-mono whitespace-nowrap">{activeMonth}</span>
+                  <Badge color="lime" className="whitespace-nowrap flex-shrink-0">Single Month Drilldown</Badge>
                 </div>
                 <p className="text-xs text-emerald-200/70 mt-1">
                   Total of {currentMonthData.txCount || 0} transactions recorded this month with detailed category and transaction breakdown:

@@ -129,10 +129,10 @@ export function FoodDeepDiveTab({ data, spendingRhythm, littleTaps }) {
           </p>
         </div>
 
-        <div className="flex items-center gap-2 bg-white/5 border border-white/10 px-3.5 py-2 rounded-xl text-xs flex-shrink-0 self-start md:self-auto">
-          <span className="text-emerald-200/60 font-mono">Home Cooking Health Index:</span>
-          <span className="font-mono font-bold text-lime-400 text-sm">
-            {homeCookRatio}% Exceptional Score
+        <div className="flex items-center gap-2 bg-white/5 border border-white/10 px-3.5 py-2 rounded-xl text-xs flex-shrink-0 self-start md:self-auto max-w-full">
+          <span className="text-emerald-200/60 font-mono truncate">Home Cooking Index:</span>
+          <span className="font-mono font-bold text-lime-400 text-sm whitespace-nowrap flex-shrink-0">
+            {homeCookRatio}% Exceptional
           </span>
         </div>
       </div>
@@ -143,7 +143,7 @@ export function FoodDeepDiveTab({ data, spendingRhythm, littleTaps }) {
         <Card decoration="top" decorationColor="emerald" showContour={true} className="p-5 sm:p-6 lg:p-6 xl:p-7">
           <div className="flex items-center justify-between gap-2 min-w-0">
             <span className="text-xs font-semibold font-sans tracking-tight text-white truncate">Groceries</span>
-            <Badge color="emerald" size="xs" className="flex-shrink-0">Home · {groceriesPct}%</Badge>
+            <Badge color="emerald" size="xs" className="flex-shrink-0 whitespace-nowrap">Home · {groceriesPct}%</Badge>
           </div>
           <Metric className="mt-2 text-white">
             ${groceriesAmount.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}
@@ -160,7 +160,7 @@ export function FoodDeepDiveTab({ data, spendingRhythm, littleTaps }) {
         <Card decoration="top" decorationColor="amber" showContour={true} className="p-5 sm:p-6 lg:p-6 xl:p-7">
           <div className="flex items-center justify-between gap-2 min-w-0">
             <span className="text-xs font-semibold font-sans tracking-tight text-white truncate">Takeouts &amp; Delivery</span>
-            <Badge color="amber" size="xs" className="flex-shrink-0">Takeouts · {takeoutsPct}%</Badge>
+            <Badge color="amber" size="xs" className="flex-shrink-0 whitespace-nowrap">Takeouts · {takeoutsPct}%</Badge>
           </div>
           <Metric className="mt-2 text-white">
             ${takeoutsAmount.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}
@@ -177,7 +177,7 @@ export function FoodDeepDiveTab({ data, spendingRhythm, littleTaps }) {
         <Card decoration="top" decorationColor="rose" showContour={true} className="p-5 sm:p-6 lg:p-6 xl:p-7">
           <div className="flex items-center justify-between gap-2 min-w-0">
             <span className="text-xs font-semibold font-sans tracking-tight text-white truncate">Dining Out (Bistros)</span>
-            <Badge color="rose" size="xs" className="flex-shrink-0">Bistros · {diningPct}%</Badge>
+            <Badge color="rose" size="xs" className="flex-shrink-0 whitespace-nowrap">Bistros · {diningPct}%</Badge>
           </div>
           <Metric className="mt-2 text-white">
             ${diningAmount.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}
@@ -194,7 +194,7 @@ export function FoodDeepDiveTab({ data, spendingRhythm, littleTaps }) {
         <Card decoration="top" decorationColor="lime" showContour={true} className="p-5 sm:p-6 lg:p-6 xl:p-7">
           <div className="flex items-center justify-between gap-2 min-w-0">
             <span className="text-xs font-semibold font-sans tracking-tight text-white truncate">Store-Bought Food</span>
-            <Badge color="lime" size="xs" className="flex-shrink-0">Artisan · {storeBoughtPct}%</Badge>
+            <Badge color="lime" size="xs" className="flex-shrink-0 whitespace-nowrap">Artisan · {storeBoughtPct}%</Badge>
           </div>
           <Metric className="mt-2 text-white">
             ${storeBoughtAmount.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}
@@ -250,11 +250,11 @@ export function FoodDeepDiveTab({ data, spendingRhythm, littleTaps }) {
                 title={`Store-Bought: $${storeBoughtAmount.toLocaleString()}`}
               />
             </div>
-            <div className="flex justify-between text-[10px] text-emerald-200/50 font-mono">
-              <span>Groceries ${Math.round(groceriesAmount).toLocaleString()}</span>
-              <span>Takeouts ${Math.round(takeoutsAmount).toLocaleString()}</span>
-              <span>Dining ${Math.round(diningAmount).toLocaleString()}</span>
-              <span>Store-Bought ${Math.round(storeBoughtAmount).toLocaleString()}</span>
+            <div className="grid grid-cols-2 sm:flex sm:justify-between gap-1.5 text-[10px] text-emerald-200/50 font-mono">
+              <span className="whitespace-nowrap">Groceries ${Math.round(groceriesAmount).toLocaleString()}</span>
+              <span className="whitespace-nowrap">Takeouts ${Math.round(takeoutsAmount).toLocaleString()}</span>
+              <span className="whitespace-nowrap">Dining ${Math.round(diningAmount).toLocaleString()}</span>
+              <span className="whitespace-nowrap">Store-Bought ${Math.round(storeBoughtAmount).toLocaleString()}</span>
             </div>
           </div>
         </div>
@@ -264,12 +264,12 @@ export function FoodDeepDiveTab({ data, spendingRhythm, littleTaps }) {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Left: Donut Chart */}
         <Card showContour={true}>
-          <div className="flex items-center justify-between pb-3 border-b border-white/10">
-            <div>
+          <div className="flex items-start sm:items-center justify-between gap-2 pb-3 border-b border-white/10">
+            <div className="min-w-0">
               <Title>Food Expenditure Allocation</Title>
               <Subtitle>Proportion of the 4 culinary sub-categories</Subtitle>
             </div>
-            <Badge color="emerald">{months.length > 1 ? `${months.length} Months` : (months[0]?.month || 'Active Horizon')}</Badge>
+            <Badge color="emerald" className="whitespace-nowrap flex-shrink-0">{months.length > 1 ? `${months.length} Months` : (months[0]?.month || 'Active Horizon')}</Badge>
           </div>
           <div className="mt-4">
             <DonutChart
@@ -283,12 +283,12 @@ export function FoodDeepDiveTab({ data, spendingRhythm, littleTaps }) {
 
         {/* Right: Top Food Merchants BarList */}
         <Card showContour={true}>
-          <div className="flex items-center justify-between pb-3 border-b border-white/10">
-            <div>
+          <div className="flex items-start sm:items-center justify-between gap-2 pb-3 border-b border-white/10">
+            <div className="min-w-0">
               <Title>Top 10 Food &amp; Beverage Merchants</Title>
               <Subtitle>Ranking of supermarkets, delivery platforms &amp; bistros</Subtitle>
             </div>
-            <Badge color="lime">Merchant Ranking</Badge>
+            <Badge color="lime" className="whitespace-nowrap flex-shrink-0">Merchant Ranking</Badge>
           </div>
           <div className="mt-4">
             <BarList data={topFoodMerchants} color="emerald" showPercentage />

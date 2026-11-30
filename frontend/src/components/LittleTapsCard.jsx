@@ -11,7 +11,7 @@ export function LittleTapsCard({ littleTaps }) {
   const skip2PerWeekYr = Math.round((littleTaps.avgTap || 0) * 104);
 
   return (
-    <Card showContour={false} className="p-5 sm:p-6 flex flex-col justify-between">
+    <Card showContour={false} className="p-4 sm:p-6 flex flex-col justify-between">
       <div>
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div>
@@ -26,22 +26,22 @@ export function LittleTapsCard({ littleTaps }) {
         <IntentionBanner text="Tap-to-pay makes $8 feel invisible. Here’s what your quick buys actually add up to over a full year." />
 
         {/* 3 KPI Stats */}
-        <div className="mt-4 grid grid-cols-3 gap-3">
-          <div>
-            <div className="text-[11px] text-emerald-200/65">Monthly Avg</div>
-            <div className="text-xl sm:text-2xl font-black font-mono text-white mt-0.5 tabular-nums">
+        <div className="mt-4 grid grid-cols-3 gap-2 sm:gap-3">
+          <div className="min-w-0">
+            <div className="text-[10px] sm:text-[11px] text-emerald-200/65 truncate">Monthly Avg</div>
+            <div className="text-base sm:text-xl xl:text-2xl font-black font-mono text-white mt-0.5 tabular-nums whitespace-nowrap">
               ${Math.round(littleTaps.monthlyAvg || littleTaps.thisMonthTotal || 0).toLocaleString('en-US')}
             </div>
           </div>
-          <div>
-            <div className="text-[11px] text-emerald-200/65">Yearly Pace</div>
-            <div className="text-xl sm:text-2xl font-black font-mono text-sky-400 mt-0.5 tabular-nums">
+          <div className="min-w-0">
+            <div className="text-[10px] sm:text-[11px] text-emerald-200/65 truncate">Yearly Pace</div>
+            <div className="text-base sm:text-xl xl:text-2xl font-black font-mono text-sky-400 mt-0.5 tabular-nums whitespace-nowrap">
               ${Math.round(littleTaps.annualized || 0).toLocaleString('en-US')}/yr
             </div>
           </div>
-          <div>
-            <div className="text-[11px] text-emerald-200/65">Avg Tap</div>
-            <div className="text-xl sm:text-2xl font-black font-mono text-white mt-0.5 tabular-nums">
+          <div className="min-w-0">
+            <div className="text-[10px] sm:text-[11px] text-emerald-200/65 truncate">Avg Tap</div>
+            <div className="text-base sm:text-xl xl:text-2xl font-black font-mono text-white mt-0.5 tabular-nums whitespace-nowrap">
               ${(littleTaps.avgTap || 0).toFixed(2)}
             </div>
           </div>
@@ -53,12 +53,12 @@ export function LittleTapsCard({ littleTaps }) {
             ? clusters.map((c) => (
                 <div
                   key={c.label}
-                  className="px-3.5 py-2.5 rounded-xl bg-white/[0.03] border border-white/10 hover:border-white/20 transition-colors flex items-center justify-between gap-2 text-xs"
+                  className="px-3 sm:px-3.5 py-2.5 rounded-xl bg-white/[0.03] border border-white/10 hover:border-white/20 transition-colors flex items-center justify-between gap-2 text-[11px] sm:text-xs"
                 >
-                  <span className="text-emerald-100 font-medium truncate">
+                  <span className="text-emerald-100 font-medium truncate min-w-0">
                     {c.label} ({c.count} taps)
                   </span>
-                  <span className="font-mono font-bold text-white flex-shrink-0 tabular-nums">
+                  <span className="font-mono font-bold text-white flex-shrink-0 tabular-nums whitespace-nowrap">
                     ${Math.round(c.monthlyAvg).toLocaleString('en-US')}/mo &middot; ${Math.round(c.annualized).toLocaleString('en-US')}/yr
                   </span>
                 </div>
@@ -66,12 +66,12 @@ export function LittleTapsCard({ littleTaps }) {
             : topMerchants.slice(0, 3).map((m) => (
                 <div
                   key={m.payee}
-                  className="px-3.5 py-2.5 rounded-xl bg-white/[0.03] border border-white/10 hover:border-white/20 transition-colors flex items-center justify-between gap-2 text-xs"
+                  className="px-3 sm:px-3.5 py-2.5 rounded-xl bg-white/[0.03] border border-white/10 hover:border-white/20 transition-colors flex items-center justify-between gap-2 text-[11px] sm:text-xs"
                 >
-                  <span className="text-emerald-100 font-medium truncate">
+                  <span className="text-emerald-100 font-medium truncate min-w-0">
                     {m.payee} ({m.count} taps)
                   </span>
-                  <span className="font-mono font-bold text-white flex-shrink-0 tabular-nums">
+                  <span className="font-mono font-bold text-white flex-shrink-0 tabular-nums whitespace-nowrap">
                     ${Math.round(m.total).toLocaleString('en-US')} &middot; avg ${m.avg}
                   </span>
                 </div>
@@ -80,9 +80,9 @@ export function LittleTapsCard({ littleTaps }) {
       </div>
 
       {skip2PerWeekYr > 0 && (
-        <div className="mt-4 pt-3 border-t border-white/10 flex items-center justify-between text-[11px] font-mono text-emerald-200/70 tabular-nums">
+        <div className="mt-4 pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-1 text-[11px] font-mono text-emerald-200/70 tabular-nums">
           <span>Easy win: skip 2 average taps/week</span>
-          <strong className="text-lime-400">Frees ~${skip2PerWeekYr.toLocaleString('en-US')}/yr</strong>
+          <strong className="text-lime-400 whitespace-nowrap">Frees ~${skip2PerWeekYr.toLocaleString('en-US')}/yr</strong>
         </div>
       )}
     </Card>

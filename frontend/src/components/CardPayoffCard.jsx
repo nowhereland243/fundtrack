@@ -132,13 +132,13 @@ export function CardPayoffCard({
             Deterministic payoff order (highest APR first) &middot; factual utilization &amp; interest leak status
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 flex-shrink-0">
           <button
             type="button"
             onClick={() => setShowEditor((v) => !v)}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] font-mono text-lime-300 transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] font-mono text-lime-300 transition-colors cursor-pointer whitespace-nowrap flex-shrink-0"
           >
-            <Plus className="w-3 h-3" />
+            <Plus className="w-3 h-3 flex-shrink-0" />
             <span>{showEditor ? 'Hide Card Form' : 'Add / Edit Card APR'}</span>
           </button>
           <ScopeBadge scope="LIVE · TODAY" />
@@ -233,10 +233,10 @@ export function CardPayoffCard({
                 </div>
 
                 {/* Factual Interest Leak Status */}
-                <div className="pt-2.5 border-t border-white/10 flex items-center justify-between text-xs font-mono">
-                  <span className="text-emerald-200/65">Interest Leak (90d)</span>
+                <div className="pt-2.5 border-t border-white/10 flex items-center justify-between gap-2 text-xs font-mono">
+                  <span className="text-emerald-200/65 whitespace-nowrap">Interest Leak (90d)</span>
                   <span
-                    className={`font-bold tabular-nums ${
+                    className={`font-bold tabular-nums whitespace-nowrap ${
                       isChargingInterest ? 'text-[#E5B869]' : 'text-emerald-300'
                     }`}
                   >
@@ -247,9 +247,9 @@ export function CardPayoffCard({
                 </div>
 
                 {/* Factual On-Time Streak */}
-                <div className="flex items-center justify-between text-xs font-mono">
-                  <span className="text-emerald-200/65">On-Time Streak</span>
-                  <span className="font-bold text-white tabular-nums">
+                <div className="flex items-center justify-between gap-2 text-xs font-mono">
+                  <span className="text-emerald-200/65 whitespace-nowrap">On-Time Streak</span>
+                  <span className="font-bold text-white tabular-nums whitespace-nowrap">
                     {creditPulse.onTimeStreakMonths || 0} mos &middot; Zero late fees
                   </span>
                 </div>
@@ -307,10 +307,10 @@ export function CardPayoffCard({
                         : 'bg-[#08120A]/60 border-white/10 hover:border-white/20'
                     }`}
                   >
-                    <div className="space-y-1 min-w-0">
-                      <div className="flex flex-wrap items-center gap-2">
+                    <div className="space-y-1.5 min-w-0">
+                      <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
                         <span
-                          className={`px-2 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase ${
+                          className={`px-2 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase whitespace-nowrap flex-shrink-0 ${
                             isAttack
                               ? 'bg-emerald-400/20 text-emerald-300 border border-emerald-400/35'
                               : isShielded
@@ -323,7 +323,7 @@ export function CardPayoffCard({
                         <span className="text-xs font-bold text-white truncate">
                           {c.account} ({c.apr > 0 ? `${c.apr}% APR` : '0% Promo'})
                         </span>
-                        <span className="text-xs font-mono text-emerald-200/70 tabular-nums">
+                        <span className="text-xs font-mono text-emerald-200/70 tabular-nums whitespace-nowrap">
                           &middot; Balance ${Math.round(c.balance).toLocaleString('en-US')}
                         </span>
                       </div>
@@ -333,8 +333,8 @@ export function CardPayoffCard({
                         </div>
                       )}
                       {c.promoWarning && (
-                        <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#E5B869]/15 border border-[#E5B869]/40 text-[11px] font-mono text-[#E5B869] tabular-nums">
-                          <AlertTriangle className="w-3 h-3" />
+                        <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#E5B869]/15 border border-[#E5B869]/40 text-[11px] font-mono text-[#E5B869] tabular-nums whitespace-nowrap">
+                          <AlertTriangle className="w-3 h-3 flex-shrink-0" />
                           <span>0% promo ends in {Math.max(0, c.daysUntilPromoEnd)} days</span>
                         </div>
                       )}
