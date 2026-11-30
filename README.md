@@ -5,9 +5,9 @@
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/nowhereland243/fundtrack/badge)](https://scorecard.dev/viewer/?uri=github.com/nowhereland243/fundtrack)
 [![License: MIT](https://img.shields.io/badge/License-MIT-a3e635.svg)](LICENSE)
 
-**Local-First Private Financial Intelligence · 6-Page Story UI · Modern Design · GPT / Claude Finance Integration**
+**Claude & ChatGPT are brilliant financial advisors. Don't make them your database or your calculator.**
 
-FundTrack is an open-source, self-hostable personal spending analytics platform built for founders, engineers, and privacy-conscious households. It combines a pluggable zero-lock-in bank ingestion pipeline, config-driven categorization with optional Gemini AI enrichment, a calm 6-chapter modern dark React interface, and native AI connectors (`fundtrack-mcp` + 1-click redacted prompt exports) for Claude and ChatGPT.
+FundTrack is an open-source, local-first personal spending analytics platform built for founders, engineers, and privacy-conscious households. It unifies 1 to 100+ cards across Plaid, SimpleFIN, and offline CSV into a math-verified, zero-PII ledger, pairs a calm 6-chapter dark React UI with BYO-API merchant classification (Gemini / Claude / OpenAI), and plugs directly into **Claude** and **ChatGPT** via `fundtrack-mcp` (11 deterministic tools, built-in OAuth 2.1 + PKCE, and MCP Apps UI cards).
 
 ![FundTrack Pulse — Forest Emerald](docs/images/hero-pulse-forest.png)
 
@@ -136,31 +136,27 @@ Then open `http://localhost:8080` (or the port configured in `.env`).
 
 ## AI Finance Integration (Claude & ChatGPT)
 
-FundTrack is designed to work seamlessly with frontier AI assistants without exposing raw account numbers or sensitive personal details:
+Native **Claude Personal Finance** and **ChatGPT Finances** connect directly to Plaid for quick Q&A, but they rely on LLM arithmetic over raw streams, lack persistent multi-card exclusion rules, and require handing bank OAuth directly to AI providers. **FundTrack complements both**: Python handles deterministic math & privacy redaction, while Claude/ChatGPT handle reasoning and coaching.
 
-### 1. `Ask Claude / GPT` 1-Click Redacted Exporter
-Directly inside the FundTrack UI, click **Ask Claude / GPT** to generate a compact, zero-PII Markdown/JSON context pack scoped to your current filter selection. It includes:
-- Active period & card scope metadata
-- Outlier-excluded monthly spending baseline & category deltas
-- Maslow hierarchy allocation shares (`Survival`, `Safety`, `Lifestyle`, `Self-Actualization`)
-- Active recurring subscriptions & detected pricing creep
-- Top category spike drivers (without raw bank metadata or account IDs)
+| Capability | Native Claude / ChatGPT Finance | FundTrack + Claude / ChatGPT |
+| :--- | :--- | :--- |
+| **Bank Sources** | US Plaid only (24-mo cap on Claude) | **Plaid + SimpleFIN + Local CSV** (unlimited history, global) |
+| **Math & Totals** | LLM estimates from raw rows | **100% Deterministic Python** (zero LLM math hallucination) |
+| **Transfer & Pass-Through Hygiene** | Often miscounts card autopays/transfers | **6-layer rule pipeline** (`exclude_keywords`, `Life Moments`) |
+| **Privacy Boundary** | Raw bank feeds & last-4s sent to AI cloud | **`privacy_first` firewall** masks accounts, notes & addresses |
+| **Rule Persistence** | Ephemeral chat memory | **`confirmed_rules.json` write-back** updates dashboard + all chats |
 
-Paste the exported packet straight into Claude or ChatGPT for instant cashflow coaching, tax-deductible `Philanthropy` reviews, or subscription audits.
+### 1. `Ask Claude / GPT` Dual-Mode AI Bridge
+Directly inside the FundTrack UI, click **Ask Claude / GPT** to either:
+- **Instant Context Pack**: Copy a zero-PII Markdown/JSON prompt pack (`Cashflow Stress Test`, `Subscription & Leak Audit`, `Annual Tax & Philanthropy Review`, `Monthly Check-In`), or
+- **Live MCP Connector**: Generate ready-to-paste configs for **Claude Desktop (`stdio`)**, **Claude.ai Web (OAuth 2.1)**, and **ChatGPT Developer Mode (OAuth 2.1)**.
 
-### 2. `fundtrack-mcp` (FastMCP Server)
-Connect **Claude Desktop / Claude Code** (local `stdio` or Remote Streamable HTTP) and **ChatGPT MCP Connectors** directly to your live analytics engine via `mcp_server/`:
+### 2. `fundtrack-mcp` (11 Deterministic Tools + OAuth 2.1 + MCP Apps)
+Connect **Claude** and **ChatGPT** directly to your live analytics engine via `mcp_server/`:
 
-| MCP Tool | Purpose |
-| :--- | :--- |
-| `get_spending_baseline` | Returns monthly totals, outlier-excluded baselines, and category variance |
-| `get_maslow_and_persona` | Returns Maslow tier shares, identity pillar metrics, and savings headroom |
-| `get_subscriptions_and_leaks` | Lists recurring charges, annual run-rate, and flagged overlap/unused spend |
-| `reclassify_transaction` | Persists category overrides and triggers an instant analytics rebuild |
-
-**Two Explicit Privacy Modes**:
-- **`privacy_first` *(Default)***: Returns aggregated category totals, anonymized shares, and redacted summaries—raw merchant strings and transaction IDs are withheld.
-- **`forensic` *(Opt-In)***: Exposes individual merchant names and transaction-level records when you explicitly enable forensic drill-downs for tax prep or anomaly audits.
+- **11 Deterministic Tools**: `get_spending_baseline` (with date-range & `exclude_life_moments`), `get_maslow_and_persona`, `get_subscriptions_and_leaks`, `get_category_spikes`, `search_transactions`, `compare_periods`, `get_month_pace_and_rhythm`, `detect_price_hikes_and_overlaps`, `get_tax_and_deductible_summary`, `simulate_cashflow_stress_test`, and write-gated `reclassify_transaction`.
+- **Built-In Single-User OAuth 2.1 + PKCE + DCR**: Set `FUNDTRACK_MCP_PASSPHRASE` for persistent (`0o600` JSON) remote connections from Claude.ai Web & ChatGPT Developer Mode without external identity providers.
+- **MCP Prompts & Privacy Modes**: Includes 4 built-in prompt workflows; `privacy_first` *(Default)* masks accounts, strips notes, and redacts addresses; `forensic` *(Opt-In)* exposes full transaction rows locally. (Experimental MCP Apps UI widgets are opt-in via `FUNDTRACK_MCP_EXPERIMENTAL_UI=true`.)
 
 ---
 

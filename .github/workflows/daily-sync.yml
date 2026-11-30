@@ -36,7 +36,10 @@ jobs:
       FUNDTRACK_BASE_DIR: ${{ github.workspace }}/data
       FUNDTRACK_DATA_DIR: ${{ github.workspace }}/data/parsed_payloads
       FUNDTRACK_SORTER_DIR: ${{ github.workspace }}/data/sorter
+      FUNDTRACK_AI_PROVIDER: ${{ vars.FUNDTRACK_AI_PROVIDER || 'auto' }}
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
       CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
       CF_KV_NAMESPACE_ID: ${{ secrets.CF_KV_NAMESPACE_ID }}
       CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
@@ -80,12 +83,21 @@ jobs:
           fi
 
       - name: Run bank ingestion pipeline
-        run: python3 ingestion/sync_pipeline.py --base-dir "$FUNDTRACK_BASE_DIR"
+        env:
+          DRY_RUN: ${{ inputs.dry_run || false }}
+        run: |
+          if [ "$DRY_RUN" = "true" ]; then
+            python3 ingestion/sync_pipeline.py --base-dir "$FUNDTRACK_BASE_DIR" --dry-run
+          else
+            python3 ingestion/sync_pipeline.py --base-dir "$FUNDTRACK_BASE_DIR"
+          fi
 
       - name: Build spending ledger
+        if: ${{ inputs.dry_run != true }}
         run: python3 backend/build_spending_data.py
 
       - name: Generate analytics payload
+        if: ${{ inputs.dry_run != true }}
         run: python3 backend/generate_analytics_data.py
 
       - name: Push analytics_data.json to free cloud store

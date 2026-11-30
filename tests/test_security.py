@@ -374,7 +374,7 @@ class TestIngestionAndEtlSecurity(unittest.TestCase):
 
             def read(self):
                 return json.dumps(
-                    {"candidates": [{"content": {"parts": [{"text": '{"starbucks": "Store Bought Food"}'}]}}]}
+                    {"candidates": [{"content": {"parts": [{"text": '{"m_1": "Store Bought Food"}'}]}}]}
                 ).encode("utf-8")
 
         def fake_urlopen(req, timeout=20):

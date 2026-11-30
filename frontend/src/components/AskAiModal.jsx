@@ -11,6 +11,10 @@ import {
   TrendingDown,
   Repeat,
   Landmark,
+  CalendarCheck2,
+  Plug,
+  Terminal,
+  Globe,
 } from 'lucide-react';
 import TopographicOverlay from './TopographicOverlay';
 import { resolveCardTheme } from '../data/cardCatalog';
@@ -37,6 +41,27 @@ const PROMPT_PRESETS = [
     prompt:
       'Review my category breakdown and recurring spend below from a US tax & philanthropy planning perspective. Flag potentially deductible buckets (Philanthropy, AI + Tech / business software, Professional Services, Medical/HSA-eligible), estimate annualized totals, and list questions to bring to my CPA.',
   },
+  {
+    id: 'monthly_checkin',
+    label: 'Monthly Check-In',
+    icon: CalendarCheck2,
+    prompt:
+      'Deliver a concise 30-second wins-first Monthly Check-In from my redacted snapshot below. Highlight what went well, explain the top 1-2 category spikes, and suggest two concrete habits for next month.',
+  },
+];
+
+const MCP_TOOLS_CATALOG = [
+  'get_spending_baseline',
+  'get_maslow_and_persona',
+  'get_subscriptions_and_leaks',
+  'get_category_spikes',
+  'search_transactions',
+  'compare_periods',
+  'get_month_pace_and_rhythm',
+  'detect_price_hikes_and_overlaps',
+  'get_tax_and_deductible_summary',
+  'simulate_cashflow_stress_test',
+  'reclassify_transaction (write-gated)',
 ];
 
 function redactText(value = '') {
@@ -68,6 +93,9 @@ export function AskAiModal({
   walletCards = [],
   personaIntelligence = null,
 }) {
+  const [bridgeMode, setBridgeMode] = useState('context_pack'); // 'context_pack' | 'mcp_connector'
+  const [mcpClient, setMcpClient] = useState('claude_web'); // 'claude_desktop' | 'claude_web' | 'chatgpt_dev'
+  const [mcpEndpointUrl, setMcpEndpointUrl] = useState('https://your-fundtrack.example.com/mcp');
   const [selectedPresetId, setSelectedPresetId] = useState('stress_test');
   const [outputFormat, setOutputFormat] = useState('markdown'); // 'markdown' | 'json'
   const [copied, setCopied] = useState(false);
@@ -270,23 +298,92 @@ export function AskAiModal({
     return lines.join('\n');
   }, [outputFormat, selectedPreset, redactedPayload]);
 
+  const mcpConfigOutput = useMemo(() => {
+    const cleanUrl = (mcpEndpointUrl || 'https://your-fundtrack.example.com/mcp').trim().replace(/\/+$/, '');
+    const publicBase = cleanUrl.endsWith('/mcp') ? cleanUrl.slice(0, -4) : cleanUrl;
+
+    if (mcpClient === 'claude_desktop') {
+      return JSON.stringify(
+        {
+          mcpServers: {
+            fundtrack: {
+              command: 'python3',
+              args: [
+                '-m',
+                'mcp_server.server',
+                '--transport',
+                'stdio',
+                '--privacy-mode',
+                'privacy_first',
+              ],
+              cwd: '/path/to/fundtrack',
+              env: {
+                FUNDTRACK_DATA_DIR: '/path/to/fundtrack/data/parsed_payloads',
+                FUNDTRACK_SORTER_DIR: '/path/to/fundtrack/data/sorter',
+                FUNDTRACK_MCP_PRIVACY_MODE: 'privacy_first',
+              },
+            },
+          },
+        },
+        null,
+        2
+      );
+    }
+
+    const clientSteps =
+      mcpClient === 'claude_web'
+        ? [
+            '# 2. Connect in Claude.ai Web:',
+            '#    Settings -> Connectors -> Add custom connector',
+            `#    Remote MCP Server URL: ${cleanUrl}`,
+            '#    Complete the OAuth 2.1 + PKCE passphrase prompt.',
+          ]
+        : [
+            '# 2. Connect in ChatGPT Developer Mode:',
+            '#    Settings -> Apps & Connectors -> Advanced -> Enable Developer Mode',
+            `#    Create Connector -> MCP Server URL: ${cleanUrl}`,
+            '#    Complete the OAuth 2.1 + PKCE passphrase prompt.',
+          ];
+
+    return [
+      '# 1. Start FundTrack MCP with built-in OAuth 2.1 + PKCE + DCR:',
+      'export FUNDTRACK_SORTER_DIR=/path/to/fundtrack/data/sorter',
+      'export FUNDTRACK_MCP_PRIVACY_MODE=privacy_first',
+      'export FUNDTRACK_MCP_TRANSPORT=streamable-http',
+      'export FUNDTRACK_MCP_HOST=127.0.0.1',
+      'export FUNDTRACK_MCP_PORT=8002',
+      'export FUNDTRACK_MCP_PASSPHRASE="your-strong-passphrase"',
+      `export FUNDTRACK_MCP_PUBLIC_URL="${publicBase}"`,
+      '',
+      'python3 -m mcp_server.server --transport streamable-http --host 127.0.0.1 --port 8002',
+      '',
+      ...clientSteps,
+      '',
+      '# OAuth Discovery Check:',
+      `# curl -s ${publicBase}/.well-known/oauth-authorization-server | jq .`,
+    ].join('\n');
+  }, [mcpClient, mcpEndpointUrl]);
+
+  const activeCopyPayload = bridgeMode === 'context_pack' ? formattedOutput : mcpConfigOutput;
   const approxTokens = Math.max(1, Math.round(formattedOutput.length / 4));
 
-  const handleCopy = async () => {
+  const copyToClipboardSilent = async (text) => {
     try {
-      await navigator.clipboard.writeText(formattedOutput);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2200);
+      await navigator.clipboard.writeText(text);
     } catch {
       const textarea = document.createElement('textarea');
-      textarea.value = formattedOutput;
+      textarea.value = text;
       document.body.appendChild(textarea);
       textarea.select();
       document.execCommand('copy');
       document.body.removeChild(textarea);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2200);
     }
+  };
+
+  const handleCopy = async () => {
+    await copyToClipboardSilent(activeCopyPayload);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2200);
   };
 
   if (!isOpen) return null;
@@ -336,67 +433,170 @@ export function AskAiModal({
           </button>
         </div>
 
-        {/* Preset Selector & Format Bar */}
-        <div className="px-6 py-4 border-b border-white/10 bg-[#08120A]/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3 relative z-10">
-          <div className="flex flex-wrap items-center gap-2">
-            {PROMPT_PRESETS.map((preset) => {
-              const Icon = preset.icon;
-              const isSelected = selectedPresetId === preset.id;
-              return (
+        {/* Mode Switcher Bar */}
+        <div className="px-6 py-3 border-b border-white/10 bg-[#0A170D]/90 flex flex-wrap items-center justify-between gap-3 relative z-10">
+          <div className="flex items-center gap-1 bg-[#071009] p-1 rounded-xl border border-white/10 text-xs">
+            <button
+              onClick={() => setBridgeMode('context_pack')}
+              className={`px-3.5 py-1.5 rounded-lg font-semibold flex items-center gap-1.5 transition cursor-pointer ${
+                bridgeMode === 'context_pack'
+                  ? 'bg-lime-400 text-neutral-950'
+                  : 'text-emerald-200/75 hover:text-white'
+              }`}
+            >
+              <FileText className="w-3.5 h-3.5" />
+              <span>Instant Context Pack</span>
+            </button>
+            <button
+              onClick={() => setBridgeMode('mcp_connector')}
+              className={`px-3.5 py-1.5 rounded-lg font-semibold flex items-center gap-1.5 transition cursor-pointer ${
+                bridgeMode === 'mcp_connector'
+                  ? 'bg-lime-400 text-neutral-950'
+                  : 'text-emerald-200/75 hover:text-white'
+              }`}
+            >
+              <Plug className="w-3.5 h-3.5" />
+              <span>Live MCP Connector</span>
+            </button>
+          </div>
+          <span className="text-[11px] font-mono text-emerald-200/60">
+            {bridgeMode === 'context_pack'
+              ? 'Zero-setup redacted prompt export'
+              : '11 deterministic tools · OAuth 2.1 + PKCE'}
+          </span>
+        </div>
+
+        {bridgeMode === 'context_pack' ? (
+          <>
+            {/* Preset Selector & Format Bar */}
+            <div className="px-6 py-4 border-b border-white/10 bg-[#08120A]/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3 relative z-10">
+              <div className="flex flex-wrap items-center gap-2">
+                {PROMPT_PRESETS.map((preset) => {
+                  const Icon = preset.icon;
+                  const isSelected = selectedPresetId === preset.id;
+                  return (
+                    <button
+                      key={preset.id}
+                      onClick={() => setSelectedPresetId(preset.id)}
+                      className={`px-3.5 py-2 rounded-xl text-xs font-medium flex items-center gap-1.5 transition-all cursor-pointer border ${
+                        isSelected
+                          ? 'bg-lime-400 text-neutral-950 font-bold border-lime-400 shadow-sm'
+                          : 'bg-white/5 text-emerald-200/80 border-white/10 hover:bg-white/10 hover:text-white'
+                      }`}
+                    >
+                      <Icon className="w-3.5 h-3.5" />
+                      <span>{preset.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="flex items-center gap-1 bg-[#0D1A10] p-1 rounded-xl border border-white/10 self-start sm:self-auto font-mono text-[11px]">
                 <button
-                  key={preset.id}
-                  onClick={() => setSelectedPresetId(preset.id)}
-                  className={`px-3.5 py-2 rounded-xl text-xs font-medium flex items-center gap-1.5 transition-all cursor-pointer border ${
-                    isSelected
-                      ? 'bg-lime-400 text-neutral-950 font-bold border-lime-400 shadow-sm'
-                      : 'bg-white/5 text-emerald-200/80 border-white/10 hover:bg-white/10 hover:text-white'
+                  onClick={() => setOutputFormat('markdown')}
+                  className={`px-2.5 py-1 rounded-lg flex items-center gap-1 transition cursor-pointer ${
+                    outputFormat === 'markdown'
+                      ? 'bg-lime-400 text-neutral-950 font-bold'
+                      : 'text-emerald-200/70 hover:text-white'
                   }`}
                 >
-                  <Icon className="w-3.5 h-3.5" />
-                  <span>{preset.label}</span>
+                  <FileText className="w-3 h-3" />
+                  <span>Markdown</span>
                 </button>
-              );
-            })}
-          </div>
+                <button
+                  onClick={() => setOutputFormat('json')}
+                  className={`px-2.5 py-1 rounded-lg flex items-center gap-1 transition cursor-pointer ${
+                    outputFormat === 'json'
+                      ? 'bg-lime-400 text-neutral-950 font-bold'
+                      : 'text-emerald-200/70 hover:text-white'
+                  }`}
+                >
+                  <FileCode2 className="w-3 h-3" />
+                  <span>JSON</span>
+                </button>
+              </div>
+            </div>
 
-          <div className="flex items-center gap-1 bg-[#0D1A10] p-1 rounded-xl border border-white/10 self-start sm:self-auto font-mono text-[11px]">
-            <button
-              onClick={() => setOutputFormat('markdown')}
-              className={`px-2.5 py-1 rounded-lg flex items-center gap-1 transition cursor-pointer ${
-                outputFormat === 'markdown'
-                  ? 'bg-lime-400 text-neutral-950 font-bold'
-                  : 'text-emerald-200/70 hover:text-white'
-              }`}
-            >
-              <FileText className="w-3 h-3" />
-              <span>Markdown</span>
-            </button>
-            <button
-              onClick={() => setOutputFormat('json')}
-              className={`px-2.5 py-1 rounded-lg flex items-center gap-1 transition cursor-pointer ${
-                outputFormat === 'json'
-                  ? 'bg-lime-400 text-neutral-950 font-bold'
-                  : 'text-emerald-200/70 hover:text-white'
-              }`}
-            >
-              <FileCode2 className="w-3 h-3" />
-              <span>JSON</span>
-            </button>
-          </div>
-        </div>
+            {/* Context Pack Preview */}
+            <div className="flex-1 overflow-y-auto p-6 relative z-10 no-scrollbar">
+              <pre className="p-5 rounded-2xl bg-[#071009] border border-white/10 text-xs font-mono text-emerald-100/90 whitespace-pre-wrap leading-relaxed select-all shadow-inner">
+                {formattedOutput}
+              </pre>
+            </div>
+          </>
+        ) : (
+          <>
+            {/* Live MCP Connector Controls */}
+            <div className="px-6 py-4 border-b border-white/10 bg-[#08120A]/80 flex flex-col gap-3 relative z-10">
+              <div className="flex flex-wrap items-center gap-2">
+                {[
+                  { id: 'claude_web', label: 'Claude.ai Web (OAuth 2.1)', icon: Globe },
+                  { id: 'chatgpt_dev', label: 'ChatGPT Developer Mode (OAuth 2.1)', icon: Globe },
+                  { id: 'claude_desktop', label: 'Claude Desktop (stdio)', icon: Terminal },
+                ].map((opt) => {
+                  const Icon = opt.icon;
+                  const active = mcpClient === opt.id;
+                  return (
+                    <button
+                      key={opt.id}
+                      onClick={() => setMcpClient(opt.id)}
+                      className={`px-3.5 py-2 rounded-xl text-xs font-medium flex items-center gap-1.5 transition-all cursor-pointer border ${
+                        active
+                          ? 'bg-lime-400 text-neutral-950 font-bold border-lime-400 shadow-sm'
+                          : 'bg-white/5 text-emerald-200/80 border-white/10 hover:bg-white/10 hover:text-white'
+                      }`}
+                    >
+                      <Icon className="w-3.5 h-3.5" />
+                      <span>{opt.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
 
-        {/* Context Pack Preview */}
-        <div className="flex-1 overflow-y-auto p-6 relative z-10 no-scrollbar">
-          <pre className="p-5 rounded-2xl bg-[#071009] border border-white/10 text-xs font-mono text-emerald-100/90 whitespace-pre-wrap leading-relaxed select-all shadow-inner">
-            {formattedOutput}
-          </pre>
-        </div>
+              {mcpClient !== 'claude_desktop' && (
+                <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+                  <label className="text-[11px] font-mono text-emerald-200/70 shrink-0">
+                    HTTPS MCP Endpoint:
+                  </label>
+                  <input
+                    type="url"
+                    value={mcpEndpointUrl}
+                    onChange={(e) => setMcpEndpointUrl(e.target.value)}
+                    placeholder="https://your-fundtrack.example.com/mcp"
+                    className="flex-1 px-3 py-1.5 rounded-xl bg-[#071009] border border-white/15 text-xs font-mono text-white focus:outline-none focus:border-lime-400/60"
+                  />
+                </div>
+              )}
+            </div>
+
+            <div className="flex-1 overflow-y-auto p-6 space-y-4 relative z-10 no-scrollbar">
+              <pre className="p-5 rounded-2xl bg-[#071009] border border-white/10 text-xs font-mono text-emerald-100/90 whitespace-pre-wrap leading-relaxed select-all shadow-inner">
+                {mcpConfigOutput}
+              </pre>
+              <div className="p-4 rounded-2xl bg-[#071009]/70 border border-white/10">
+                <div className="text-[11px] font-mono uppercase tracking-wider text-lime-400 mb-2">
+                  11 Deterministic MCP Tools Exposed
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {MCP_TOOLS_CATALOG.map((toolName) => (
+                    <span
+                      key={toolName}
+                      className="px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 text-[11px] font-mono text-emerald-100/85"
+                    >
+                      {toolName}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </>
+        )}
 
         {/* Footer Actions */}
         <div className="p-5 sm:px-6 border-t border-white/10 bg-[#0E1F13]/90 backdrop-blur-md flex flex-col sm:flex-row items-center justify-between gap-3 relative z-10">
           <div className="flex items-center gap-2 text-[11px] font-mono text-emerald-200/60">
             <ShieldCheck className="w-4 h-4 text-lime-400 shrink-0" />
-            <span>Copy first, then launch Claude or ChatGPT and paste.</span>
+            <span>Launch buttons automatically copy your pack to clipboard — just paste (⌘V / Ctrl+V) in chat.</span>
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5 w-full sm:w-auto justify-end">
@@ -405,16 +605,34 @@ export function AskAiModal({
               className="px-5 py-2.5 rounded-xl bg-lime-400 hover:bg-lime-300 text-neutral-950 font-bold text-xs flex items-center gap-2 transition shadow-lg shadow-lime-400/20 cursor-pointer"
             >
               {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
-              <span>{copied ? 'Copied Context Pack!' : 'Copy Context Pack'}</span>
+              <span>
+                {copied
+                  ? 'Copied!'
+                  : bridgeMode === 'context_pack'
+                  ? 'Copy Context Pack'
+                  : 'Copy MCP Setup'}
+              </span>
             </button>
+
+            <a
+              href="claude://claude.ai/new"
+              onClick={handleCopy}
+              className="px-3.5 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-xs font-semibold text-white flex items-center gap-1.5 transition"
+              title="Copy to clipboard and launch Claude Desktop App"
+            >
+              <span>Open Claude App</span>
+              <ExternalLink className="w-3.5 h-3.5 text-lime-400" />
+            </a>
 
             <a
               href="https://claude.ai/new"
               target="_blank"
               rel="noreferrer"
-              className="px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-xs font-semibold text-white flex items-center gap-1.5 transition"
+              onClick={handleCopy}
+              className="px-3.5 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-xs font-semibold text-white flex items-center gap-1.5 transition"
+              title="Copy to clipboard and open Claude Web or Mobile App"
             >
-              <span>Open Claude</span>
+              <span>Open Claude Web</span>
               <ExternalLink className="w-3.5 h-3.5 text-lime-400" />
             </a>
 
@@ -422,7 +640,9 @@ export function AskAiModal({
               href="https://chatgpt.com/"
               target="_blank"
               rel="noreferrer"
-              className="px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-xs font-semibold text-white flex items-center gap-1.5 transition"
+              onClick={handleCopy}
+              className="px-3.5 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-xs font-semibold text-white flex items-center gap-1.5 transition"
+              title="Copy to clipboard and open ChatGPT Web or Mobile App"
             >
               <span>Open ChatGPT</span>
               <ExternalLink className="w-3.5 h-3.5 text-emerald-400" />

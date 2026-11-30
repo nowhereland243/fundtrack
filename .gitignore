@@ -6,6 +6,7 @@
 bank_statements/
 MEMORY.md
 MASTER_PRD.md
+docs/research/
 spade_personal_src/src/data/embeddedData.js
 tremor_src/src/data/embeddedData.js
 extract_tremor.py
@@ -65,3 +66,4 @@ analytics_data.json
 monthly_spending.json
 manual_overrides.json
 ai_learned_rules.json
+FundTrack_Snapshot.md

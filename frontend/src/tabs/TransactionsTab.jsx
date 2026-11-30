@@ -352,10 +352,10 @@ export function TransactionsTab({
   };
 
   // Derive rich dynamic dossier for inspected transaction
+  const rawInspectedTx = inspectedTx || allTxs[0];
   const activeDossier = useMemo(() => {
-    const target = inspectedTx || allTxs[0];
-    return resolveMerchantDossier(target, categoryOverrides);
-  }, [inspectedTx, allTxs, categoryOverrides]);
+    return resolveMerchantDossier(rawInspectedTx, categoryOverrides);
+  }, [rawInspectedTx, categoryOverrides]);
 
   return (
     <div className="space-y-10">
@@ -1272,7 +1272,7 @@ export function TransactionsTab({
       <DisputeModal
         isOpen={isDisputeOpen}
         onClose={() => setIsDisputeOpen(false)}
-        transaction={activeDossier}
+        transaction={rawInspectedTx}
       />
 
       <RawJsonModal

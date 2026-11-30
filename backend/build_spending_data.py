@@ -179,6 +179,76 @@ def match_category_rules(comb: str, category_rules: Dict[str, Any]) -> Optional[
     return best_cat
 
 
+_AI_EMAIL_RE = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
+_AI_PHONE_RE = re.compile(r"(?:\+?\d{1,3}[\s.-]?)?(?:\(\d{3}\)|\d{3})[\s.-]?\d{3}[\s.-]?\d{4}")
+_AI_ADDR_RE = re.compile(
+    r"\b\d{1,6}\s+[A-Za-z0-9.\- ]{2,40}\b(?:St|Street|Ave|Avenue|Rd|Road|Blvd|Boulevard|Ln|Lane|Dr|Drive|Ct|Court|Way|Pl|Place)\b\.?",
+    re.IGNORECASE,
+)
+_AI_CARD_SUFFIX_RE = re.compile(r"(?:\(|\*|#|POS_)\d{4,}\)?", re.IGNORECASE)
+
+
+def _redact_for_ai(text: str) -> str:
+    """Strip emails, phone numbers, street addresses, and card/account suffixes before BYO-API calls."""
+    cleaned = _AI_EMAIL_RE.sub("[REDACTED_EMAIL]", str(text or ""))
+    cleaned = _AI_PHONE_RE.sub("[REDACTED_PHONE]", cleaned)
+    cleaned = _AI_ADDR_RE.sub("[REDACTED_ADDR]", cleaned)
+    cleaned = _AI_CARD_SUFFIX_RE.sub("[REDACTED]", cleaned)
+    return re.sub(r"\s{2,}", " ", cleaned).strip() or "Unknown"
+
+
+def _build_classify_prompt(
+    unknown_payees: List[Tuple[str, str]],
+    valid_categories: List[str],
+) -> Tuple[str, Dict[str, str]]:
+    batch = unknown_payees[:40]
+    if len(unknown_payees) > 40:
+        print(
+            f"[AI] Classifying first 40 of {len(unknown_payees)} unknown merchants; "
+            f"remaining {len(unknown_payees) - 40} will use default category until next run."
+        )
+    key_map: Dict[str, str] = {}
+    items_payload = []
+    for idx, (norm_key, desc) in enumerate(batch, start=1):
+        temp_key = f"m_{idx}"
+        key_map[temp_key] = norm_key
+        items_payload.append({"key": temp_key, "description": _redact_for_ai(desc)[:140]})
+    prompt = (
+        "Classify each merchant description into exactly ONE category from this list:\n"
+        f"{json.dumps(valid_categories)}\n\n"
+        "Rules:\n"
+        "- Use 'Philanthropy' ONLY for tax-deductible museums, art foundations, cultural non-profits, "
+        "and charitable donations (NEVER museum gift shops, bookstores, or cafes).\n"
+        "- Use 'Transfer / Payment' for internal bank transfers, credit card payments, or autopays.\n"
+        "- Respond ONLY with a valid JSON object mapping each `key` to its category string.\n\n"
+        f"Items:\n{json.dumps(items_payload, ensure_ascii=False)}"
+    )
+    return prompt, key_map
+
+
+def _parse_classify_json(
+    text: str,
+    valid_categories: List[str],
+    key_map: Optional[Dict[str, str]] = None,
+) -> Dict[str, str]:
+    cleaned = (text or "").strip()
+    if cleaned.startswith("```"):
+        cleaned = re.sub(r"^```(?:json)?\s*|\s*```$", "", cleaned, flags=re.IGNORECASE | re.DOTALL).strip()
+    if not cleaned:
+        return {}
+    parsed = json.loads(cleaned)
+    if not isinstance(parsed, dict):
+        return {}
+    allowed = set(valid_categories) | {"Transfer / Payment"}
+    if key_map is None:
+        return {k: v for k, v in parsed.items() if isinstance(v, str) and v in allowed}
+    return {
+        key_map[k]: v
+        for k, v in parsed.items()
+        if k in key_map and isinstance(v, str) and v in allowed
+    }
+
+
 def call_gemini_classify(
     unknown_payees: List[Tuple[str, str]],
     valid_categories: List[str],
@@ -193,21 +263,7 @@ def call_gemini_classify(
 
     model = os.environ.get("FUNDTRACK_GEMINI_MODEL", "gemini-2.5-flash")
     endpoint = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
-
-    items_payload = [
-        {"key": norm_key, "description": desc[:140]}
-        for norm_key, desc in unknown_payees[:40]
-    ]
-    prompt = (
-        "Classify each merchant description into exactly ONE category from this list:\n"
-        f"{json.dumps(valid_categories)}\n\n"
-        "Rules:\n"
-        "- Use 'Philanthropy' ONLY for tax-deductible museums, art foundations, cultural non-profits, "
-        "and charitable donations (NEVER museum gift shops, bookstores, or cafes).\n"
-        "- Use 'Transfer / Payment' for internal bank transfers, credit card payments, or autopays.\n"
-        "- Respond ONLY with a valid JSON object mapping each `key` to its category string.\n\n"
-        f"Items:\n{json.dumps(items_payload, ensure_ascii=False)}"
-    )
+    prompt, key_map = _build_classify_prompt(unknown_payees, valid_categories)
 
     body = json.dumps({
         "contents": [{"parts": [{"text": prompt}]}],
@@ -237,16 +293,127 @@ def call_gemini_classify(
             .get("text", "")
             .strip()
         )
-        if not text:
-            return {}
-        parsed = json.loads(text)
-        if not isinstance(parsed, dict):
-            return {}
-        allowed = set(valid_categories) | {"Transfer / Payment"}
-        return {k: v for k, v in parsed.items() if isinstance(v, str) and v in allowed}
+        return _parse_classify_json(text, valid_categories, key_map=key_map)
     except (urllib.error.URLError, TimeoutError, ValueError, KeyError, IndexError) as exc:
         print(f"[AI Fallback] Gemini classification unavailable ({exc}); using rule-only fallback.")
         return {}
+
+
+def call_anthropic_classify(
+    unknown_payees: List[Tuple[str, str]],
+    valid_categories: List[str],
+    api_key: str,
+) -> Dict[str, str]:
+    """Optional Anthropic Claude classification for unmapped merchants."""
+    if not api_key or not unknown_payees:
+        return {}
+
+    model = os.environ.get("FUNDTRACK_ANTHROPIC_MODEL", "claude-haiku-4-5-20251001")
+    endpoint = "https://api.anthropic.com/v1/messages"
+    prompt, key_map = _build_classify_prompt(unknown_payees, valid_categories)
+
+    body = json.dumps({
+        "model": model,
+        "max_tokens": 1024,
+        "temperature": 0.0,
+        "messages": [{"role": "user", "content": prompt}],
+    }).encode("utf-8")
+
+    req = urllib.request.Request(
+        endpoint,
+        data=body,
+        headers={
+            "Content-Type": "application/json",
+            "x-api-key": api_key,
+            "anthropic-version": "2023-06-01",
+        },
+        method="POST",
+    )
+
+    try:
+        with urllib.request.urlopen(req, timeout=20) as resp:
+            raw = json.loads(resp.read().decode("utf-8"))
+        blocks = raw.get("content") or []
+        text = "".join(str(b.get("text", "")) for b in blocks if isinstance(b, dict)).strip()
+        return _parse_classify_json(text, valid_categories, key_map=key_map)
+    except (urllib.error.URLError, TimeoutError, ValueError, KeyError, IndexError) as exc:
+        print(f"[AI Fallback] Anthropic classification unavailable ({exc}); using rule-only fallback.")
+        return {}
+
+
+def call_openai_classify(
+    unknown_payees: List[Tuple[str, str]],
+    valid_categories: List[str],
+    api_key: str,
+) -> Dict[str, str]:
+    """Optional OpenAI classification for unmapped merchants."""
+    if not api_key or not unknown_payees:
+        return {}
+
+    model = os.environ.get("FUNDTRACK_OPENAI_MODEL", "gpt-4o-mini")
+    endpoint = "https://api.openai.com/v1/chat/completions"
+    prompt, key_map = _build_classify_prompt(unknown_payees, valid_categories)
+
+    body = json.dumps({
+        "model": model,
+        "temperature": 0.0,
+        "response_format": {"type": "json_object"},
+        "messages": [{"role": "user", "content": prompt}],
+    }).encode("utf-8")
+
+    req = urllib.request.Request(
+        endpoint,
+        data=body,
+        headers={
+            "Content-Type": "application/json",
+            "Authorization": f"Bearer {api_key}",
+        },
+        method="POST",
+    )
+
+    try:
+        with urllib.request.urlopen(req, timeout=20) as resp:
+            raw = json.loads(resp.read().decode("utf-8"))
+        text = (
+            raw.get("choices", [{}])[0]
+            .get("message", {})
+            .get("content", "")
+            .strip()
+        )
+        return _parse_classify_json(text, valid_categories, key_map=key_map)
+    except (urllib.error.URLError, TimeoutError, ValueError, KeyError, IndexError) as exc:
+        print(f"[AI Fallback] OpenAI classification unavailable ({exc}); using rule-only fallback.")
+        return {}
+
+
+def classify_unknown_payees(
+    unknown_payees: List[Tuple[str, str]],
+    valid_categories: List[str],
+) -> Dict[str, str]:
+    """Route unknown-merchant classification across Gemini, Anthropic, or OpenAI BYO-API keys."""
+    if not unknown_payees:
+        return {}
+
+    provider = os.environ.get("FUNDTRACK_AI_PROVIDER", "auto").strip().lower()
+    gemini_key = os.environ.get("GEMINI_API_KEY", "").strip()
+    anthropic_key = os.environ.get("ANTHROPIC_API_KEY", "").strip()
+    openai_key = os.environ.get("OPENAI_API_KEY", "").strip()
+
+    if provider == "gemini":
+        return call_gemini_classify(unknown_payees, valid_categories, gemini_key)
+    if provider == "anthropic":
+        return call_anthropic_classify(unknown_payees, valid_categories, anthropic_key)
+    if provider == "openai":
+        return call_openai_classify(unknown_payees, valid_categories, openai_key)
+
+    # Auto-select first configured BYO-API key
+    if gemini_key:
+        return call_gemini_classify(unknown_payees, valid_categories, gemini_key)
+    if anthropic_key:
+        return call_anthropic_classify(unknown_payees, valid_categories, anthropic_key)
+    if openai_key:
+        return call_openai_classify(unknown_payees, valid_categories, openai_key)
+    return {}
 
 
 def build_spending_data(
@@ -338,9 +505,9 @@ def build_spending_data(
             if not category and norm_payee in ai_cache:
                 category = ai_cache[norm_payee]
 
-            # 6. Queue for optional Gemini AI classification
+            # 6. Queue for optional BYO-API AI classification (redacted payee only, never raw notes)
             if not category:
-                unknown_payees_map.setdefault(norm_payee, f"{p_name} {notes}".strip())
+                unknown_payees_map.setdefault(norm_payee, _redact_for_ai(p_name))
 
             staged_records.append({
                 "id": tx_id,
@@ -354,11 +521,10 @@ def build_spending_data(
                 "category": category,
             })
 
-    # Optional Gemini AI classification for remaining uncategorized merchants
-    gemini_key = os.environ.get("GEMINI_API_KEY", "").strip()
-    if unknown_payees_map and gemini_key:
+    # Optional BYO-API AI classification (Gemini / Anthropic / OpenAI) for remaining uncategorized merchants
+    if unknown_payees_map:
         valid_cats = list(category_rules.keys())
-        learned = call_gemini_classify(list(unknown_payees_map.items()), valid_cats, gemini_key)
+        learned = classify_unknown_payees(list(unknown_payees_map.items()), valid_cats)
         if learned:
             ai_cache.update(learned)
             save_json(ai_cache_path, ai_cache)

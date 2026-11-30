@@ -8,8 +8,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Planned
-- Card APR & Interest Payoff (`v1.1`): 3-Tier Auto-APR Payoff optimizer (`CardPayoffCard.jsx` / Plaid `/liabilities/get` / SimpleFIN live balance / 60-day interest window).
+- Card APR & Interest Payoff (`v1.2`): 3-Tier Auto-APR Payoff optimizer (`CardPayoffCard.jsx` / Plaid `/liabilities/get` / SimpleFIN live balance / 60-day interest window).
 - Consolidate server personal rule diff into `backend/` once SSH is reachable.
+
+## [1.1.0] - 2026-11-29
+
+### Added
+- **Built-In Single-User OAuth 2.1 + PKCE (`S256`) + DCR (`mcp_server/oauth.py`)**: Enables zero-IdP remote connections from **Claude.ai Web** and **ChatGPT Developer Mode** via `FUNDTRACK_MCP_PASSPHRASE` (`/.well-known/oauth-protected-resource`, `/.well-known/oauth-authorization-server`, `/oauth/register`, `/oauth/authorize`, `/oauth/token`), while keeping static Bearer fallback for local clients.
+- **11 Deterministic MCP Tools, Prompts & MCP Apps (`mcp_server/server.py`, `mcp_server/ui_apps.py`)**:
+  - Upgraded `get_spending_baseline` with `start_month`, `end_month`, and `exclude_life_moments`.
+  - Added `compare_periods`, `get_month_pace_and_rhythm`, `detect_price_hikes_and_overlaps`, `get_tax_and_deductible_summary`, and `simulate_cashflow_stress_test`.
+  - Added 4 `@mcp.prompt()` templates (`cashflow_stress_test`, `subscription_leak_audit`, `tax_philanthropy_review`, `monthly_checkin_brief`) and 2 dark-forest Concept A MCP Apps UI widgets (`fundtrack://ui/pulse-card`, `fundtrack://ui/reclassify-confirm`).
+- **Multi-Provider BYO-API (`backend/build_spending_data.py`)**: Added `call_anthropic_classify`, `call_openai_classify`, and `classify_unknown_payees` (`FUNDTRACK_AI_PROVIDER=auto|gemini|anthropic|openai`) sharing `ai_learned_rules.json`.
+- **Dual-Mode AI Bridge (`frontend/src/components/AskAiModal.jsx`)**: Added `Instant Context Pack` (`Monthly Check-In` preset) and `Live MCP Connector` setup generator for Claude Desktop, Claude.ai Web, and ChatGPT Developer Mode.
+- **Complementary Positioning (`README.md`, `mcp_server/README.md`)**: Documented FundTrack vs. Native Claude/ChatGPT Finance architecture and OAuth 2.1 connector setup.
 
 ## [1.0.0] - 2026-11-29
 
