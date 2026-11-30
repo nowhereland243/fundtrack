@@ -235,32 +235,51 @@ export const BANK_CONNECTIONS = [
   },
   {
     id: 'simplefin',
-    name: 'SimpleFIN Bridge',
-    priceBadge: '~$1.25 / mo ($15/yr) · Up to 25 Banks',
+    name: 'SimpleFIN / Synci',
+    priceBadge: '~$1.25 / mo ($15/yr) · US/CA + EU',
     tag: 'Best for 10+ Cards',
     pricingUrl: 'https://beta-bridge.simplefin.org/',
-    pricingLabel: 'SimpleFIN Bridge ($1.50/mo or $15/yr)',
+    pricingLabel: 'SimpleFIN Bridge (US/CA · $15/yr)',
+    secondaryUrl: 'https://synci.io/',
+    secondaryLabel: 'Synci (EU/NZ SimpleFIN · €4.99+/mo)',
     proDesc:
-      'Best for 10–25+ US & Canadian cards. Flat $1.50/mo or $15/yr covers up to 25 bank institutions with zero-maintenance daily cron sync — no developer app approval needed.',
+      'Best for 10–25+ cards. SimpleFIN Bridge ($1.50/mo or $15/yr) covers up to 25 US/CA banks; EU & NZ users can drop in a Synci SimpleFIN-protocol token with zero code changes.',
     eli5Desc:
-      'Best if you carry 10+ US or Canadian cards. Flat $1.50/mo (or $15/yr) covers up to 25 banks — just paste one token and it syncs every morning.',
+      'Best if you carry 10+ cards. SimpleFIN Bridge ($15/yr) covers up to 25 US/CA banks, and Synci brings the exact same 1-token sync to Europe & New Zealand.',
     highlights: [
-      'Up to 25 US/CA bank institutions (10–50+ cards)',
-      'Flat $1.50/mo or $15/yr · No developer approval',
-      'Zero-maintenance daily auto-sync · Actual Budget ready',
+      'Up to 25 US/CA banks (SimpleFIN Bridge $15/yr)',
+      'EU/NZ ready via Synci SimpleFIN protocol',
+      'Zero-maintenance daily auto-sync · 1-token setup',
+    ],
+  },
+  {
+    id: 'enablebanking',
+    name: 'Enable Banking',
+    priceBadge: '$0 Personal · 2,500+ EU/UK Banks',
+    tag: 'Best for EU / UK (Free)',
+    pricingUrl: 'https://enablebanking.com/',
+    pricingLabel: 'Enable Banking PSD2 docs',
+    proDesc:
+      'Official EU/UK PSD2 Open Banking adapter replacing the deprecated GoCardless free tier. Uses RS256 JWT + 90-day OAuth consent across 2,500+ European & UK banks — free for personal use.',
+    eli5Desc:
+      'Free official bank connector for Europe & UK (2,500+ banks), replacing GoCardless. Connect your own European cards safely with PSD2 OAuth and daily auto-sync.',
+    highlights: [
+      'Free personal access across 2,500+ EU & UK banks',
+      'Replaces deprecated GoCardless/Nordigen free tier',
+      'RS256 JWT + 90-day PSD2 OAuth consent',
     ],
   },
   {
     id: 'csv',
     name: 'Local CSV Drop',
     priceBadge: '$0 Forever · Any Country',
-    tag: 'Global / EU / History',
+    tag: 'Global / History / Offline',
     proDesc:
-      'Works for European, UK, Asian, and niche store cards that US/CA aggregators do not cover — plus 2–10+ year historical backfills and 100% air-gapped privacy with zero third-party aggregators.',
+      'Works for Asia, LatAm, and niche store cards that API aggregators miss — plus 2–10+ year historical backfills and 100% air-gapped privacy with zero third-party aggregators.',
     eli5Desc:
-      'Works for European/Asian/global cards, importing years of old statements that bank APIs miss, or staying 100% offline with zero third-party bank connections.',
+      'Works for Asian/global/store cards that APIs miss, importing years of old statements at once, or staying 100% offline with zero third-party bank connections.',
     highlights: [
-      'Global & EU/UK/Asia cards not on US/CA bridges',
+      'Asia, LatAm & niche cards not on US/EU APIs',
       'Backfill 2–10+ years of past statements instantly',
       '100% offline / zero third-party bank aggregator',
     ],

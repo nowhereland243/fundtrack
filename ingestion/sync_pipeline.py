@@ -16,12 +16,14 @@ from typing import Any, Dict, Optional
 try:
     from .common import load_config, save_config
     from .csv_import import sync_csv_imports
+    from .enablebanking_sync import sync_enablebanking
     from .plaid_sync import sync_plaid
     from .simplefin_sync import sync_simplefin
     from .teller_sync import sync_teller
 except ImportError:
     from common import load_config, save_config
     from csv_import import sync_csv_imports
+    from enablebanking_sync import sync_enablebanking
     from plaid_sync import sync_plaid
     from simplefin_sync import sync_simplefin
     from teller_sync import sync_teller
@@ -92,8 +94,12 @@ def run_pipeline(
         summary["adapters"]["teller"] = sync_teller(config, payloads_dir, dry_run=dry_run)
 
     if only_adapter in ("all", "simplefin") and ("simplefin" in enabled_adapters or only_adapter == "simplefin"):
-        print("[Sync] Running SimpleFIN Bridge adapter..." + (" (dry-run)" if dry_run else ""))
+        print("[Sync] Running SimpleFIN Protocol adapter (SimpleFIN Bridge / Synci)..." + (" (dry-run)" if dry_run else ""))
         summary["adapters"]["simplefin"] = sync_simplefin(config, payloads_dir, dry_run=dry_run)
+
+    if only_adapter in ("all", "enablebanking") and ("enablebanking" in enabled_adapters or only_adapter == "enablebanking"):
+        print("[Sync] Running Enable Banking EU/UK adapter..." + (" (dry-run)" if dry_run else ""))
+        summary["adapters"]["enablebanking"] = sync_enablebanking(config, payloads_dir, dry_run=dry_run)
 
     if only_adapter in ("all", "csv") and ("csv" in enabled_adapters or only_adapter == "csv"):
         print("[Sync] Running Local CSV Drop-In adapter..." + (" (dry-run)" if dry_run else ""))
@@ -137,7 +143,7 @@ if __name__ == "__main__":
     parser.add_argument("--base-dir", default=DEFAULT_BASE_DIR, help="Root FundTrack data directory")
     parser.add_argument(
         "--adapter",
-        choices=["all", "plaid", "simplefin", "csv", "teller"],
+        choices=["all", "plaid", "simplefin", "enablebanking", "csv", "teller"],
         default="all",
         help="Run a specific adapter or all enabled adapters",
     )

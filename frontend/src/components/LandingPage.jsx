@@ -139,7 +139,7 @@ function renderConnectionLogo(id) {
     );
   }
   if (id === 'simplefin') {
-    // Bridge-node emblem for SimpleFIN Bridge
+    // Bridge-node emblem for SimpleFIN Bridge / Synci
     return (
       <svg viewBox="0 0 36 36" className="w-9 h-9" aria-hidden="true">
         <rect width="36" height="36" rx="10" fill="rgba(56, 189, 248, 0.12)" stroke="rgba(56, 189, 248, 0.35)" />
@@ -151,6 +151,16 @@ function renderConnectionLogo(id) {
           strokeLinecap="round"
         />
         <circle cx="18" cy="12" r="2.2" fill="#38BDF8" />
+      </svg>
+    );
+  }
+  if (id === 'enablebanking') {
+    // EU/UK PSD2 Open Banking ring-node emblem
+    return (
+      <svg viewBox="0 0 36 36" className="w-9 h-9" aria-hidden="true">
+        <rect width="36" height="36" rx="10" fill="rgba(129, 140, 248, 0.14)" stroke="rgba(129, 140, 248, 0.38)" />
+        <circle cx="18" cy="18" r="7.5" fill="none" stroke="#818CF8" strokeWidth="1.8" strokeDasharray="3.5 2.5" />
+        <path d="M14.5 18.2l2.3 2.3 4.7-5" fill="none" stroke="#E2E8F0" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
     );
   }
@@ -945,7 +955,7 @@ export function LandingPage({
             </h2>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
             {BANK_CONNECTIONS.map((conn) => (
               <div
                 key={conn.id}
@@ -987,16 +997,31 @@ export function LandingPage({
                 </div>
 
                 <div className="space-y-2.5">
-                  {conn.pricingUrl && (
-                    <a
-                      href={conn.pricingUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-center gap-1.5 text-[11px] font-mono text-lime-300 hover:text-lime-200 underline underline-offset-4 decoration-lime-400/40 transition-colors"
-                    >
-                      <span>{conn.pricingLabel}</span>
-                      <ExternalLink className="w-3 h-3 flex-shrink-0" />
-                    </a>
+                  {(conn.pricingUrl || conn.secondaryUrl) && (
+                    <div className="flex flex-col gap-1">
+                      {conn.pricingUrl && (
+                        <a
+                          href={conn.pricingUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="inline-flex items-center gap-1.5 text-[11px] font-mono text-lime-300 hover:text-lime-200 underline underline-offset-4 decoration-lime-400/40 transition-colors"
+                        >
+                          <span>{conn.pricingLabel}</span>
+                          <ExternalLink className="w-3 h-3 flex-shrink-0" />
+                        </a>
+                      )}
+                      {conn.secondaryUrl && (
+                        <a
+                          href={conn.secondaryUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="inline-flex items-center gap-1.5 text-[11px] font-mono text-sky-300 hover:text-sky-200 underline underline-offset-4 decoration-sky-400/40 transition-colors"
+                        >
+                          <span>{conn.secondaryLabel}</span>
+                          <ExternalLink className="w-3 h-3 flex-shrink-0" />
+                        </a>
+                      )}
+                    </div>
                   )}
 
                   {conn.id === 'csv' ? (

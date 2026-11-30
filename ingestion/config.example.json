@@ -11,7 +11,17 @@
     "account_payload_map": {}
   },
   "simplefin": {
+    "_note": "Compatible with SimpleFIN Bridge (US/CA) and Synci (EU/NZ)",
     "access_url": "",
+    "account_payload_map": {}
+  },
+  "enablebanking": {
+    "_note": "EU/UK PSD2 Open Banking (2,500+ banks) — personal self-use free",
+    "app_id": "",
+    "key_path": "./ingestion/certs/enablebanking_private.pem",
+    "redirect_url": "https://localhost:8443/enablebanking/callback",
+    "session_id": "",
+    "accounts": [],
     "account_payload_map": {}
   },
   "csv": {

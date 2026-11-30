@@ -1,5 +1,5 @@
 """
-SimpleFIN Bridge Sync Adapter ($15/yr, Actual Budget Native Compatible)
+SimpleFIN Protocol Sync Adapter (SimpleFIN Bridge US/CA $15/yr & Synci EU/NZ Compatible)
 Supports claiming a one-time SimpleFIN Setup Token into an Access URL,
 fetching accounts & transactions, and merging into `parsed_payloads/*.json`.
 """

@@ -33,18 +33,22 @@ test('CORE_PILLARS preserves exact #1-#8 priority order leading with multi-card 
   });
 });
 
-test('BANK_CONNECTIONS lists Plaid, SimpleFIN Bridge (monthly), and Local CSV with pricing and highlights', () => {
+test('BANK_CONNECTIONS lists Plaid, SimpleFIN/Synci, Enable Banking (EU/UK), and Local CSV with pricing and highlights', () => {
   assert.deepEqual(
     BANK_CONNECTIONS.map((c) => c.id),
-    ['plaid', 'simplefin', 'csv']
+    ['plaid', 'simplefin', 'enablebanking', 'csv']
   );
   BANK_CONNECTIONS.forEach((conn) => {
     assert.ok(conn.priceBadge.length > 0);
     assert.ok(Array.isArray(conn.highlights) && conn.highlights.length >= 3);
     assert.ok(conn.proDesc.length > 0 && conn.eli5Desc.length > 0);
+    if (conn.id !== 'csv') {
+      assert.ok(conn.pricingUrl && conn.pricingUrl.startsWith('https://'));
+    }
   });
   const simplefin = BANK_CONNECTIONS.find((c) => c.id === 'simplefin');
   assert.ok(simplefin.priceBadge.includes('/ mo'));
+  assert.ok(simplefin.secondaryUrl && simplefin.secondaryUrl.startsWith('https://'));
 });
 
 test('ENRICHMENT_SAMPLES lists 3 valid raw-to-structured examples', () => {
