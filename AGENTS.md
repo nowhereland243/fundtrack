@@ -138,3 +138,17 @@ All future Coordinator and Worker sessions must follow this standard when prepar
    - **About Metadata**: Set crisp Description, Live Demo Website URL, and Topics (`personal-finance`, `local-first`, `self-hosted`, `mcp`, `claude`, `chatgpt`, `react`, `fintech`, `open-source`).
    - **Visual Showcase**: Capture high-res hero screenshots (dark forest / starry / obsidian / `Ask Claude / GPT` / 6-page story views) in `docs/images/`, embed them at the top of `README.md` alongside the CI badge, and upload a `1280×640` Social Preview banner in GitHub Repo Settings.
    - **Community & Release Hygiene**: Enable GitHub Discussions, optionally create a clean 3-column public Roadmap board (`Roadmap` → `In Progress` → `Shipped`), protect `main`, cut the first public SemVer tag **`v1.0.0`** + GitHub Release from `CHANGELOG.md`, and pin `fundtrack` to the user's GitHub profile.
+
+---
+
+## 8. 4-Surface Documentation & Release Sync Standard (Auto-Keep-Updated)
+
+Whenever an AI agent or contributor ships a change, apply this **4-Surface Sync** rule based on scope:
+
+1. **Bug Fixes & Visual Polish (`fix:` / `style:`)**:
+   - Update code + tests; record user-visible fixes in `CHANGELOG.md` and run `python3 scripts/generate_docs.py` if reference tables changed. Leave `LandingPage.jsx` marketing copy untouched unless behavior changed.
+2. **New Features, New Bank Channels, MCP Tools, or Version Releases (`feat:` / `vX.Y.0`)**:
+   - **Surface 1 — Standalone Docs (`docs/`)**: Update the relevant guide page (`docs/story-guide.md`, `docs/remote-access.md`, `docs/bank-sync.md`, `docs/ai-mcp.md`, etc.) and run `python3 scripts/generate_docs.py` to regenerate `docs/reference/*.md` and `docs/changelog.md`.
+   - **Surface 2 — Landing Home Page (`frontend/src/components/LandingPage.jsx` & `onboardingConfig.js`)**: Update shared data (`BANK_CONNECTIONS`, `CORE_PILLARS`, `HERO_COMMAND_TABS`) and any affected 6-chapter preview cards.
+   - **Surface 3 — GitHub Repository (`README.md`, `CHANGELOG.md`, Repo About)**: Keep `README.md` feature highlights & `CHANGELOG.md` aligned; for major releases, update GitHub About metadata/topics via `gh repo edit` if needed.
+   - **Surface 4 — Automated Build & Deploy (`.github/workflows/ci.yml` & `pages.yml`)**: Both `ci.yml` and `pages.yml` run `python3 scripts/generate_docs.py --check`, failing CI if generated docs drift from source code, and automatically publish the updated Landing Page, Demo App, and VitePress Docs (`/fundtrack/docs/`) on every push to `main`.

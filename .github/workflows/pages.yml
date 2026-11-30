@@ -5,6 +5,11 @@ on:
     branches: [main]
     paths:
       - "frontend/**"
+      - "docs/**"
+      - "scripts/generate_docs.py"
+      - "mcp_server/server.py"
+      - ".env.example"
+      - "CHANGELOG.md"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
 
@@ -43,6 +48,17 @@ jobs:
         env:
           VITE_DEMO_MODE: "true"
         run: npm run build
+
+      - name: Verify auto-generated docs are up to date
+        run: python3 scripts/generate_docs.py --check
+
+      - name: Install VitePress docs dependencies
+        working-directory: docs
+        run: npm ci
+
+      - name: Build VitePress documentation site
+        working-directory: docs
+        run: npm run docs:build
 
       - name: Setup Pages
         uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5

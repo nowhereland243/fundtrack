@@ -603,6 +603,9 @@ export function LandingPage({
             <a href="#security" className="hover:text-white transition-colors whitespace-nowrap">
               Security
             </a>
+            <a href="./docs/" className="hover:text-white transition-colors whitespace-nowrap">
+              Docs
+            </a>
             <a
               href={GITHUB_REPO_URL}
               target="_blank"
@@ -1398,8 +1401,12 @@ export function LandingPage({
             </span>
             <span>&bull; Living Expense Intelligence &bull; Open Source (MIT)</span>
           </div>
-          <div className="font-mono text-[11px] text-emerald-300/70">
-            100% Data Sovereignty &bull; Zero Telemetry
+          <div className="flex flex-wrap items-center justify-center gap-4 font-mono text-[11px] text-emerald-300/70">
+            <a href="./docs/" className="text-lime-300 hover:text-lime-200 underline underline-offset-4">
+              Documentation
+            </a>
+            <span>&bull;</span>
+            <span>100% Data Sovereignty &bull; Zero Telemetry</span>
           </div>
         </div>
       </footer>
