@@ -137,12 +137,12 @@ export default function DynamicVirtualCard({ transaction, cardInfo }) {
         </div>
 
         {/* Lock to Merchant Badge */}
-        <div className="pt-2 border-t border-white/5 flex items-center justify-between text-[11px] text-emerald-200/80">
-          <div className="flex items-center gap-1.5 font-mono truncate max-w-[210px]">
+        <div className="pt-2 border-t border-white/5 flex flex-wrap items-center justify-between gap-2 text-[11px] text-emerald-200/80">
+          <div className="flex items-center gap-1.5 font-mono min-w-0">
             <Lock className="w-3 h-3 text-emerald-400 shrink-0" />
             <span className="truncate">Matched to {merchantName.slice(0, 18)}</span>
           </div>
-          <span className="font-mono text-emerald-300 font-semibold shrink-0">
+          <span className="font-mono text-emerald-300 font-semibold whitespace-nowrap">
             {theme.benefit.split('·')[0].trim()}
           </span>
         </div>

@@ -38,6 +38,7 @@ import {
   FileSpreadsheet,
   Plus,
   ChevronDown,
+  ChevronUp,
   CheckCheck
 } from 'lucide-react';
 
@@ -197,6 +198,7 @@ export function TransactionsTab({
   const [feedPage, setFeedPage] = useState(1);
   const [feedPageSize, setFeedPageSize] = useState(15);
   const [isFilterDrawerOpen, setIsFilterDrawerOpen] = useState(false);
+  const [mobileExpandedTxId, setMobileExpandedTxId] = useState(null);
 
   // Merchant Inspector State (support URL deep link via ?tx=... or ?inspect=...)
   const [inspectedTx, setInspectedTx] = useState(() => {
@@ -356,6 +358,173 @@ export function TransactionsTab({
   const activeDossier = useMemo(() => {
     return resolveMerchantDossier(rawInspectedTx, categoryOverrides);
   }, [rawInspectedTx, categoryOverrides]);
+
+  const renderInspectorPanel = ({ isMobileInline = false } = {}) => {
+    if (!activeDossier) return null;
+    return (
+      <div className="space-y-4 sm:space-y-5">
+        {isMobileInline && (
+          <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-white/10">
+            <span className="text-[11px] font-mono uppercase tracking-wider text-lime-300 font-bold">
+              Transaction Details
+            </span>
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setMobileExpandedTxId(null);
+              }}
+              aria-label="Close transaction details"
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/15 border border-white/15 text-[11px] font-mono text-white cursor-pointer whitespace-nowrap"
+            >
+              <X className="w-3.5 h-3.5 text-lime-400" />
+              <span>Close</span>
+            </button>
+          </div>
+        )}
+
+        {/* 1. Dynamic Virtual Card */}
+        <DynamicVirtualCard transaction={activeDossier} />
+
+        {/* 2. Forensic Detail Panel */}
+        {dossierMode === 'enriched' ? (
+          <div className="space-y-4 pt-1">
+            <TopographicMap transaction={activeDossier} />
+
+            <button
+              type="button"
+              onClick={() => setIsDisputeOpen(true)}
+              className="w-full py-3 px-5 rounded-xl border border-white/20 bg-white/5 hover:bg-white/10 text-xs font-semibold text-white tracking-normal transition shadow-sm text-center cursor-pointer font-sans"
+            >
+              Dispute transaction
+            </button>
+
+            <div className="space-y-2.5 pt-2 text-xs">
+              <div className="flex justify-between gap-3 py-2 border-b border-white/10">
+                <span className="text-emerald-200/50 font-normal shrink-0">Merchant Name</span>
+                <span className="font-semibold text-white text-right tracking-tight truncate">{activeDossier.merchantName}</span>
+              </div>
+              <div className="flex justify-between gap-3 py-2 border-b border-white/10">
+                <span className="text-emerald-200/50 font-normal shrink-0">Category</span>
+                <span className="font-semibold text-lime-400 text-right tracking-tight">{activeDossier.category}</span>
+              </div>
+              <div className="flex justify-between gap-3 py-2 border-b border-white/10">
+                <span className="text-emerald-200/50 font-normal shrink-0">Physical Location</span>
+                <span className="font-medium text-white text-right tracking-tight">{activeDossier.address}</span>
+              </div>
+              <div className="flex justify-between gap-3 py-2 border-b border-white/10">
+                <span className="text-emerald-200/50 font-normal shrink-0">Phone Number</span>
+                <a href={`tel:${activeDossier.phone}`} className="font-mono text-lime-400 hover:underline">
+                  {activeDossier.phone}
+                </a>
+              </div>
+              <div className="flex justify-between gap-3 py-2 border-b border-white/10">
+                <span className="text-emerald-200/50 font-normal shrink-0">Official Website</span>
+                <a
+                  href={`https://${activeDossier.website}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-lime-400 hover:underline flex items-center gap-1 font-mono font-medium truncate"
+                >
+                  <span className="truncate">{activeDossier.website}</span>
+                  <ExternalLink className="w-3 h-3 text-emerald-400/60 shrink-0" />
+                </a>
+              </div>
+              <div className="flex justify-between gap-3 py-2 border-b border-white/10">
+                <span className="text-emerald-200/50 font-normal shrink-0">Channel</span>
+                <span className="font-medium text-white text-right">{activeDossier.channel}</span>
+              </div>
+              <div className="flex justify-between gap-3 py-2">
+                <span className="text-emerald-200/50 font-normal shrink-0">Payment Rails</span>
+                <span className="font-medium text-white font-mono text-right">{activeDossier.account}</span>
+              </div>
+            </div>
+
+            <div className="pt-2 border-t border-white/10 flex items-center justify-between text-[11px] text-emerald-200/60 font-mono">
+              <span className="text-lime-400 font-semibold flex items-center gap-1">
+                <CheckCheck className="w-3.5 h-3.5" />
+                Confidence: {activeDossier.matchScore}%
+              </span>
+              <button
+                type="button"
+                onClick={() => setIsJsonOpen(true)}
+                className="underline text-emerald-300 hover:text-white flex items-center gap-1 cursor-pointer"
+              >
+                <Code2 className="w-3 h-3" />
+                <span>View JSON</span>
+              </button>
+            </div>
+          </div>
+        ) : (
+          <div className="space-y-4 font-mono text-xs pt-1">
+            <div className="rounded-2xl border border-white/10 bg-[#08120A] p-5 space-y-3 shadow-inner">
+              <div className="flex justify-between items-start gap-2">
+                <span className="text-emerald-200/50 uppercase tracking-wider text-[10px] shrink-0">DESCRIPTOR:</span>
+                <span className="font-bold text-lime-400 text-right break-all">{activeDossier.rawDescriptor}</span>
+              </div>
+              <div className="flex justify-between items-start gap-2 pt-2.5 border-t border-white/10">
+                <span className="text-emerald-200/50 uppercase tracking-wider text-[10px] shrink-0">MCC:</span>
+                <span className="font-medium text-slate-200 text-right">{activeDossier.mcc}</span>
+              </div>
+            </div>
+
+            <hr className="my-2 border-white/10" />
+
+            <div className="space-y-2.5 font-sans text-xs">
+              <div className="flex justify-between py-1.5 border-b border-white/10">
+                <span className="text-emerald-200/50">City</span>
+                <span className="font-bold text-white font-mono">{activeDossier.city.toUpperCase()}</span>
+              </div>
+              <div className="flex justify-between py-1.5 border-b border-white/10">
+                <span className="text-emerald-200/50">Region</span>
+                <span className="font-bold text-white font-mono">{activeDossier.region.toUpperCase()}</span>
+              </div>
+              <div className="flex justify-between py-1.5 border-b border-white/10">
+                <span className="text-emerald-200/50">Coordinates</span>
+                <span className="font-mono text-lime-400">{activeDossier.lat.toFixed(4)}, {activeDossier.lng.toFixed(4)}</span>
+              </div>
+              <div className="flex justify-between py-1.5">
+                <span className="text-emerald-200/50">Country</span>
+                <span className="font-bold text-white font-mono">{activeDossier.country.toUpperCase()}</span>
+              </div>
+            </div>
+
+            <div className="p-4 bg-[#08120A] rounded-2xl border border-white/10 text-xs font-sans text-emerald-200/70 flex items-center justify-between">
+              <span>
+                Authorized: <strong className="font-mono text-white">{activeDossier.account}</strong>
+              </span>
+              <span>
+                Latency: <strong className="font-mono text-lime-400">{activeDossier.authLatencyMs}ms</strong>
+              </span>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setIsJsonOpen(true)}
+              className="w-full py-3 rounded-xl bg-white/10 text-white font-mono text-xs hover:bg-white/20 transition flex items-center justify-center gap-2 shadow-sm cursor-pointer border border-white/10"
+            >
+              <Code2 className="w-4 h-4 text-lime-400" />
+              <span>Inspect ISO-8583 JSON Response</span>
+            </button>
+          </div>
+        )}
+
+        {isMobileInline && (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              setMobileExpandedTxId(null);
+            }}
+            className="w-full py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-mono text-emerald-200 flex items-center justify-center gap-1.5 cursor-pointer"
+          >
+            <ChevronUp className="w-4 h-4 text-lime-400" />
+            <span>Collapse Details</span>
+          </button>
+        )}
+      </div>
+    );
+  };
 
   return (
     <div className="space-y-10">
@@ -653,11 +822,17 @@ export function TransactionsTab({
               ) : (
                 paginatedFeedTxs.map((tx) => {
                   const isSelected = activeDossier?.id === tx.id;
+                  const isMobileExpanded = mobileExpandedTxId === tx.id;
                   const effectiveCat = categoryOverrides[tx.id] || tx.category;
                   const avatar = getMerchantAvatar(effectiveCat, tx.payee || tx.merchantName);
                   const AvatarIcon = avatar.icon;
                   const displayName = tx.payee || tx.merchantName || 'Merchant';
                   const isRecentlyEdited = lastEditedTxId === tx.id;
+
+                  const handleRowClick = () => {
+                    selectTransaction(tx);
+                    setMobileExpandedTxId((prev) => (prev === tx.id ? null : tx.id));
+                  };
 
                   // Formatted date for clear, unambiguous transaction timeline
                   const formattedDate = new Date(tx.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
@@ -665,120 +840,142 @@ export function TransactionsTab({
                   if (dossierMode === 'raw') {
                     // Raw Bank Rails View
                     return (
-                      <div
-                        key={tx.id}
-                        onClick={() => selectTransaction(tx)}
-                        className={`p-4 rounded-2xl flex items-center justify-between cursor-pointer transition-all ${
-                          isSelected
-                            ? 'bg-[#142617] border border-lime-400/60 shadow-lg ring-1 ring-lime-400/40 text-white'
-                            : 'bg-white/[0.03] hover:bg-white/[0.07] border border-white/5 text-slate-200'
-                        }`}
-                      >
-                        <div className="flex items-center gap-3.5 min-w-0">
-                          <div className="w-10 h-10 rounded-xl bg-lime-400/10 text-lime-400 flex items-center justify-center shrink-0 font-bold border border-lime-400/20">
-                            <CreditCard className="w-5 h-5" />
+                      <div key={tx.id}>
+                        <div
+                          onClick={handleRowClick}
+                          className={`p-4 rounded-2xl flex items-center justify-between cursor-pointer transition-all ${
+                            isSelected
+                              ? 'bg-[#142617] border border-lime-400/60 shadow-lg ring-1 ring-lime-400/40 text-white'
+                              : 'bg-white/[0.03] hover:bg-white/[0.07] border border-white/5 text-slate-200'
+                          }`}
+                        >
+                          <div className="flex items-center gap-3.5 min-w-0">
+                            <div className="w-10 h-10 rounded-xl bg-lime-400/10 text-lime-400 flex items-center justify-center shrink-0 font-bold border border-lime-400/20">
+                              <CreditCard className="w-5 h-5" />
+                            </div>
+                            <div className="min-w-0">
+                              <div className="font-mono font-bold text-xs text-white tracking-tight truncate">
+                                {tx.rawDescriptor || `${displayName.toUpperCase().slice(0, 16)}*POS`}
+                              </div>
+                              <div className="text-[11px] font-mono text-emerald-200/50 mt-0.5">
+                                {tx.date} &bull; MCC {tx.mccCode || '7399'}
+                              </div>
+                            </div>
                           </div>
-                          <div className="min-w-0">
-                            <div className="font-mono font-bold text-xs text-white tracking-tight truncate">
-                              {tx.rawDescriptor || `${displayName.toUpperCase().slice(0, 16)}*POS`}
+                          <div className="flex items-center gap-2 shrink-0 pl-3">
+                            <div className="font-mono font-bold text-sm text-lime-400">
+                              -${Number(tx.amount).toFixed(2)}
                             </div>
-                            <div className="text-[11px] font-mono text-emerald-200/50 mt-0.5">
-                              {tx.date} &bull; MCC {tx.mccCode || '7399'}
-                            </div>
+                            <span className="lg:hidden text-emerald-300/70">
+                              {isMobileExpanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+                            </span>
                           </div>
                         </div>
-                        <div className="font-mono font-bold text-sm text-lime-400 shrink-0 pl-3">
-                          -${Number(tx.amount).toFixed(2)}
-                        </div>
+
+                        {isMobileExpanded && (
+                          <div className="lg:hidden mt-2 mb-1 p-3.5 rounded-2xl bg-[#0D1C11]/95 border border-lime-400/35 shadow-2xl space-y-4">
+                            {renderInspectorPanel({ isMobileInline: true })}
+                          </div>
+                        )}
                       </div>
                     );
                   }
 
                   // Enriched Mercury View
                   return (
-                    <div
-                      key={tx.id}
-                      onClick={() => selectTransaction(tx)}
-                      className={`p-3 sm:p-4 rounded-2xl flex items-center justify-between cursor-pointer transition-all ${
-                        isSelected
-                          ? 'bg-[#142617] text-white shadow-xl border border-lime-400/60 ring-1 ring-lime-400/40'
-                          : 'bg-white/[0.03] hover:bg-white/[0.07] border border-white/5 text-slate-100'
-                      }`}
-                    >
-                      {/* Left: Date + Avatar + Merchant + Subtitle */}
-                      <div className="flex items-center gap-2.5 sm:gap-4 min-w-0">
-                        {/* Date Column - Always display formatted date for clear row-level clarity */}
-                        <div className={`w-11 sm:w-14 shrink-0 text-[11px] sm:text-xs font-mono whitespace-nowrap ${isSelected ? 'text-lime-300 font-semibold' : 'text-emerald-200/70'}`}>
-                          {formattedDate}
+                    <div key={tx.id}>
+                      <div
+                        onClick={handleRowClick}
+                        className={`p-3 sm:p-4 rounded-2xl flex items-center justify-between cursor-pointer transition-all ${
+                          isSelected
+                            ? 'bg-[#142617] text-white shadow-xl border border-lime-400/60 ring-1 ring-lime-400/40'
+                            : 'bg-white/[0.03] hover:bg-white/[0.07] border border-white/5 text-slate-100'
+                        }`}
+                      >
+                        {/* Left: Date + Avatar + Merchant + Subtitle */}
+                        <div className="flex items-center gap-2.5 sm:gap-4 min-w-0">
+                          {/* Date Column - Always display formatted date for clear row-level clarity */}
+                          <div className={`w-11 sm:w-14 shrink-0 text-[11px] sm:text-xs font-mono whitespace-nowrap ${isSelected ? 'text-lime-300 font-semibold' : 'text-emerald-200/70'}`}>
+                            {formattedDate}
+                          </div>
+
+                          {/* Circular Brand Avatar */}
+                          <div className={`w-8 h-8 sm:w-10 sm:h-10 rounded-full flex items-center justify-center shrink-0 shadow-sm font-bold text-xs ${avatar.bg}`}>
+                            {avatar.isText ? (
+                              <span className="text-[10px] tracking-tighter uppercase font-black">{avatar.label.slice(0, 3)}</span>
+                            ) : (
+                              <AvatarIcon className="w-4 h-4 sm:w-5 sm:h-5" />
+                            )}
+                          </div>
+
+                          {/* Merchant Name & Cardholder */}
+                          <div className="min-w-0 pr-1 sm:pr-2">
+                            <div className={`font-semibold text-xs sm:text-sm tracking-tight truncate ${isSelected ? 'text-white' : 'text-slate-100'}`}>
+                              {displayName}
+                            </div>
+                            <div className={`text-[11px] sm:text-xs truncate font-mono mt-0.5 ${isSelected ? 'text-emerald-200/80' : 'text-emerald-200/50'}`}>
+                              {tx.account || 'Primary Account'} &bull; {tx.date}
+                            </div>
+                          </div>
                         </div>
 
-                        {/* Circular Brand Avatar */}
-                        <div className={`w-8 h-8 sm:w-10 sm:h-10 rounded-full flex items-center justify-center shrink-0 shadow-sm font-bold text-xs ${avatar.bg}`}>
-                          {avatar.isText ? (
-                            <span className="text-[10px] tracking-tighter uppercase font-black">{avatar.label.slice(0, 3)}</span>
-                          ) : (
-                            <AvatarIcon className="w-4 h-4 sm:w-5 sm:h-5" />
+                        {/* Right: Life Moment Tag, Category Selector & Amount */}
+                        <div className="flex items-center gap-2 sm:gap-3.5 shrink-0 pl-2">
+                          {onToggleLifeMoment && (
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                onToggleLifeMoment(tx.id);
+                              }}
+                              title="Tag as a one-off Life Moment so it separates from everyday baseline"
+                              className={`hidden md:inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-mono border transition-colors cursor-pointer ${
+                                lifeMomentIds.has(String(tx.id))
+                                  ? 'bg-amber-400/20 border-amber-400/50 text-amber-300 font-bold'
+                                  : 'bg-white/5 border-white/10 text-emerald-200/60 hover:text-white'
+                              }`}
+                            >
+                              <Sparkles className="w-3 h-3" />
+                              <span>{lifeMomentIds.has(String(tx.id)) ? 'Life Moment' : 'Tag Moment'}</span>
+                            </button>
                           )}
-                        </div>
+                          {/* Interactive Category Selector */}
+                          <div className="relative hidden sm:inline-block" onClick={(e) => e.stopPropagation()}>
+                            <select
+                              value={effectiveCat}
+                              onChange={(e) => handleCategoryChange(tx, e.target.value, e)}
+                              title="Click to reclassify category"
+                              className={`appearance-none text-xs rounded-xl pl-3 pr-7 py-1.5 font-medium border cursor-pointer focus:outline-none transition-all ${
+                                isRecentlyEdited
+                                  ? 'bg-lime-400 text-neutral-950 font-bold border-lime-400 shadow-md ring-2 ring-lime-400/50'
+                                  : isSelected
+                                  ? 'bg-white/10 hover:bg-white/15 border-white/20 text-emerald-200 focus:border-lime-400'
+                                  : 'bg-black/30 hover:bg-black/50 border-white/10 text-emerald-100/90 focus:border-lime-400'
+                              }`}
+                            >
+                              {categorySelectOptions.map((c) => (
+                                <option key={c} value={c} className="bg-[#0B180E] text-white">
+                                  {c}
+                                </option>
+                              ))}
+                            </select>
+                            <ChevronDown className="w-3.5 h-3.5 text-emerald-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none opacity-80" />
+                          </div>
 
-                        {/* Merchant Name & Cardholder */}
-                        <div className="min-w-0 pr-1 sm:pr-2">
-                          <div className={`font-semibold text-xs sm:text-sm tracking-tight truncate ${isSelected ? 'text-white' : 'text-slate-100'}`}>
-                            {displayName}
+                          <div className={`font-mono font-bold text-sm tracking-tight ${isSelected ? 'text-lime-300' : 'text-white'}`}>
+                            -${Number(tx.amount).toFixed(2)}
                           </div>
-                          <div className={`text-[11px] sm:text-xs truncate font-mono mt-0.5 ${isSelected ? 'text-emerald-200/80' : 'text-emerald-200/50'}`}>
-                            {tx.account || 'Primary Account'} &bull; {tx.date}
-                          </div>
+                          <span className="lg:hidden text-emerald-300/70">
+                            {isMobileExpanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+                          </span>
                         </div>
                       </div>
 
-                      {/* Right: Life Moment Tag, Category Selector & Amount */}
-                      <div className="flex items-center gap-2.5 sm:gap-3.5 shrink-0 pl-2">
-                        {onToggleLifeMoment && (
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              onToggleLifeMoment(tx.id);
-                            }}
-                            title="Tag as a one-off Life Moment so it separates from everyday baseline"
-                            className={`hidden md:inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-mono border transition-colors cursor-pointer ${
-                              lifeMomentIds.has(String(tx.id))
-                                ? 'bg-amber-400/20 border-amber-400/50 text-amber-300 font-bold'
-                                : 'bg-white/5 border-white/10 text-emerald-200/60 hover:text-white'
-                            }`}
-                          >
-                            <Sparkles className="w-3 h-3" />
-                            <span>{lifeMomentIds.has(String(tx.id)) ? 'Life Moment' : 'Tag Moment'}</span>
-                          </button>
-                        )}
-                        {/* Interactive Category Selector */}
-                        <div className="relative hidden sm:inline-block" onClick={(e) => e.stopPropagation()}>
-                          <select
-                            value={effectiveCat}
-                            onChange={(e) => handleCategoryChange(tx, e.target.value, e)}
-                            title="Click to reclassify category"
-                            className={`appearance-none text-xs rounded-xl pl-3 pr-7 py-1.5 font-medium border cursor-pointer focus:outline-none transition-all ${
-                              isRecentlyEdited
-                                ? 'bg-lime-400 text-neutral-950 font-bold border-lime-400 shadow-md ring-2 ring-lime-400/50'
-                                : isSelected
-                                ? 'bg-white/10 hover:bg-white/15 border-white/20 text-emerald-200 focus:border-lime-400'
-                                : 'bg-black/30 hover:bg-black/50 border-white/10 text-emerald-100/90 focus:border-lime-400'
-                            }`}
-                          >
-                            {categorySelectOptions.map((c) => (
-                              <option key={c} value={c} className="bg-[#0B180E] text-white">
-                                {c}
-                              </option>
-                            ))}
-                          </select>
-                          <ChevronDown className="w-3.5 h-3.5 text-emerald-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none opacity-80" />
+                      {isMobileExpanded && (
+                        <div className="lg:hidden mt-2 mb-1 p-3.5 rounded-2xl bg-[#0D1C11]/95 border border-lime-400/35 shadow-2xl space-y-4">
+                          {renderInspectorPanel({ isMobileInline: true })}
                         </div>
-
-                        <div className={`font-mono font-bold text-sm tracking-tight ${isSelected ? 'text-lime-300' : 'text-white'}`}>
-                          -${Number(tx.amount).toFixed(2)}
-                        </div>
-                      </div>
+                      )}
                     </div>
                   );
                 })
@@ -836,138 +1033,9 @@ export function TransactionsTab({
             )}
           </div>
 
-          {/* Right Column: Dynamic Virtual Card & Forensic Inspector (5 cols, Sticky) */}
-          <div className="lg:col-span-5 space-y-6 lg:sticky lg:top-24">
-            
-            {/* 1. Dynamic Virtual Card (Authentic Amex, Chase Sapphire, Debit, BoA, Apple Card) */}
-            <DynamicVirtualCard transaction={activeDossier} />
-
-            {/* 2. Forensic Detail Panel (Map & Verified POS Metadata) */}
-            {dossierMode === 'enriched' ? (
-              <div className="space-y-4 pt-1">
-                {/* Stylized Vector Topographic Map (Dynamically reflects Kyoto, NYC, Park City, California etc.) */}
-                <TopographicMap transaction={activeDossier} />
-
-                {/* Dispute Button */}
-                <button
-                  onClick={() => setIsDisputeOpen(true)}
-                  className="w-full py-3 px-5 rounded-xl border border-white/20 bg-white/5 hover:bg-white/10 text-xs font-semibold text-white tracking-normal transition shadow-sm text-center cursor-pointer font-sans"
-                >
-                  Dispute transaction
-                </button>
-
-                {/* Metadata Table */}
-                <div className="space-y-2.5 pt-2 text-xs">
-                  <div className="flex justify-between py-2 border-b border-white/10">
-                    <span className="text-emerald-200/50 font-normal">Merchant Name</span>
-                    <span className="font-semibold text-white text-right tracking-tight">{activeDossier.merchantName}</span>
-                  </div>
-                  <div className="flex justify-between py-2 border-b border-white/10">
-                    <span className="text-emerald-200/50 font-normal">Category</span>
-                    <span className="font-semibold text-lime-400 text-right tracking-tight">{activeDossier.category}</span>
-                  </div>
-                  <div className="flex justify-between py-2 border-b border-white/10">
-                    <span className="text-emerald-200/50 font-normal">Physical Location</span>
-                    <span className="font-medium text-white text-right tracking-tight">{activeDossier.address}</span>
-                  </div>
-                  <div className="flex justify-between py-2 border-b border-white/10">
-                    <span className="text-emerald-200/50 font-normal">Phone Number</span>
-                    <a href={`tel:${activeDossier.phone}`} className="font-mono text-lime-400 hover:underline">
-                      {activeDossier.phone}
-                    </a>
-                  </div>
-                  <div className="flex justify-between py-2 border-b border-white/10">
-                    <span className="text-emerald-200/50 font-normal">Official Website</span>
-                    <a
-                      href={`https://${activeDossier.website}`}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="text-lime-400 hover:underline flex items-center gap-1 font-mono font-medium"
-                    >
-                      <span>{activeDossier.website}</span>
-                      <ExternalLink className="w-3 h-3 text-emerald-400/60" />
-                    </a>
-                  </div>
-                  <div className="flex justify-between py-2 border-b border-white/10">
-                    <span className="text-emerald-200/50 font-normal">Channel</span>
-                    <span className="font-medium text-white">{activeDossier.channel}</span>
-                  </div>
-                  <div className="flex justify-between py-2">
-                    <span className="text-emerald-200/50 font-normal">Payment Rails</span>
-                    <span className="font-medium text-white font-mono">{activeDossier.account}</span>
-                  </div>
-                </div>
-
-                <div className="pt-2 border-t border-white/10 flex items-center justify-between text-[11px] text-emerald-200/60 font-mono">
-                  <span className="text-lime-400 font-semibold flex items-center gap-1">
-                    <CheckCheck className="w-3.5 h-3.5" />
-                    Confidence: {activeDossier.matchScore}%
-                  </span>
-                  <button
-                    onClick={() => setIsJsonOpen(true)}
-                    className="underline text-emerald-300 hover:text-white flex items-center gap-1 cursor-pointer"
-                  >
-                    <Code2 className="w-3 h-3" />
-                    <span>View JSON</span>
-                  </button>
-                </div>
-              </div>
-            ) : (
-              /* Raw Bank Rails View */
-              <div className="space-y-4 font-mono text-xs pt-1">
-                {/* Descriptor & MCC Box */}
-                <div className="rounded-2xl border border-white/10 bg-[#08120A] p-5 space-y-3 shadow-inner">
-                  <div className="flex justify-between items-start gap-2">
-                    <span className="text-emerald-200/50 uppercase tracking-wider text-[10px] shrink-0">DESCRIPTOR:</span>
-                    <span className="font-bold text-lime-400 text-right break-all">{activeDossier.rawDescriptor}</span>
-                  </div>
-                  <div className="flex justify-between items-start gap-2 pt-2.5 border-t border-white/10">
-                    <span className="text-emerald-200/50 uppercase tracking-wider text-[10px] shrink-0">MCC:</span>
-                    <span className="font-medium text-slate-200 text-right">{activeDossier.mcc}</span>
-                  </div>
-                </div>
-
-                <hr className="my-2 border-white/10" />
-
-                {/* Location fields */}
-                <div className="space-y-2.5 font-sans text-xs">
-                  <div className="flex justify-between py-1.5 border-b border-white/10">
-                    <span className="text-emerald-200/50">City</span>
-                    <span className="font-bold text-white font-mono">{activeDossier.city.toUpperCase()}</span>
-                  </div>
-                  <div className="flex justify-between py-1.5 border-b border-white/10">
-                    <span className="text-emerald-200/50">Region</span>
-                    <span className="font-bold text-white font-mono">{activeDossier.region.toUpperCase()}</span>
-                  </div>
-                  <div className="flex justify-between py-1.5 border-b border-white/10">
-                    <span className="text-emerald-200/50">Coordinates</span>
-                    <span className="font-mono text-lime-400">{activeDossier.lat.toFixed(4)}, {activeDossier.lng.toFixed(4)}</span>
-                  </div>
-                  <div className="flex justify-between py-1.5">
-                    <span className="text-emerald-200/50">Country</span>
-                    <span className="font-bold text-white font-mono">{activeDossier.country.toUpperCase()}</span>
-                  </div>
-                </div>
-
-                {/* Card & Latency */}
-                <div className="p-4 bg-[#08120A] rounded-2xl border border-white/10 text-xs font-sans text-emerald-200/70 flex items-center justify-between">
-                  <span>
-                    Authorized: <strong className="font-mono text-white">{activeDossier.account}</strong>
-                  </span>
-                  <span>
-                    Latency: <strong className="font-mono text-lime-400">{activeDossier.authLatencyMs}ms</strong>
-                  </span>
-                </div>
-
-                <button
-                  onClick={() => setIsJsonOpen(true)}
-                  className="w-full py-3 rounded-xl bg-white/10 text-white font-mono text-xs hover:bg-white/20 transition flex items-center justify-center gap-2 shadow-sm cursor-pointer border border-white/10"
-                >
-                  <Code2 className="w-4 h-4 text-lime-400" />
-                  <span>Inspect ISO-8583 JSON Response</span>
-                </button>
-              </div>
-            )}
+          {/* Right Column: Dynamic Virtual Card & Forensic Inspector (5 cols, Sticky on Desktop Only) */}
+          <div className="hidden lg:block lg:col-span-5 space-y-6 lg:sticky lg:top-24">
+            {renderInspectorPanel({ isMobileInline: false })}
           </div>
         </div>
       </div>
