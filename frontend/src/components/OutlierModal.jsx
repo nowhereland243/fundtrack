@@ -16,6 +16,7 @@ import {
   Layers,
 } from 'lucide-react';
 import TopographicOverlay from './TopographicOverlay';
+import { useModalBackClose } from '../utils/useModalBackClose';
 
 export function OutlierModal({
   isOpen,
@@ -38,6 +39,8 @@ export function OutlierModal({
 
   const [viewScope, setViewScope] = useState('active'); // 'active' | 'all'
   const [searchTerm, setSearchTerm] = useState('');
+
+  useModalBackClose(isOpen, onClose);
   const [minAmountFilter, setMinAmountFilter] = useState(500);
 
   // Pool of candidate outliers based on active toggle
@@ -119,9 +122,14 @@ export function OutlierModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/80 backdrop-blur-xl animate-in fade-in duration-200">
+    <div
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-2 sm:p-6 bg-black/80 backdrop-blur-xl animate-in fade-in duration-200"
+    >
       <div
-        className="w-full max-w-4xl max-h-[90vh] bg-[#0B180E] border border-white/10 rounded-[28px] sm:rounded-[36px] shadow-2xl flex flex-col overflow-hidden text-slate-100 relative"
+        className="w-full max-w-4xl max-h-[92dvh] bg-[#0B180E] border border-white/10 rounded-[24px] sm:rounded-[36px] shadow-2xl flex flex-col overflow-hidden text-slate-100 relative"
         onClick={(e) => e.stopPropagation()}
       >
         <TopographicOverlay className="opacity-15 pointer-events-none" />

@@ -148,12 +148,13 @@ export default function App() {
 
   const handleTabChange = (tabId) => {
     const normalized = normalizeTabId(tabId);
+    if (normalized === activeTab && activeView === 'app') return;
     setActiveTab(normalized);
     try {
       const url = new URL(window.location);
       url.searchParams.set('view', 'app');
       url.searchParams.set('tab', normalized);
-      window.history.replaceState({}, '', url);
+      window.history.pushState({ view: 'app', tab: normalized }, '', url);
     } catch {
       // ignore
     }
@@ -167,7 +168,7 @@ export default function App() {
       const url = new URL(window.location);
       url.searchParams.set('view', 'app');
       url.searchParams.set('tab', normalized);
-      window.history.replaceState({}, '', url);
+      window.history.pushState({ view: 'app', tab: normalized }, '', url);
     } catch {
       // ignore
     }
@@ -183,7 +184,7 @@ export default function App() {
       const url = new URL(window.location);
       url.searchParams.delete('view');
       url.searchParams.delete('tab');
-      window.history.replaceState({}, '', url);
+      window.history.pushState({ view: 'landing' }, '', url);
     } catch {
       // ignore
     }
@@ -191,6 +192,36 @@ export default function App() {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   };
+
+  // Sync view & active tab on browser Back / Forward (iOS swipe-back & < button)
+  useEffect(() => {
+    const handlePopState = (e) => {
+      if (e?.state && e.state.__fundtrackModal) return;
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const tabParam = params.get('tab');
+        const viewParam = params.get('view');
+        const hasAppParams =
+          viewParam === 'app' ||
+          Boolean(tabParam) ||
+          params.has('month') ||
+          params.has('start') ||
+          params.has('end') ||
+          params.has('modal');
+
+        if (!isDemoMode() || hasAppParams) {
+          setActiveView('app');
+          setActiveTab(normalizeTabId(tabParam));
+        } else {
+          setActiveView('landing');
+        }
+      } catch {
+        // ignore
+      }
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
 
   const [navTargetMonth, setNavTargetMonth] = useState('');
   const [navTargetCategory, setNavTargetCategory] = useState(null);

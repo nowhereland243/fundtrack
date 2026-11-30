@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { X, ShieldCheck, Wallet, Eye, EyeOff, RotateCcw, KeyRound } from 'lucide-react';
 import { isDemoMode, getApiToken, setApiToken } from '../data/api';
+import { useModalBackClose } from '../utils/useModalBackClose';
 
 export function ProfileSettingsModal({
   isOpen,
@@ -33,6 +34,8 @@ export function ProfileSettingsModal({
       }
     }
   }, [isOpen, profile, demoMode]);
+
+  useModalBackClose(isOpen, onClose);
 
   if (!isOpen) return null;
 
@@ -84,9 +87,14 @@ export function ProfileSettingsModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-md">
-      <div className="w-full max-w-md rounded-[28px] bg-[#0D1A10] border border-white/15 shadow-2xl p-6 space-y-5">
-        <div className="flex items-start justify-between gap-3">
+    <div
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-2 sm:p-4 bg-black/75 backdrop-blur-md"
+    >
+      <div className="w-full max-w-md max-h-[92dvh] rounded-[24px] sm:rounded-[28px] bg-[#0D1A10] border border-white/15 shadow-2xl flex flex-col overflow-hidden">
+        <div className="flex-shrink-0 flex items-start justify-between gap-3 p-5 sm:p-6 pb-3 border-b border-white/10">
           <div>
             <h3 className="text-lg font-bold text-white flex items-center gap-2">
               <Wallet className="w-5 h-5 text-lime-400" />
@@ -105,7 +113,7 @@ export function ProfileSettingsModal({
           </button>
         </div>
 
-        <form onSubmit={handleSave} className="space-y-4">
+        <form onSubmit={handleSave} className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-5 sm:p-6 space-y-4">
           <div>
             <label className="block text-xs font-mono uppercase tracking-wider text-emerald-200/70 mb-1.5">
               Monthly Take-Home Pay ($)

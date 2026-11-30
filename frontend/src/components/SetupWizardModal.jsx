@@ -23,6 +23,7 @@ import {
   MCP_GUIDE_URL,
   buildMcpConfigJson,
 } from '../data/onboardingConfig';
+import { useModalBackClose } from '../utils/useModalBackClose';
 
 export function SetupWizardModal({
   isOpen,
@@ -43,6 +44,8 @@ export function SetupWizardModal({
   const [privacyMode, setPrivacyMode] = useState('privacy_first');
   const [repoPath, setRepoPath] = useState('/path/to/fundtrack');
   const [remoteUrl, setRemoteUrl] = useState('https://your-fundtrack.example.com/mcp');
+
+  useModalBackClose(isOpen, onClose);
 
   if (!isOpen) return null;
 
@@ -81,26 +84,38 @@ export function SetupWizardModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-md"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-2 sm:p-4 bg-black/75 backdrop-blur-md"
       role="dialog"
       aria-modal="true"
       aria-labelledby="setup-wizard-title"
     >
-      <div className="relative w-full max-w-4xl rounded-[28px] border border-white/15 bg-[#0D1A10]/95 shadow-2xl backdrop-blur-2xl overflow-hidden">
-        {/* Header */}
-        <div className="flex items-start justify-between gap-4 px-6 pt-6 pb-4 border-b border-white/10">
-          <div>
-            <div className="flex items-center gap-2 flex-wrap mb-2">
-              <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/5 border border-white/15 text-[11px] font-mono text-lime-300">
+      <div className="relative w-full max-w-4xl max-h-[92dvh] rounded-[24px] sm:rounded-[28px] border border-white/15 bg-[#0D1A10]/95 shadow-2xl backdrop-blur-2xl overflow-hidden flex flex-col">
+        {/* Pinned Header */}
+        <div className="flex-shrink-0 flex items-start justify-between gap-3 px-4 pt-4 pb-3 sm:px-6 sm:pt-6 sm:pb-4 border-b border-white/10">
+          <div className="min-w-0">
+            <div className="flex items-center gap-2 flex-wrap mb-1.5">
+              <button
+                type="button"
+                onClick={onClose}
+                aria-label="Back"
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-[11px] font-semibold text-white transition-colors cursor-pointer whitespace-nowrap flex-shrink-0"
+              >
+                <ArrowLeft className="w-3.5 h-3.5 text-lime-400" />
+                <span>Back</span>
+              </button>
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/5 border border-white/15 text-[10px] sm:text-[11px] font-mono text-lime-300 whitespace-nowrap">
                 <Sparkles className="w-3.5 h-3.5 text-lime-400" />
                 <span>{isEli5 ? 'Easy Setup Guide' : 'Zero-Friction Setup Wizard'}</span>
               </div>
               {onChangeCopyTone && (
-                <div className="inline-flex items-center p-0.5 rounded-xl bg-white/5 border border-white/15 text-[10px] font-semibold">
+                <div className="inline-flex items-center p-0.5 rounded-xl bg-white/5 border border-white/15 text-[10px] font-semibold flex-shrink-0">
                   <button
                     type="button"
                     onClick={() => onChangeCopyTone('pro')}
-                    className={`px-2 py-1 rounded-lg cursor-pointer ${
+                    className={`px-2 py-1 rounded-lg cursor-pointer whitespace-nowrap ${
                       !isEli5 ? 'bg-lime-400 text-neutral-950 font-bold' : 'text-emerald-200/70'
                     }`}
                   >
@@ -109,7 +124,7 @@ export function SetupWizardModal({
                   <button
                     type="button"
                     onClick={() => onChangeCopyTone('eli5')}
-                    className={`px-2 py-1 rounded-lg cursor-pointer ${
+                    className={`px-2 py-1 rounded-lg cursor-pointer whitespace-nowrap ${
                       isEli5 ? 'bg-lime-400 text-neutral-950 font-bold' : 'text-emerald-200/70'
                     }`}
                   >
@@ -118,10 +133,10 @@ export function SetupWizardModal({
                 </div>
               )}
             </div>
-            <h2 id="setup-wizard-title" className="text-xl font-bold text-white tracking-tight">
+            <h2 id="setup-wizard-title" className="text-lg sm:text-xl font-bold text-white tracking-tight">
               {isEli5 ? 'How to Start (Step-by-Step)' : 'How to Start With FundTrack'}
             </h2>
-            <p className="text-xs text-emerald-200/70 mt-1">
+            <p className="text-[11px] sm:text-xs text-emerald-200/70 mt-0.5">
               {isEli5
                 ? 'Just follow 3 tiny steps: check off what to grab, paste 1 prompt, and link your cards.'
                 : 'Follow 3 simple steps: collect free prerequisites, paste 1 AI prompt, and link your cards.'}
@@ -131,18 +146,18 @@ export function SetupWizardModal({
             type="button"
             onClick={onClose}
             aria-label="Close setup wizard"
-            className="p-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-emerald-200/80 hover:text-white transition-colors cursor-pointer"
+            className="p-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-emerald-200/80 hover:text-white transition-colors cursor-pointer flex-shrink-0"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        {/* Section Switcher */}
-        <div className="px-6 pt-4 flex items-center gap-2 border-b border-white/10 pb-3">
+        {/* Pinned Section Switcher */}
+        <div className="flex-shrink-0 px-4 sm:px-6 pt-3 flex items-center flex-nowrap overflow-x-auto no-scrollbar gap-2 border-b border-white/10 pb-3">
           <button
             type="button"
             onClick={() => setActiveSection('paths')}
-            className={`px-3.5 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+            className={`px-3.5 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer whitespace-nowrap flex-shrink-0 ${
               activeSection === 'paths'
                 ? 'bg-lime-400 text-neutral-950'
                 : 'bg-white/5 text-emerald-100/80 hover:bg-white/10 border border-white/10'
@@ -153,7 +168,7 @@ export function SetupWizardModal({
           <button
             type="button"
             onClick={() => setActiveSection('mcp')}
-            className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+            className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer whitespace-nowrap flex-shrink-0 ${
               activeSection === 'mcp'
                 ? 'bg-lime-400 text-neutral-950'
                 : 'bg-white/5 text-emerald-100/80 hover:bg-white/10 border border-white/10'
@@ -164,8 +179,8 @@ export function SetupWizardModal({
           </button>
         </div>
 
-        {/* Body */}
-        <div className="p-6 space-y-6 max-h-[70vh] overflow-y-auto">
+        {/* Scrollable Body */}
+        <div className="flex-1 min-h-0 p-4 sm:p-6 space-y-6 overflow-y-auto overscroll-contain">
           {activeSection === 'paths' ? (
             <div className="space-y-5">
               {/* Track Selector */}

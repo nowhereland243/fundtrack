@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { X, AlertTriangle, Copy, Check, Mail, ShieldAlert } from 'lucide-react';
+import { useModalBackClose } from '../utils/useModalBackClose';
 
 const REASONS = [
   {
@@ -38,6 +39,8 @@ export default function DisputeModal({ transaction, isOpen, onClose }) {
   const [selectedReason, setSelectedReason] = useState('inquiry');
   const [notes, setNotes] = useState('');
   const [copied, setCopied] = useState(false);
+
+  useModalBackClose(isOpen, onClose);
 
   const activeReason = REASONS.find((r) => r.id === selectedReason) || REASONS[0];
 
@@ -112,11 +115,11 @@ export default function DisputeModal({ transaction, isOpen, onClose }) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-xl animate-in fade-in duration-200"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-2 sm:p-4 bg-black/80 backdrop-blur-xl animate-in fade-in duration-200"
       onClick={onClose}
     >
       <div
-        className="relative w-full max-w-2xl max-h-[90vh] bg-[#0B180E] border border-white/10 rounded-[28px] shadow-2xl flex flex-col overflow-hidden text-slate-100"
+        className="relative w-full max-w-2xl max-h-[92dvh] bg-[#0B180E] border border-white/10 rounded-[24px] sm:rounded-[28px] shadow-2xl flex flex-col overflow-hidden text-slate-100"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}

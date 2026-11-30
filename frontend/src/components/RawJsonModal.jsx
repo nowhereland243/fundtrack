@@ -1,8 +1,11 @@
 import React, { useState } from 'react';
 import { X, Copy, Check, Terminal, Code2 } from 'lucide-react';
+import { useModalBackClose } from '../utils/useModalBackClose';
 
 export default function RawJsonModal({ transaction, data, isOpen, onClose }) {
   const [copied, setCopied] = useState(false);
+
+  useModalBackClose(isOpen, onClose);
 
   const tx = transaction || data;
   if (!isOpen || !tx) return null;
@@ -55,8 +58,13 @@ export default function RawJsonModal({ transaction, data, isOpen, onClose }) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-xl animate-fade-in">
-      <div className="relative w-full max-w-2xl bg-[#0B180E] text-slate-100 rounded-[28px] shadow-2xl border border-white/10 overflow-hidden flex flex-col max-h-[85vh]">
+    <div
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-2 sm:p-4 bg-black/80 backdrop-blur-xl animate-fade-in"
+    >
+      <div className="relative w-full max-w-2xl bg-[#0B180E] text-slate-100 rounded-[24px] sm:rounded-[28px] shadow-2xl border border-white/10 overflow-hidden flex flex-col max-h-[92dvh]">
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4.5 border-b border-white/10 bg-[#0E1F13]">
           <div className="flex items-center space-x-3">

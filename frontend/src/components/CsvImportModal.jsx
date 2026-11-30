@@ -1,6 +1,7 @@
 import React, { useState, useRef } from 'react';
 import {
   X,
+  ArrowLeft,
   Upload,
   ShieldCheck,
   FileText,
@@ -17,6 +18,7 @@ import {
   generateSyntheticStatement,
   buildSyntheticStatementPdfBlob,
 } from '../data/csvParser';
+import { useModalBackClose } from '../utils/useModalBackClose';
 
 const MAX_FILE_SIZE_BYTES = 10 * 1024 * 1024; // 10 MB per file
 
@@ -27,6 +29,8 @@ export function CsvImportModal({ isOpen, onClose, onImportComplete }) {
   const [errorMsg, setErrorMsg] = useState('');
   const [isReading, setIsReading] = useState(false);
   const fileInputRef = useRef(null);
+
+  useModalBackClose(isOpen, onClose);
 
   if (!isOpen) return null;
 
@@ -136,23 +140,37 @@ export function CsvImportModal({ isOpen, onClose, onImportComplete }) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-md"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-2 sm:p-4 bg-black/75 backdrop-blur-md"
       role="dialog"
       aria-modal="true"
       aria-labelledby="csv-import-title"
     >
-      <div className="relative w-full max-w-3xl rounded-[28px] border border-white/15 bg-[#0D1A10]/95 shadow-2xl backdrop-blur-2xl overflow-hidden">
-        {/* Header */}
-        <div className="flex items-start justify-between gap-4 px-6 pt-6 pb-4 border-b border-white/10">
-          <div>
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-950/80 border border-lime-400/30 text-[11px] font-mono text-lime-300 mb-2">
-              <ShieldCheck className="w-3.5 h-3.5 text-lime-400" />
-              <span>100% In-Browser &bull; Zero Real Data Required &bull; Never Uploaded</span>
+      <div className="relative w-full max-w-3xl max-h-[92dvh] rounded-[24px] sm:rounded-[28px] border border-white/15 bg-[#0D1A10]/95 shadow-2xl backdrop-blur-2xl overflow-hidden flex flex-col">
+        {/* Pinned Header */}
+        <div className="flex-shrink-0 flex items-start justify-between gap-3 px-4 pt-4 pb-3 sm:px-6 sm:pt-6 sm:pb-4 border-b border-white/10">
+          <div className="min-w-0">
+            <div className="flex items-center gap-2 mb-1.5">
+              <button
+                type="button"
+                onClick={onClose}
+                aria-label="Back"
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-[11px] font-semibold text-white transition-colors cursor-pointer whitespace-nowrap flex-shrink-0"
+              >
+                <ArrowLeft className="w-3.5 h-3.5 text-lime-400" />
+                <span>Back</span>
+              </button>
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-950/80 border border-lime-400/30 text-[10px] sm:text-[11px] font-mono text-lime-300 whitespace-nowrap overflow-hidden text-ellipsis">
+                <ShieldCheck className="w-3.5 h-3.5 text-lime-400 flex-shrink-0" />
+                <span className="truncate">100% In-Browser &bull; Zero Real Data</span>
+              </div>
             </div>
-            <h2 id="csv-import-title" className="text-xl font-bold text-white tracking-tight">
+            <h2 id="csv-import-title" className="text-lg sm:text-xl font-bold text-white tracking-tight">
               Interactive Statement Sandbox
             </h2>
-            <p className="text-xs text-emerald-200/70 mt-1">
+            <p className="text-[11px] sm:text-xs text-emerald-200/70 mt-0.5 line-clamp-2 sm:line-clamp-none">
               In production, FundTrack syncs automatically via Plaid or SimpleFIN. Want to test ingestion safely first? Generate a synthetic bank statement PDF below and drag it in.
             </p>
           </div>
@@ -160,14 +178,14 @@ export function CsvImportModal({ isOpen, onClose, onImportComplete }) {
             type="button"
             onClick={onClose}
             aria-label="Close statement sandbox modal"
-            className="p-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-emerald-200/80 hover:text-white transition-colors cursor-pointer"
+            className="p-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-emerald-200/80 hover:text-white transition-colors cursor-pointer flex-shrink-0"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        {/* Body */}
-        <div className="p-6 space-y-5 max-h-[74vh] overflow-y-auto">
+        {/* Scrollable Body */}
+        <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 sm:p-6 space-y-4 sm:space-y-5">
           {/* Step 1: 1-Click Synthetic PDF Statement Generator */}
           <div className="rounded-2xl border border-white/15 bg-black/30 p-4 space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -206,12 +224,12 @@ export function CsvImportModal({ isOpen, onClose, onImportComplete }) {
                 className="rounded-2xl border border-lime-400/40 bg-slate-100 text-slate-900 p-4 shadow-xl cursor-grab active:cursor-grabbing select-none space-y-3"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-300">
-                  <div className="flex items-center gap-2">
-                    <GripVertical className="w-4 h-4 text-slate-500" />
-                    <span className="text-[10px] font-mono font-bold uppercase px-2 py-0.5 rounded bg-slate-900 text-lime-300">
+                  <div className="flex flex-wrap items-center gap-2 min-w-0">
+                    <GripVertical className="w-4 h-4 text-slate-500 flex-shrink-0" />
+                    <span className="text-[10px] font-mono font-bold uppercase px-2 py-0.5 rounded bg-slate-900 text-lime-300 whitespace-nowrap flex-shrink-0">
                       PDF &bull; SYNTHETIC STATEMENT
                     </span>
-                    <span className="text-xs font-bold text-slate-900">
+                    <span className="text-xs font-bold text-slate-900 whitespace-nowrap">
                       {syntheticStatement.accountName}
                     </span>
                   </div>
@@ -258,9 +276,9 @@ export function CsvImportModal({ isOpen, onClose, onImportComplete }) {
                   ))}
                 </div>
 
-                <div className="text-[11px] font-mono text-emerald-800 flex items-center justify-between">
+                <div className="text-[11px] font-mono text-emerald-800 flex flex-wrap items-center justify-between gap-2">
                   <span>Drag this PDF statement card into the dropzone below (or click Parse Statement)</span>
-                  <span className="text-slate-500">0 real PII</span>
+                  <span className="text-slate-500 whitespace-nowrap flex-shrink-0">0 real PII</span>
                 </div>
               </div>
             )}
@@ -369,26 +387,26 @@ export function CsvImportModal({ isOpen, onClose, onImportComplete }) {
           )}
         </div>
 
-        {/* Footer */}
-        <div className="flex items-center justify-between gap-3 px-6 py-4 border-t border-white/10 bg-black/20">
-          <span className="text-[11px] text-emerald-200/60 font-mono">
+        {/* Pinned Footer */}
+        <div className="flex-shrink-0 flex flex-wrap items-center justify-between gap-2.5 px-4 py-3 sm:px-6 sm:py-4 border-t border-white/10 bg-black/20">
+          <span className="text-[11px] text-emerald-200/60 font-mono hidden sm:inline">
             Transfers, card autopays &amp; duplicates are automatically filtered out.
           </span>
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2 ml-auto">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-emerald-100 cursor-pointer"
+              className="px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-emerald-100 cursor-pointer whitespace-nowrap flex-shrink-0"
             >
-              Cancel
+              Close
             </button>
             <button
               type="button"
               disabled={!parsedResult}
               onClick={handleApply}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-lime-400 hover:bg-lime-300 disabled:opacity-40 disabled:cursor-not-allowed text-xs font-bold text-neutral-950 transition-all cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-lime-400 hover:bg-lime-300 disabled:opacity-40 disabled:cursor-not-allowed text-xs font-bold text-neutral-950 transition-all cursor-pointer whitespace-nowrap flex-shrink-0"
             >
-              <span>Explore in 6-Chapter Dashboard</span>
+              <span>Explore in Dashboard</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </button>
           </div>

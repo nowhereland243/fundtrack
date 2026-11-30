@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import TopographicOverlay from './TopographicOverlay';
 import { resolveCardTheme } from '../data/cardCatalog';
+import { useModalBackClose } from '../utils/useModalBackClose';
 
 const PROMPT_PRESETS = [
   {
@@ -99,6 +100,8 @@ export function AskAiModal({
   const [selectedPresetId, setSelectedPresetId] = useState('stress_test');
   const [outputFormat, setOutputFormat] = useState('markdown'); // 'markdown' | 'json'
   const [copied, setCopied] = useState(false);
+
+  useModalBackClose(isOpen, onClose);
 
   const selectedPreset =
     PROMPT_PRESETS.find((p) => p.id === selectedPresetId) || PROMPT_PRESETS[0];
@@ -390,11 +393,11 @@ export function AskAiModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/80 backdrop-blur-xl animate-in fade-in duration-200"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-2 sm:p-6 bg-black/80 backdrop-blur-xl animate-in fade-in duration-200"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-4xl max-h-[90vh] bg-[#0B180E] border border-white/10 rounded-[28px] sm:rounded-[36px] shadow-2xl flex flex-col overflow-hidden text-slate-100 relative"
+        className="w-full max-w-4xl max-h-[92dvh] bg-[#0B180E] border border-white/10 rounded-[24px] sm:rounded-[36px] shadow-2xl flex flex-col overflow-hidden text-slate-100 relative"
         onClick={(e) => e.stopPropagation()}
       >
         <TopographicOverlay className="opacity-15 pointer-events-none" />
