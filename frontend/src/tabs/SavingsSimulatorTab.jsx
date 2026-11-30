@@ -218,12 +218,17 @@ export function SavingsSimulatorTab({
 
       {/* Bottom 2-Column Row: Life Balance (Maslow) + Your Money Identity (4 Pillars) */}
       {(() => {
-        const pyramid = Array.isArray(data?.maslowPyramid) ? data.maslowPyramid : [];
+        const rawPyramid = data?.maslowPyramid;
+        const pyramid = Array.isArray(rawPyramid)
+          ? rawPyramid
+          : rawPyramid && typeof rawPyramid === 'object'
+          ? Object.values(rawPyramid).filter((v) => v && typeof v === 'object')
+          : [];
         const l12 = pyramid.filter((p) => p.level <= 2).reduce((s, p) => s + (Number(p.pct) || 0), 0);
         const l35 = Math.max(0, 100 - Math.round(l12));
         const topStratum = [...pyramid].sort((a, b) => (Number(b.amount) || 0) - (Number(a.amount) || 0))[0];
         const food = data?.foodBreakdown || {};
-        const pillars = personaIntelligence?.pillars || [];
+        const pillars = Array.isArray(personaIntelligence?.pillars) ? personaIntelligence.pillars : [];
 
         return (
           <div className="space-y-4">

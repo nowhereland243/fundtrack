@@ -771,11 +771,11 @@ export default function App() {
           {/* Clean Metric Strip */}
           <div className="rounded-[28px] sm:rounded-[32px] border border-white/10 bg-[#0D1A10]/95 backdrop-blur-xl p-5 sm:p-7 text-xs text-emerald-100/90 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-2xl">
             <div>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <span className="font-bold text-white text-sm">
                   FundTrack Intelligence
                 </span>
-                <span className="px-2.5 py-0.5 rounded-full text-[10px] bg-white/10 text-emerald-300 border border-white/15 font-mono font-semibold">
+                <span className="px-2.5 py-0.5 rounded-full text-[10px] bg-white/10 text-emerald-300 border border-white/15 font-mono font-semibold whitespace-nowrap">
                   {availableMonths.length > 0
                     ? `${availableMonths.length}-MONTH CONTINUOUS LEDGER`
                     : 'CONTINUOUS LEDGER'}
@@ -822,7 +822,7 @@ export default function App() {
           />
 
           {/* Sticky 6-Page Story Navigation Bar */}
-          <div className="sticky top-20 z-30 pt-1 pb-1">
+          <div className="sticky top-16 sm:top-20 z-30 pt-1 pb-1">
             <TabList>
               <Tab
                 active={activeTab === 'pulse'}

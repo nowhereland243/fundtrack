@@ -10,13 +10,13 @@ export function MonthPaceCard({ pace }) {
   const isAhead = (pace.aheadOrBehindAmount || 0) >= 0;
   const leftToPlay = Math.round(pace.leftToPlayWith || 0);
 
-  // SVG dimensions for responsive cumulative burn-down chart
-  const W = 820;
-  const H = 175;
-  const PAD_L = 48;
-  const PAD_R = 24;
+  // SVG dimensions for responsive cumulative burn-down chart (legible on 390px mobile)
+  const W = 680;
+  const H = 185;
+  const PAD_L = 52;
+  const PAD_R = 20;
   const PAD_T = 22;
-  const PAD_B = 28;
+  const PAD_B = 30;
   const plotW = W - PAD_L - PAD_R;
   const plotH = H - PAD_T - PAD_B;
 
@@ -61,13 +61,13 @@ export function MonthPaceCard({ pace }) {
   const endLabel = series[series.length - 1]?.dateLabel || `Day ${pace.daysInMonth}`;
 
   // Prevent callout pill & Today tick from colliding with axis endpoints
-  const pillW = 128;
-  const pillX = lastX > W - 165 ? Math.max(PAD_L, lastX - pillW - 10) : lastX + 10;
+  const pillW = 148;
+  const pillX = lastX > W - 180 ? Math.max(PAD_L, lastX - pillW - 10) : lastX + 10;
   const pillY = Math.max(6, Math.min(PAD_T + plotH - 28, lastY - 12));
   const showMidTick =
     lastActual &&
-    Math.abs(lastX - (W - PAD_R)) >= 58 &&
-    Math.abs(lastX - PAD_L) >= 58;
+    Math.abs(lastX - (W - PAD_R)) >= 70 &&
+    Math.abs(lastX - PAD_L) >= 70;
 
   const accentStroke = isAhead ? '#38BDF8' : '#E5B869';
 
@@ -118,8 +118,8 @@ export function MonthPaceCard({ pace }) {
                 x={PAD_L - 10}
                 y={tick.y + 4}
                 textAnchor="end"
-                fill="rgba(167, 243, 208, 0.55)"
-                fontSize="10"
+                fill="rgba(167, 243, 208, 0.6)"
+                fontSize="12"
                 fontFamily="monospace"
               >
                 {tick.label}
@@ -181,10 +181,10 @@ export function MonthPaceCard({ pace }) {
                 />
                 <text
                   x={pillW / 2}
-                  y="15.5"
+                  y="16"
                   textAnchor="middle"
                   fill="#F8FAFC"
-                  fontSize="10"
+                  fontSize="11.5"
                   fontFamily="monospace"
                   fontWeight="700"
                 >
@@ -199,8 +199,8 @@ export function MonthPaceCard({ pace }) {
             x={PAD_L}
             y={H - 6}
             textAnchor="start"
-            fill="rgba(167, 243, 208, 0.55)"
-            fontSize="10"
+            fill="rgba(167, 243, 208, 0.6)"
+            fontSize="12"
             fontFamily="monospace"
           >
             {startLabel}
@@ -211,7 +211,7 @@ export function MonthPaceCard({ pace }) {
               y={H - 6}
               textAnchor="middle"
               fill={accentStroke}
-              fontSize="10"
+              fontSize="12"
               fontFamily="monospace"
               fontWeight="700"
             >
@@ -222,8 +222,8 @@ export function MonthPaceCard({ pace }) {
             x={W - PAD_R}
             y={H - 6}
             textAnchor="end"
-            fill="rgba(167, 243, 208, 0.55)"
-            fontSize="10"
+            fill="rgba(167, 243, 208, 0.6)"
+            fontSize="12"
             fontFamily="monospace"
           >
             {endLabel}

@@ -550,7 +550,7 @@ export function computePaycheckFlow(monthlyTakeHome, activeSummary = {}, recurri
     (recurringSubscriptions || []).reduce((s, r) => s + (Number(r.avgAmount) || 0), 0)
   );
 
-  const essentials = ROUND2(Math.min(takeHome, Math.max(avgFixed, Math.min(avgTotalSpend, recurringMonthly))));
+  const essentials = ROUND2(Math.min(takeHome, Math.min(avgTotalSpend, avgFixed)));
   const guiltFreeFun = ROUND2(Math.max(0, avgTotalSpend - essentials));
   const surplus = ROUND2(Math.max(0, takeHome - avgTotalSpend));
   const futureYou = ROUND2(surplus * 0.65);
