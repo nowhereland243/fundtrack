@@ -215,7 +215,7 @@ export function OverviewTab({
             <button
               type="button"
               onClick={onOpenCheckIn}
-              className="mt-5 w-full text-left px-4 py-3 rounded-2xl bg-emerald-400/10 hover:bg-emerald-400/15 border border-emerald-400/35 border-dashed flex flex-wrap items-center justify-between gap-2 transition-colors cursor-pointer"
+              className="mt-5 w-full text-left px-4 py-3 rounded-2xl bg-emerald-400/10 hover:bg-emerald-400/15 border border-emerald-400/25 flex flex-wrap items-center justify-between gap-2 transition-colors cursor-pointer"
             >
               <div className="flex flex-wrap items-center gap-2 text-xs">
                 <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase bg-lime-400 text-neutral-950">

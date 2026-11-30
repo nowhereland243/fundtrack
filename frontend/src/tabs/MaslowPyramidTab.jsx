@@ -16,7 +16,7 @@ import {
 import TopographicOverlay from '../components/TopographicOverlay';
 
 export function MaslowPyramidTab({ data }) {
-  const pyramid = data?.maslowPyramid || [];
+  const pyramid = Array.isArray(data?.maslowPyramid) ? data.maslowPyramid : [];
   const allTxs = data?.activeTransactions || data?.allTransactions || [];
 
   const [activeLevel, setActiveLevel] = useState(5); // default to Level 5 Self-actualization

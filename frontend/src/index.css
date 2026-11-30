@@ -110,12 +110,11 @@ html[data-theme="champagne"] [class*="bg-[#1B321E]"] {
   background-color: var(--ft-card-elevated) !important;
 }
 
-/* Primary active pills & accent backgrounds (preserve virtual cards & SVG rings) */
+/* Primary active pills & accent backgrounds (preserve virtual cards & SVG rings; zero neon glow) */
 html[data-theme="starry"] .bg-lime-400:not([data-preserve-brand="true"]),
 html[data-theme="obsidian"] .bg-lime-400:not([data-preserve-brand="true"]),
 html[data-theme="champagne"] .bg-lime-400:not([data-preserve-brand="true"]) {
   background-color: var(--ft-accent) !important;
-  box-shadow: 0 8px 24px -6px var(--ft-accent-ring) !important;
 }
 
 html[data-theme="starry"] .text-lime-400,

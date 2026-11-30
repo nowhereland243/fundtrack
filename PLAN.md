@@ -72,7 +72,7 @@
 - [x] **6.2 — Wave 1 (`Tx-Only`, Immediate)**: Implement `Month Pace` (Flex-only burn-down), `Spending Rhythm` (7×5 Calendar Heatmap in 1M / 7-Day Avg Bars in Multi-M), `Little Taps, Big Total` (`<$25` annualized), `Quiet Price Hikes & Dynamic Overlaps`, and `One-Offs vs. Everyday` (`Life Moment` 1-click tag in `Receipts`), all with jargon-free modern English and `INTENTION` ("How to read this") cues.
 - [x] **6.3 — Wave 2 (Opt-In 2-Number Local Profile, Zero Fake Credit Score)**: Add local `Profile Settings` (`Monthly Take-Home` + `Liquid Cash`) unlocking `Safety Cushion`, `Where Every Paycheck Goes` (4-bucket Sankey + `Hide $` privacy toggle), and `Money Pulse` (`0–100`, 3-pillar Spending & Cashflow score). *(Note: 3-Tier Auto-APR Card Payoff engine & UI built and deferred to `v1.1` so `v1.0` stays 100% focused on Spending Intelligence.)*
 - [x] **6.4 — Wave 3 (Long-Horizon & Recap)**: Upgrade `SavingsSimulatorTab` into `What This Turns Into` (1Y/5Y/10Y curves + milestone ETA + optional Hours-of-Life) and add `Your Monthly Check-In` (Wins-first 30s recap modal).
-- [x] **6.5 — 4-Theme & Release Verification**: Verify all 6 pages across all 4 luxury themes (`forest`, `starry`, `obsidian`, `champagne`), build `VITE_DEMO_MODE=true` & `false`, pass Zero-Chinese check, `scripts/audit_pii.py --check-bundles`, and unit tests.
+- [x] **6.5 — 4-Theme & Release Verification**: Verify all 6 pages across all 4 luxury themes (`forest`, `starry`, `obsidian`, `champagne`), build `VITE_DEMO_MODE=true` & `false`, pass Zero-Chinese check, `scripts/audit_pii.py --check-bundles`, and unit tests *(spec alignment & editorial visual polish pass completed: zero fake credit score, unified `ScopeBadge` + `IntentionBanner`, zero prototype `border-dashed`, zero neon glow, `24/24` Puppeteer theme×tab QA green)*.
 
 ---
 
@@ -93,3 +93,11 @@
 - [x] **8.3 — Multi-Provider BYO-API (`backend/build_spending_data.py`)**: Added `call_anthropic_classify`, `call_openai_classify`, and `classify_unknown_payees` (`FUNDTRACK_AI_PROVIDER=auto|gemini|anthropic|openai`) sharing `ai_learned_rules.json`.
 - [x] **8.4 — Dual-Mode AI Bridge (`frontend/src/components/AskAiModal.jsx`)**: Added `Instant Context Pack` (`Monthly Check-In` preset) + `Live MCP Connector` config generator for Claude Desktop, Claude.ai Web, and ChatGPT Developer Mode.
 - [x] **8.5 — Docs & Verification (`README.md`, `CHANGELOG.md`, `tests/test_v11_ai_architecture.py`)**: Updated complementary positioning & setup docs and verified Python, Node, Vite builds, Zero-Chinese, and Zero-PII gates.
+
+---
+
+## Phase 9: AI Inbox, Truth Snapshot & Alert Tracking (`v1.2`)
+**Goal**: Turn FundTrack into the deterministic source of truth behind Claude/ChatGPT (zero-API-key `fundtrack-patch` writeback + `fundtrack-claims` math referee + `FundTrack_Snapshot.md` + in-app alert inbox with "Watch next bill").
+- [x] **9.1 — Shared Deterministic Core (`backend/insights.py`) & `FundTrack_Snapshot.md`**: Extracted all deterministic financial math from `mcp_server/server.py` into `backend/insights.py`, added `compute_coverage_gaps`, `detect_open_alerts` (adjacent-cycle price hikes, 3-day duplicates, unfamiliar high-value charges, coverage lags), `render_truth_snapshot_markdown`, and `mcp_server.get_open_alerts` (`tests/test_v12_insights.py`).
+- [ ] **9.2 — Zero-API-Key AI Inbox (`fundtrack-patch` + `fundtrack-claims` + CSV IndexedDB)**: Build `backend/patch_protocol.py`, `/api/patch`, `AiInboxModal.jsx`, and opt-in IndexedDB persistence for local CSV imports.
+- [ ] **9.3 — In-App Alert Inbox, Watch Next Bill & Coverage Gap UI**: Surface deterministic open alerts, statement coverage gap banners, and "Watch next bill" cancellation tracking in the frontend.

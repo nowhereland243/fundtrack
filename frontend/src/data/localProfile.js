@@ -12,8 +12,6 @@ export const DEFAULT_LOCAL_PROFILE = {
   liquidCash: null,
   hourlyRate: null,
   hideAmounts: false,
-  creditScore: null,
-  creditScoreMonth: null,
   creditLimitTotal: null,
   carriedCards: [],
 };
@@ -44,8 +42,6 @@ export const DEMO_LOCAL_PROFILE = {
   liquidCash: 36000,
   hourlyRate: 85,
   hideAmounts: false,
-  creditScore: 748,
-  creditScoreMonth: 'Nov',
   creditLimitTotal: 45000,
   carriedCards: DEMO_CARRIED_CARDS,
 };
@@ -92,7 +88,6 @@ function sanitizeCarriedCards(cards) {
 export function loadLocalProfile() {
   const parsed = safeStorageGet(PROFILE_KEY, null);
   if (!parsed || typeof parsed !== 'object') return { ...DEFAULT_LOCAL_PROFILE };
-  const rawScore = parsed.creditScore !== null && parsed.creditScore !== undefined ? Number(parsed.creditScore) : null;
   return {
     monthlyTakeHome:
       parsed.monthlyTakeHome !== null && parsed.monthlyTakeHome !== undefined && Number(parsed.monthlyTakeHome) > 0
@@ -107,8 +102,6 @@ export function loadLocalProfile() {
         ? Number(parsed.hourlyRate)
         : null,
     hideAmounts: Boolean(parsed.hideAmounts),
-    creditScore: rawScore !== null && rawScore >= 300 && rawScore <= 850 ? Math.round(rawScore) : null,
-    creditScoreMonth: parsed.creditScoreMonth ? String(parsed.creditScoreMonth).trim() : null,
     creditLimitTotal:
       parsed.creditLimitTotal !== null && parsed.creditLimitTotal !== undefined && Number(parsed.creditLimitTotal) > 0
         ? Number(parsed.creditLimitTotal)
@@ -118,10 +111,6 @@ export function loadLocalProfile() {
 }
 
 export function saveLocalProfile(profile) {
-  const rawScore =
-    profile?.creditScore !== null && profile?.creditScore !== undefined && profile?.creditScore !== ''
-      ? Number(profile.creditScore)
-      : null;
   const clean = {
     monthlyTakeHome:
       profile?.monthlyTakeHome !== null && profile?.monthlyTakeHome !== undefined && Number(profile.monthlyTakeHome) > 0
@@ -136,8 +125,6 @@ export function saveLocalProfile(profile) {
         ? Number(profile.hourlyRate)
         : null,
     hideAmounts: Boolean(profile?.hideAmounts),
-    creditScore: rawScore !== null && rawScore >= 300 && rawScore <= 850 ? Math.round(rawScore) : null,
-    creditScoreMonth: profile?.creditScoreMonth ? String(profile.creditScoreMonth).trim() : null,
     creditLimitTotal:
       profile?.creditLimitTotal !== null && profile?.creditLimitTotal !== undefined && Number(profile.creditLimitTotal) > 0
         ? Number(profile.creditLimitTotal)

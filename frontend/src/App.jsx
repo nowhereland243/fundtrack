@@ -370,11 +370,9 @@ export default function App() {
     setLocalProfile(saved);
   };
 
-  const handleSaveCreditPulse = ({ creditScore, creditScoreMonth, creditLimitTotal }) => {
+  const handleSaveCreditPulse = ({ creditLimitTotal }) => {
     const saved = saveLocalProfile({
       ...effectiveProfile,
-      creditScore,
-      creditScoreMonth,
       creditLimitTotal,
     });
     setLocalProfile(saved);
@@ -517,8 +515,6 @@ export default function App() {
       liquidCash: localProfile.liquidCash ?? DEMO_LOCAL_PROFILE.liquidCash,
       hourlyRate: localProfile.hourlyRate ?? DEMO_LOCAL_PROFILE.hourlyRate,
       hideAmounts: Boolean(localProfile.hideAmounts),
-      creditScore: localProfile.creditScore ?? DEMO_LOCAL_PROFILE.creditScore,
-      creditScoreMonth: localProfile.creditScoreMonth ?? DEMO_LOCAL_PROFILE.creditScoreMonth,
       creditLimitTotal: localProfile.creditLimitTotal ?? DEMO_LOCAL_PROFILE.creditLimitTotal,
       carriedCards:
         localProfile.carriedCards && localProfile.carriedCards.length > 0
@@ -635,8 +631,6 @@ export default function App() {
         extraMonthlyPayoff,
         {
           carriedCards: effectiveProfile.carriedCards,
-          creditScore: effectiveProfile.creditScore,
-          creditScoreMonth: effectiveProfile.creditScoreMonth,
           creditLimitTotal: effectiveProfile.creditLimitTotal,
         }
       ),

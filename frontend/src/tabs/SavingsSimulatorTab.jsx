@@ -120,7 +120,7 @@ export function SavingsSimulatorTab({
             : 3;
 
         return (
-          <Card showContour={false} className="p-5 sm:p-6 border border-emerald-400/30 border-dashed space-y-4">
+          <Card showContour={false} className="p-5 sm:p-6 space-y-4">
             <div className="flex flex-wrap items-start justify-between gap-2">
               <div>
                 <h3 className="text-base font-bold text-white tracking-tight">What This Turns Into</h3>
@@ -218,7 +218,7 @@ export function SavingsSimulatorTab({
 
       {/* Bottom 2-Column Row: Life Balance (Maslow) + Your Money Identity (4 Pillars) */}
       {(() => {
-        const pyramid = data?.maslowPyramid || [];
+        const pyramid = Array.isArray(data?.maslowPyramid) ? data.maslowPyramid : [];
         const l12 = pyramid.filter((p) => p.level <= 2).reduce((s, p) => s + (Number(p.pct) || 0), 0);
         const l35 = Math.max(0, 100 - Math.round(l12));
         const topStratum = [...pyramid].sort((a, b) => (Number(b.amount) || 0) - (Number(a.amount) || 0))[0];

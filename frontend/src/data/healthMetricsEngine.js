@@ -784,8 +784,6 @@ export function computeCardPayoffPlan(
 ) {
   const {
     carriedCards = [],
-    creditScore = null,
-    creditScoreMonth = null,
     creditLimitTotal = null,
     referenceDate = new Date(),
   } = options || {};
@@ -968,12 +966,12 @@ export function computeCardPayoffPlan(
       : null;
 
   const creditPulse = {
-    creditScore: creditScore ? Math.round(Number(creditScore)) : null,
-    creditScoreMonth: creditScoreMonth || null,
     utilizationPct,
     totalBalance: totalDebtBalance,
     creditLimitTotal: creditLimitTotal ? Math.round(Number(creditLimitTotal)) : null,
     onTimeStreakMonths,
+    interestLeakStatus: totalInterestDetected > 0 ? 'charging' : 'clean',
+    totalInterestDetected,
   };
 
   return {

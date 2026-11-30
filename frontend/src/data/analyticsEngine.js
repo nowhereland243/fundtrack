@@ -140,7 +140,7 @@ export function recalculateAnalytics(
       summary: {},
       months: [],
       foodBreakdown: {},
-      maslowPyramid: {},
+      maslowPyramid: [],
       recurringSubscriptions: [],
       topMerchants: [],
       outlierStats: {},

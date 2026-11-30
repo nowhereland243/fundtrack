@@ -87,14 +87,12 @@ test('computeLittleTaps computes avgTap and habit clusters', () => {
   assert.ok(res.clusters.length >= 2);
 });
 
-test('computeCardPayoffPlan enforces 3-rule engine, promo <=60d warning, and Credit Pulse', () => {
+test('computeCardPayoffPlan enforces 3-rule engine, promo <=60d warning, and zero-guess factual utilization', () => {
   const plan = computeCardPayoffPlan(SAMPLE_TXS, [], {}, 400, {
     carriedCards: [
       { account: 'Chase Sapphire', balance: 2100, apr: 21.9, minPayment: 45, dueDay: 15, promoEnds: '' },
       { account: 'Amex Blue Cash', balance: 700, apr: 0, minPayment: 35, dueDay: 22, promoEnds: '2026-12' },
     ],
-    creditScore: 748,
-    creditScoreMonth: 'Nov',
     creditLimitTotal: 20000,
     referenceDate: new Date('2026-11-29T12:00:00Z'),
   });
@@ -103,7 +101,15 @@ test('computeCardPayoffPlan enforces 3-rule engine, promo <=60d warning, and Cre
   assert.equal(plan.cards[0].rule, 'PAY_EXTRA_HERE');
   assert.equal(plan.cards[1].rule, 'MIN_ONLY_SHIELDED');
   assert.equal(plan.cards[1].promoWarning, true);
-  assert.equal(plan.creditPulse.creditScore, 748);
+  assert.equal('creditScore' in plan.creditPulse, false);
   assert.equal(plan.creditPulse.utilizationPct, 14);
   assert.equal(plan.creditPulse.onTimeStreakMonths, 2);
+
+  const withoutLimit = computeCardPayoffPlan(SAMPLE_TXS, [], {}, 400, {
+    carriedCards: [
+      { account: 'Chase Sapphire', balance: 2100, apr: 21.9, minPayment: 45, dueDay: 15, promoEnds: '' },
+    ],
+    referenceDate: new Date('2026-11-29T12:00:00Z'),
+  });
+  assert.equal(withoutLimit.creditPulse.utilizationPct, null);
 });

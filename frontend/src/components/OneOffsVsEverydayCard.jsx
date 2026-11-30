@@ -1,5 +1,6 @@
 import React from 'react';
 import { Card } from './tremor/Card';
+import { ScopeBadge, IntentionBanner } from './ScopeBadge';
 import { ArrowRight } from 'lucide-react';
 
 export function OneOffsVsEverydayCard({ split, onOpenReceipts }) {
@@ -9,33 +10,23 @@ export function OneOffsVsEverydayCard({ split, onOpenReceipts }) {
   const topOneOffs = split.topOneOffs || [];
 
   return (
-    <Card showContour={false} className="p-5 sm:p-6 border border-emerald-400/30 border-dashed flex flex-col justify-between">
+    <Card showContour={false} className="p-5 sm:p-6 flex flex-col justify-between">
       <div>
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div>
-            <h3 className="text-base font-bold text-white tracking-tight">One-Offs vs. Everyday</h3>
+            <h3 className="text-[17px] font-bold text-white tracking-tight">One-Offs vs. Everyday</h3>
             <p className="text-xs text-emerald-200/70 mt-0.5">
               Keep big life moments separate from normal habits
             </p>
           </div>
-          <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider bg-emerald-400/15 text-emerald-300 border border-emerald-400/30">
-            WORKS NOW
-          </span>
+          <ScopeBadge scope="FILTERED PERIOD" />
         </div>
 
-        {/* INTENTION Callout */}
-        <div className="mt-3 px-3.5 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 text-[11px] text-emerald-100/80 leading-relaxed flex items-start gap-2">
-          <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-lime-400 flex-shrink-0 mt-0.5">
-            INTENTION
-          </span>
-          <span>
-            How to read this: A flight home or dentist bill isn&apos;t a bad habit. Tag big moments so your normal month stays clear.
-          </span>
-        </div>
+        <IntentionBanner text="A flight home or dentist bill isn’t a bad habit. Tag big moments so your normal month stays clear." />
 
         {/* Split Bar Header + Progress Bar */}
         <div className="mt-4 space-y-2">
-          <div className="flex items-center justify-between text-xs font-mono">
+          <div className="flex items-center justify-between text-xs font-mono tabular-nums">
             <span className="text-white font-bold">
               Period Total: ${combined.toLocaleString('en-US', { maximumFractionDigits: 0 })}
             </span>
@@ -43,14 +34,14 @@ export function OneOffsVsEverydayCard({ split, onOpenReceipts }) {
               Everyday: ${Math.round(split.everydayTotal || 0).toLocaleString('en-US')} ({Math.round(split.everydayPct || 0)}%)
             </span>
           </div>
-          <div className="h-3 w-full rounded-full bg-white/10 overflow-hidden flex">
+          <div className="h-3 w-full rounded-full bg-white/[0.08] overflow-hidden flex gap-[3px]">
             <div
-              className="h-full bg-emerald-400 transition-all duration-500"
+              className="h-full bg-emerald-400 rounded-l-full transition-all duration-500"
               style={{ width: `${split.everydayPct}%` }}
               title={`Everyday: $${Math.round(split.everydayTotal || 0).toLocaleString()}`}
             />
             <div
-              className="h-full bg-indigo-400 transition-all duration-500"
+              className="h-full bg-indigo-400 rounded-r-full transition-all duration-500"
               style={{ width: `${split.oneOffPct}%` }}
               title={`One-Offs: $${Math.round(split.oneOffTotal || 0).toLocaleString()}`}
             />
@@ -63,7 +54,7 @@ export function OneOffsVsEverydayCard({ split, onOpenReceipts }) {
             {topOneOffs.slice(0, 3).map((tx, idx) => (
               <div
                 key={tx.id || idx}
-                className="px-3.5 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 flex items-center justify-between gap-3 text-xs"
+                className="px-3.5 py-2.5 rounded-xl bg-white/[0.03] border border-white/10 hover:border-white/20 transition-colors flex items-center justify-between gap-3 text-xs"
               >
                 <span className="text-emerald-100 font-medium truncate">
                   {tx.payee || tx.merchantName || 'One-Off Outlay'}
@@ -72,7 +63,7 @@ export function OneOffsVsEverydayCard({ split, onOpenReceipts }) {
                   <span className="px-2 py-0.5 rounded-full text-[10px] font-mono bg-indigo-400/15 text-indigo-300 border border-indigo-400/30">
                     Life Moment
                   </span>
-                  <span className="font-mono font-bold text-white">
+                  <span className="font-mono font-bold text-white tabular-nums">
                     ${Math.round(Number(tx.amount) || 0).toLocaleString('en-US')}
                   </span>
                 </div>
@@ -84,7 +75,7 @@ export function OneOffsVsEverydayCard({ split, onOpenReceipts }) {
 
       {onOpenReceipts && (
         <div className="mt-4 pt-3 border-t border-white/10 flex items-center justify-between text-xs">
-          <span className="text-[11px] font-mono text-emerald-200/60">
+          <span className="text-[11px] font-mono text-emerald-200/60 tabular-nums">
             {split.oneOffCount} life moments &bull; {split.everydayCount} everyday txs
           </span>
           <button

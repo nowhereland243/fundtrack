@@ -1,5 +1,6 @@
 import React from 'react';
 import { Card } from './tremor/Card';
+import { ScopeBadge, IntentionBanner } from './ScopeBadge';
 import { Eye, EyeOff, SlidersHorizontal } from 'lucide-react';
 
 export function PaycheckSankeyCard({
@@ -10,13 +11,11 @@ export function PaycheckSankeyCard({
 }) {
   if (!flow) {
     return (
-      <Card showContour={false} className="p-5 sm:p-6 border border-emerald-400/30 border-dashed flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <Card showContour={false} className="p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2">
-            <h3 className="text-base font-bold text-white">Where Every Paycheck Goes</h3>
-            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider bg-emerald-400/15 text-emerald-300 border border-emerald-400/30">
-              OPT-IN
-            </span>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <h3 className="text-[17px] font-bold text-white tracking-tight">Where Every Paycheck Goes</h3>
+            <ScopeBadge scope="FILTERED PERIOD" />
           </div>
           <p className="text-xs text-emerald-200/70 mt-1.5">
             Add your Monthly Take-Home in local settings to see your 4-bucket paycheck flow (Essentials, Future You, Safety Cushion, Guilt-Free Fun).
@@ -75,11 +74,11 @@ export function PaycheckSankeyCard({
   });
 
   return (
-    <Card showContour={false} className="p-5 sm:p-6 border border-emerald-400/30 border-dashed">
+    <Card showContour={false} className="p-5 sm:p-6">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <h3 className="text-base font-bold text-white tracking-tight">Where Every Paycheck Goes</h3>
-          <p className="text-xs text-emerald-200/75 font-mono mt-0.5 flex flex-wrap items-center gap-2">
+          <h3 className="text-[17px] font-bold text-white tracking-tight">Where Every Paycheck Goes</h3>
+          <p className="text-xs text-emerald-200/75 font-mono mt-0.5 flex flex-wrap items-center gap-2 tabular-nums">
             <span>
               4 simple buckets &middot; {hideAmounts ? 'Hidden $' : `$${flow.takeHome.toLocaleString('en-US', { maximumFractionDigits: 0 })} monthly take-home`}
             </span>
@@ -104,33 +103,23 @@ export function PaycheckSankeyCard({
               Edit
             </button>
           )}
-          <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider bg-emerald-400/15 text-emerald-300 border border-emerald-400/30">
-            OPT-IN
-          </span>
+          <ScopeBadge scope="FILTERED PERIOD" />
         </div>
       </div>
 
-      {/* INTENTION Callout */}
-      <div className="mt-3 px-3.5 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 text-[11px] text-emerald-100/80 leading-relaxed flex items-start gap-2">
-        <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-lime-400 flex-shrink-0 mt-0.5">
-          INTENTION
-        </span>
-        <span>
-          How to read this: Once your essentials and future are covered, the last bucket is 100% guilt-free to enjoy.
-        </span>
-      </div>
+      <IntentionBanner text="Once your essentials and future are covered, the last bucket is 100% guilt-free to enjoy." />
 
       {/* True Sankey Ribbon Layout */}
       <div className="mt-5 grid grid-cols-1 lg:grid-cols-12 gap-3 lg:gap-0 items-stretch">
         {/* Left Source Box */}
-        <div className="lg:col-span-3 rounded-2xl bg-white/[0.04] border border-white/15 p-5 flex flex-col items-center justify-center text-center">
+        <div className="lg:col-span-3 rounded-2xl bg-white/[0.03] border border-white/15 p-5 flex flex-col items-center justify-center text-center">
           <div className="text-[10px] font-mono uppercase tracking-widest text-emerald-200/65">
             TAKE-HOME PAY
           </div>
-          <div className="text-2xl sm:text-3xl font-black font-mono text-white mt-1.5">
+          <div className="text-2xl sm:text-3xl font-black font-mono text-white mt-1.5 tabular-nums">
             {takeHomeDisplay}
           </div>
-          <div className="text-xs font-mono text-emerald-300 mt-1">
+          <div className="text-xs font-mono text-emerald-300 mt-1 tabular-nums">
             {flow.overBudget > 0 ? `Over by ${fmt(flow.overBudget)}` : '100%'}
           </div>
         </div>
@@ -143,9 +132,9 @@ export function PaycheckSankeyCard({
                 key={r.id}
                 d={r.d}
                 fill={r.color}
-                fillOpacity="0.22"
+                fillOpacity="0.18"
                 stroke={r.color}
-                strokeOpacity="0.35"
+                strokeOpacity="0.4"
                 strokeWidth="0.75"
               />
             ))}
@@ -157,7 +146,7 @@ export function PaycheckSankeyCard({
           {flow.buckets.map((b) => (
             <div
               key={b.id}
-              className="px-4 py-2.5 rounded-xl border border-white/15 bg-white/[0.04] flex flex-wrap items-center justify-between gap-2 relative overflow-hidden"
+              className="px-4 py-2.5 rounded-xl border border-white/15 hover:border-white/25 transition-colors bg-white/[0.03] flex flex-wrap items-center justify-between gap-2 relative overflow-hidden"
             >
               <div
                 className="absolute inset-y-0 left-0 opacity-15 pointer-events-none"
@@ -170,7 +159,7 @@ export function PaycheckSankeyCard({
                 <span className="w-2 h-2 rounded-full flex-shrink-0" style={{ backgroundColor: b.color }} />
                 <span className="text-xs font-semibold text-white truncate">{b.label}</span>
               </div>
-              <div className="relative z-10 text-xs font-mono text-emerald-100/90">
+              <div className="relative z-10 text-xs font-mono text-emerald-100/90 tabular-nums">
                 <strong className="text-white">{fmt(b.amount)}</strong>
                 <span className="text-emerald-200/70"> &middot; {b.pct}%</span>
                 {b.targetNote && (

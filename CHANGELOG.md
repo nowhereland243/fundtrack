@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **Phase 9.1 — Shared Deterministic Core & Truth Snapshot (`backend/insights.py`, `mcp_server/server.py`, `tests/test_v12_insights.py`)**: Extracted deterministic financial math into `backend/insights.py`, added `compute_coverage_gaps`, `detect_open_alerts`, `render_truth_snapshot_markdown` (`FundTrack_Snapshot.md`), and `mcp_server.get_open_alerts`.
+
+### Changed
+- **Phase 6 Spec Alignment & Editorial Visual Polish (`frontend/`)**:
+  - Enforced the strict Zero-Fake-Credit-Score policy across `localProfile.js`, `healthMetricsEngine.js`, `App.jsx`, `ProfileSettingsModal.jsx`, and `CardPayoffCard.jsx` (removed all self-logged/demo `creditScore` fields; `CardPayoffCard` now displays factual `Card Utilization %` only when `creditLimitTotal` is provided, factual 90-day `Interest Leak` status, `On-Time Streak`, ordinal due days, and an auto-hide calm confirmation pill when all cards are paid in full).
+  - Unified all Phase 6 cards (`MoneyPulseAndCushionCard`, `MonthPaceCard`, `PaycheckSankeyCard`, `OneOffsVsEverydayCard`, `SpendingRhythmCard`, `LittleTapsCard`, `PriceHikesAndOverlapsCard`, `CardPayoffCard`) to use canonical `ScopeBadge` (`FILTERED PERIOD`, `ADAPTIVE`, `LIVE · TODAY`), standardized `IntentionBanner`, `tabular-nums`, solid dark-forest glass borders (removed prototype `border-dashed` and `WORKS NOW`/`OPT-IN` tags), and zero neon glow across all 4 luxury themes (`index.css`).
+  - Fixed `analyticsEngine.js` empty-state `maslowPyramid: []` initialization bug (plus `Array.isArray` guards in `SavingsSimulatorTab.jsx` and `MaslowPyramidTab.jsx`) and SVG endpoint collision in `MonthPaceCard.jsx`.
+
 ### Planned
 - Card APR & Interest Payoff (`v1.2`): 3-Tier Auto-APR Payoff optimizer (`CardPayoffCard.jsx` / Plaid `/liabilities/get` / SimpleFIN live balance / 60-day interest window).
 - Consolidate server personal rule diff into `backend/` once SSH is reachable.

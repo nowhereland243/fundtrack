@@ -16,7 +16,7 @@
 
 ## Git & Deployment Pipeline
 
-- **Current Git State**: Published public GitHub repo [`nowhereland243/fundtrack`](https://github.com/nowhereland243/fundtrack) (`v1.0.0`, branch `main`), GitHub Actions `FundTrack CI`, `CodeQL SAST`, and `OpenSSF Scorecard` enabled and verified.
+- **Current Git State**: Published public GitHub repo [`nowhereland243/fundtrack`](https://github.com/nowhereland243/fundtrack) (`v1.1.0`, branch `main`), GitHub Actions `FundTrack CI`, `CodeQL SAST`, and `OpenSSF Scorecard` enabled and verified. `v1.2` Step ① (`backend/insights.py` + `FundTrack_Snapshot.md` + `get_open_alerts`) implemented in working tree.
 - **Current Deploy Method**: Manual `rsync` over Tailscale SSH (interim only — migrating to GitHub Actions CI/CD with `demo-public` & `personal-live` deployment audit logs in Phase 4/5).
 
 ---
@@ -25,7 +25,7 @@
 
 | Module | Location | Current State | OSS Readiness |
 | :--- | :--- | :--- | :--- |
-| **Unified OSS Frontend** | `frontend/` | **orca.dev-Style Product Landing** (Demo/Public default) + **Zero-Friction Onboarding** (`Load My CSV` 100% in-browser parser + `Setup Wizard` w/ Lazy Mode AI prompts & MCP JSON generator) + **6-Page Story Architecture** (`Pulse`, `Cashflow`, `Habits`, `Bills & Cards`, `Future`, `Receipts`), `Ask Claude / GPT`, and **4-Theme Luxury Switcher** (`Forest Emerald`, `Starry Night Blue`, `Pure Obsidian`, `Champagne Noir`) | **OSS Ready & Live on GitHub Pages** — Demo & Live Vite builds pass (0 Chinese, 0 PII), `15/15` Frontend Node tests + headless Chrome CSP smoke test green |
+| **Unified OSS Frontend** | `frontend/` | **orca.dev-Style Product Landing** (Demo/Public default) + **Zero-Friction Onboarding** (`Load My CSV` 100% in-browser parser + `Setup Wizard` w/ Lazy Mode AI prompts & MCP JSON generator) + **6-Page Story Architecture** (`Pulse`, `Cashflow`, `Habits`, `Bills & Cards`, `Future`, `Receipts`), `Ask Claude / GPT`, and **4-Theme Luxury Switcher** (`Forest Emerald`, `Starry Night Blue`, `Pure Obsidian`, `Champagne Noir`) | **OSS Ready & Live on GitHub Pages** — Demo & Live Vite builds pass (0 Chinese, 0 PII), `30/30` Frontend Node tests + headless Chrome 6-page × 4-theme QA green |
 | **Personal Frontend** | `spade_personal_src/` | Active Private Production (`:8443/`) — untouched | Kept isolated as live private prod |
 | **Demo Frontend** | `spade_demo_src/` | Active Public Demo (`/demo/`) — untouched | Kept isolated until GitHub deploy |
 | **Ingestion Suite** | `ingestion/` | `plaid_sync.py`, `simplefin_sync.py`, `csv_import.py`, `onboard.py`, `sync_pipeline.py` (`teller_sync.py` legacy) | **OSS Ready** — personal last-4 maps & `/opt/personal/actual` defaults stripped; `--dry-run` & `tests/test_ingestion.py` passing (8/8) |
