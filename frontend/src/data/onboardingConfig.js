@@ -105,7 +105,7 @@ export const CORE_PILLARS = [
     pro: {
       badge: '#3 Automated Pipeline',
       title: 'Set Once, Automated Forever',
-      desc: 'Connect Plaid, SimpleFIN, or local CSV once. Daily sync, transfer exclusion, deduplication, and rule-based + optional AI categorization run automatically.',
+      desc: 'Connect Plaid, SimpleFIN, Enable Banking, Lunch Flow, or local CSV once. Daily sync, transfer exclusion, deduplication, and rule-based + optional AI categorization run automatically.',
     },
     eli5: {
       badge: '#3 Lazy Mode Approved',
@@ -289,6 +289,24 @@ export const BANK_CONNECTIONS = [
     ],
   },
   {
+    id: 'lunchflow',
+    name: 'Lunch Flow',
+    regions: ['us', 'eu'],
+    priceBadge: '7-Day Free Trial · 40+ Countries',
+    tag: 'Global · 25,000+ Banks',
+    pricingUrl: 'https://lunchflow.app',
+    pricingLabel: 'Lunch Flow REST API & plans',
+    proDesc:
+      'Global multi-aggregator bank sync covering 25,000+ banks and brokerages across 40+ countries. Generate one REST API key (`x-api-key`) and pull normalized transactions across US, EU, UK, and international accounts.',
+    eli5Desc:
+      'Works almost anywhere in the world (25,000+ banks across 40+ countries). Turn on the REST API destination in Lunch Flow, paste one key into FundTrack, and sync every account automatically.',
+    highlights: [
+      '25,000+ banks across 40+ countries (US/CA/EU/UK/Global)',
+      'Single x-api-key REST API setup · Normalized schema',
+      '7-day free trial · Pools MX, GoCardless, Finicity & SnapTrade',
+    ],
+  },
+  {
     id: 'csv',
     name: 'Local CSV Drop',
     regions: ['us', 'eu'],
@@ -458,7 +476,7 @@ export const LANDING_COPY = {
       {
         tag: '02 / CONNECT ONCE',
         title: 'Link Banks via OAuth or Bridge',
-        desc: 'Connect Plaid (10 free links) or SimpleFIN (~$1.25/mo) once — zero stored bank passwords.',
+        desc: 'Connect Plaid (10 free links), SimpleFIN (~$1.25/mo), Enable Banking (EU $0), or Lunch Flow (40+ countries) once — zero stored bank passwords.',
       },
       {
         tag: '03 / AUTOPILOT 24/7',
@@ -609,7 +627,7 @@ export const BEGINNER_START_GUIDES = {
       {
         id: 'bank',
         title: '3. Pick 1 Bank Connector',
-        why: 'US/CA ≤10 cards: Plaid ($0). US/CA 10+ cards: SimpleFIN ($15/yr). EU/UK: Enable Banking ($0).',
+        why: 'US/CA ≤10 cards: Plaid ($0). US/CA 10+ cards: SimpleFIN ($15/yr). EU/UK: Enable Banking ($0). Global (40+ countries): Lunch Flow.',
         cost: 'Free or ~$1.25/mo',
         optional: false,
         url: 'https://plaid.com/pricing/',
@@ -670,7 +688,7 @@ export const BEGINNER_START_GUIDES = {
       {
         id: 'bank-local',
         title: '3. Bank Connector or CSVs',
-        why: 'Use Plaid ($0 ≤10 cards), SimpleFIN ($15/yr 10+ cards), Enable Banking (EU $0), or bank CSVs.',
+        why: 'Use Plaid ($0 ≤10 cards), SimpleFIN ($15/yr 10+ cards), Enable Banking (EU $0), Lunch Flow (40+ countries), or bank CSVs.',
         cost: 'Free or ~$1.25/mo',
         optional: false,
         url: 'https://beta-bridge.simplefin.org/',

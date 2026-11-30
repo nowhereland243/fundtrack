@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Lunch Flow Global Bank Sync Adapter (`ingestion/lunchflow_sync.py`, `ingestion/sync_pipeline.py`, `frontend/`)**: Added full Lunch Flow REST API (`x-api-key`) ingestion support covering 25,000+ institutions across 40+ countries (`normalize_lunchflow_tx`, `/accounts/{id}/transactions` with `/transactions` fallback, `dry-run` + deduplication), wired into `config.example.json`, `sync_pipeline.py --adapter lunchflow`, `LandingPage.jsx`, and `tests/test_lunchflow_sync.py`.
 - **Phase 9.1 — Shared Deterministic Core & Truth Snapshot (`backend/insights.py`, `mcp_server/server.py`, `tests/test_v12_insights.py`)**: Extracted deterministic financial math into `backend/insights.py`, added `compute_coverage_gaps`, `detect_open_alerts`, `render_truth_snapshot_markdown` (`FundTrack_Snapshot.md`), and `mcp_server.get_open_alerts`.
 
 ### Changed

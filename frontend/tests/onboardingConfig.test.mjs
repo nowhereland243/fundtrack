@@ -34,15 +34,15 @@ test('CORE_PILLARS preserves exact #1-#8 priority order leading with multi-card 
   });
 });
 
-test('BANK_CONNECTIONS lists Plaid, SimpleFIN, Enable Banking, Synci, and Local CSV with region filtering', () => {
+test('BANK_CONNECTIONS lists Plaid, SimpleFIN, Enable Banking, Synci, Lunch Flow, and Local CSV with region filtering', () => {
   assert.deepEqual(
     BANK_CONNECTIONS.map((c) => c.id),
-    ['plaid', 'simplefin', 'enablebanking', 'synci', 'csv']
+    ['plaid', 'simplefin', 'enablebanking', 'synci', 'lunchflow', 'csv']
   );
   const usCards = BANK_CONNECTIONS.filter((c) => c.regions.includes('us'));
   const euCards = BANK_CONNECTIONS.filter((c) => c.regions.includes('eu'));
-  assert.equal(usCards.length, 3);
-  assert.equal(euCards.length, 3);
+  assert.equal(usCards.length, 4);
+  assert.equal(euCards.length, 4);
   BANK_CONNECTIONS.forEach((conn) => {
     assert.ok(conn.priceBadge.length > 0);
     assert.ok(Array.isArray(conn.highlights) && conn.highlights.length >= 3);

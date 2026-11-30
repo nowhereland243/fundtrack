@@ -97,7 +97,7 @@ With this architecture, **GitHub Actions** runs your bank sync (`ingestion/sync_
 ### Step 1: Fork FundTrack as a Private Repository
 1. Create a free [GitHub](https://github.com) account if you don't already have one.
 2. Create a **Private** repository (or mirror this repository privately so your personal configuration and GitHub Actions workflow logs stay private).
-3. Clone your private repo locally, run `python3 ingestion/onboard.py` to link Plaid or SimpleFIN, and test `python3 ingestion/sync_pipeline.py --dry-run`.
+3. Clone your private repo locally, run `python3 ingestion/onboard.py` to link Plaid, SimpleFIN, Enable Banking, or Lunch Flow, and test `python3 ingestion/sync_pipeline.py --dry-run`.
 
 ### Step 2: Create a Free Cloudflare Account & Workers KV Namespace
 1. Sign up at [dash.cloudflare.com/sign-up](https://dash.cloudflare.com/sign-up) (no credit card is needed for Workers, Pages, or KV).

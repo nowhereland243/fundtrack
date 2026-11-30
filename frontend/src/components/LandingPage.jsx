@@ -174,6 +174,22 @@ function renderConnectionLogo(id) {
       </svg>
     );
   }
+  if (id === 'lunchflow') {
+    // Global multi-rail flow waves emblem for Lunch Flow
+    return (
+      <svg viewBox="0 0 36 36" className="w-9 h-9" aria-hidden="true">
+        <rect width="36" height="36" rx="10" fill="rgba(45, 212, 191, 0.14)" stroke="rgba(45, 212, 191, 0.38)" />
+        <path
+          d="M9 14c3-3 6 3 9 0s6 3 9 0M9 22c3-3 6 3 9 0s6 3 9 0"
+          fill="none"
+          stroke="#2DD4BF"
+          strokeWidth="2"
+          strokeLinecap="round"
+        />
+        <circle cx="18" cy="18" r="2" fill="#4ADE80" />
+      </svg>
+    );
+  }
   // Shielded CSV file mark
   return (
     <svg viewBox="0 0 36 36" className="w-9 h-9" aria-hidden="true">
@@ -1020,7 +1036,7 @@ export function LandingPage({
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5">
             {BANK_CONNECTIONS.filter((c) => c.regions.includes(bankRegion)).map((conn) => (
               <div
                 key={conn.id}
@@ -1032,20 +1048,18 @@ export function LandingPage({
               >
                 <div className="space-y-3.5">
                   <div className="space-y-2.5">
-                    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-                      <div className="flex items-center gap-3 min-w-0">
-                        <div className="flex-shrink-0">{renderConnectionLogo(conn.id)}</div>
-                        <h3 className="text-base font-bold text-white whitespace-nowrap">
-                          {conn.name}
-                        </h3>
-                      </div>
-                      <div className="flex items-center flex-nowrap overflow-x-auto no-scrollbar gap-2">
-                        <span className="text-[10px] font-mono px-2.5 py-1 rounded-full bg-white/5 border border-white/15 text-emerald-200 whitespace-nowrap flex-shrink-0">
-                          {conn.tag}
-                        </span>
-                      </div>
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div className="flex-shrink-0">{renderConnectionLogo(conn.id)}</div>
+                      <h3 className="text-base font-bold text-white leading-snug">
+                        {conn.name}
+                      </h3>
                     </div>
-                    <div className="text-xs font-mono text-lime-300 overflow-x-auto no-scrollbar whitespace-nowrap">
+                    <div>
+                      <span className="inline-flex items-center text-[10px] font-mono px-2.5 py-0.5 rounded-full bg-white/5 border border-white/15 text-emerald-200 w-fit">
+                        {conn.tag}
+                      </span>
+                    </div>
+                    <div className="text-xs font-mono text-lime-300 leading-relaxed">
                       {conn.priceBadge}
                     </div>
                   </div>

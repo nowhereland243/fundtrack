@@ -7,7 +7,7 @@
 
 **Claude & ChatGPT are brilliant financial advisors. Don't make them your database or your calculator.**
 
-FundTrack is an open-source, local-first personal spending analytics platform built for founders, engineers, and privacy-conscious households. It unifies 1 to 100+ cards across Plaid, SimpleFIN, and offline CSV into a math-verified, zero-PII ledger, pairs a calm 6-chapter dark React UI with BYO-API merchant classification (Gemini / Claude / OpenAI), and plugs directly into **Claude** and **ChatGPT** via `fundtrack-mcp` (11 deterministic tools, built-in OAuth 2.1 + PKCE, and MCP Apps UI cards).
+FundTrack is an open-source, local-first personal spending analytics platform built for founders, engineers, and privacy-conscious households. It unifies 1 to 100+ cards across Plaid, SimpleFIN, Enable Banking, Lunch Flow, and offline CSV into a math-verified, zero-PII ledger, pairs a calm 6-chapter dark React UI with BYO-API merchant classification (Gemini / Claude / OpenAI), and plugs directly into **Claude** and **ChatGPT** via `fundtrack-mcp` (11 deterministic tools, built-in OAuth 2.1 + PKCE, and MCP Apps UI cards).
 
 ![FundTrack Pulse — Forest Emerald](docs/images/hero-pulse-forest.png)
 
@@ -34,6 +34,8 @@ flowchart LR
     subgraph IN["1. Bank Ingestion (ingestion/)"]
         P["Plaid OAuth\n(Free Trial · 10 links)"]
         S["SimpleFIN Bridge\n($15/yr · Zero-maint)"]
+        E["Enable Banking\n(EU/UK · $0 PSD2)"]
+        L["Lunch Flow REST\n(Global · 40+ countries)"]
         C["Local CSV Drop\n($0 · Offline)"]
     end
 
@@ -51,6 +53,8 @@ flowchart LR
 
     P --> ETL
     S --> ETL
+    E --> ETL
+    L --> ETL
     C --> ETL
     ETL --> ANA --> API
     API --> SPA
@@ -61,15 +65,19 @@ flowchart LR
 
 ---
 
-## 3-Path Bank Onboarding Comparison
+<a id="3-path-bank-onboarding-comparison"></a>
 
-Run `python3 ingestion/onboard.py` to launch the interactive setup wizard and choose the ingestion path that fits your workflow:
+## Bank Onboarding Comparison
+
+Run `python3 ingestion/onboard.py` to launch the interactive setup wizard and choose the ingestion path that fits your region and workflow:
 
 | Ingestion Path | Cost | Connection Method | Best For | Setup Effort |
 | :--- | :--- | :--- | :--- | :--- |
 | **Plaid** *(Default)* | **$0** (Free Trial, up to 10 OAuth links) | Local browser Plaid Link server (`onboard.py`) | Instant US/Canadian bank & credit card OAuth sync | ~3 mins (free Plaid dev keys) |
-| **SimpleFIN Bridge** | **$15 / year** | Bridge setup token (`onboard.py` claims access URL) | Zero-maintenance daily cron sync across banks | ~2 mins (no dev app approval) |
-| **Local CSV Drop** | **$0** forever | Drop bank/card `.csv` exports into `data/imports/` | Air-gapped privacy, non-US banks, historical backfills | ~1 min (zero external credentials) |
+| **SimpleFIN Bridge** | **$15 / year** | Bridge setup token (`onboard.py` claims access URL) | Zero-maintenance daily cron sync across US/CA banks (and Synci for EU/NZ) | ~2 mins (no dev app approval) |
+| **Enable Banking** | **$0** (Personal PSD2) | RS256 JWT + 90-day PSD2 OAuth (`enablebanking_sync.py`) | Official EU & UK open-banking sync across 2,500+ banks | ~3 mins |
+| **Lunch Flow** | **7-day free trial** (paid plans) | REST API `x-api-key` (`config.json` or `LUNCHFLOW_API_KEY`, `--adapter lunchflow`) | Global multi-aggregator sync across **25,000+ institutions in 40+ countries** | ~1 min (paste 1 API key) |
+| **Local CSV Drop** | **$0** forever | Drop bank/card `.csv` exports into `data/imports/` | Air-gapped privacy, niche/regional banks, historical backfills | ~1 min (zero external credentials) |
 
 > **Note**: `ingestion/teller_sync.py` is retained as a legacy adapter only (Teller closed self-serve developer registration).
 
@@ -140,7 +148,7 @@ Native **Claude Personal Finance** and **ChatGPT Finances** connect directly to 
 
 | Capability | Native Claude / ChatGPT Finance | FundTrack + Claude / ChatGPT |
 | :--- | :--- | :--- |
-| **Bank Sources** | US Plaid only (24-mo cap on Claude) | **Plaid + SimpleFIN + Local CSV** (unlimited history, global) |
+| **Bank Sources** | US Plaid only (24-mo cap on Claude) | **Plaid + SimpleFIN + Enable Banking + Lunch Flow + Local CSV** (unlimited history, 40+ countries) |
 | **Math & Totals** | LLM estimates from raw rows | **100% Deterministic Python** (zero LLM math hallucination) |
 | **Transfer & Pass-Through Hygiene** | Often miscounts card autopays/transfers | **6-layer rule pipeline** (`exclude_keywords`, `Life Moments`) |
 | **Privacy Boundary** | Raw bank feeds & last-4s sent to AI cloud | **`privacy_first` firewall** masks accounts, notes & addresses |

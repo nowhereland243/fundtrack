@@ -17,6 +17,7 @@ try:
     from .common import load_config, save_config
     from .csv_import import sync_csv_imports
     from .enablebanking_sync import sync_enablebanking
+    from .lunchflow_sync import sync_lunchflow
     from .plaid_sync import sync_plaid
     from .simplefin_sync import sync_simplefin
     from .teller_sync import sync_teller
@@ -24,6 +25,7 @@ except ImportError:
     from common import load_config, save_config
     from csv_import import sync_csv_imports
     from enablebanking_sync import sync_enablebanking
+    from lunchflow_sync import sync_lunchflow
     from plaid_sync import sync_plaid
     from simplefin_sync import sync_simplefin
     from teller_sync import sync_teller
@@ -101,6 +103,10 @@ def run_pipeline(
         print("[Sync] Running Enable Banking EU/UK adapter..." + (" (dry-run)" if dry_run else ""))
         summary["adapters"]["enablebanking"] = sync_enablebanking(config, payloads_dir, dry_run=dry_run)
 
+    if only_adapter in ("all", "lunchflow") and ("lunchflow" in enabled_adapters or only_adapter == "lunchflow"):
+        print("[Sync] Running Lunch Flow Global REST adapter..." + (" (dry-run)" if dry_run else ""))
+        summary["adapters"]["lunchflow"] = sync_lunchflow(config, payloads_dir, dry_run=dry_run)
+
     if only_adapter in ("all", "csv") and ("csv" in enabled_adapters or only_adapter == "csv"):
         print("[Sync] Running Local CSV Drop-In adapter..." + (" (dry-run)" if dry_run else ""))
         csv_overrides = {
@@ -143,7 +149,7 @@ if __name__ == "__main__":
     parser.add_argument("--base-dir", default=DEFAULT_BASE_DIR, help="Root FundTrack data directory")
     parser.add_argument(
         "--adapter",
-        choices=["all", "plaid", "simplefin", "enablebanking", "csv", "teller"],
+        choices=["all", "plaid", "simplefin", "enablebanking", "lunchflow", "csv", "teller"],
         default="all",
         help="Run a specific adapter or all enabled adapters",
     )

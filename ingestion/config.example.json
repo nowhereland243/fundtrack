@@ -24,6 +24,12 @@
     "accounts": [],
     "account_payload_map": {}
   },
+  "lunchflow": {
+    "_note": "Global bank sync across 25,000+ institutions in 40+ countries (REST API x-api-key)",
+    "api_key": "",
+    "base_url": "https://lunchflow.app/api/v1",
+    "account_payload_map": {}
+  },
   "csv": {
     "account_payload_map": {}
   },
