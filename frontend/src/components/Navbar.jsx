@@ -72,7 +72,7 @@ export function Navbar({
                     FUNDTRACK
                   </span>
                 )}
-                <span className="hidden md:inline-block text-[10px] uppercase font-mono tracking-widest px-2 py-0.5 rounded-full bg-white/10 text-emerald-300 border border-white/15 whitespace-nowrap">
+                <span className="hidden lg:inline-block text-[10px] uppercase font-mono tracking-widest px-2 py-0.5 rounded-full bg-white/10 text-emerald-300 border border-white/15 whitespace-nowrap">
                   OSS
                 </span>
               </div>
@@ -204,7 +204,7 @@ export function Navbar({
             )}
 
             {/* Mode / Sync Indicator */}
-            <div className="hidden md:flex items-center gap-1.5 text-[11px] text-emerald-300 bg-emerald-950/60 px-3 py-1.5 rounded-full border border-emerald-800/50 whitespace-nowrap">
+            <div className="hidden lg:flex items-center gap-1.5 text-[11px] text-emerald-300 bg-emerald-950/60 px-3 py-1.5 rounded-full border border-emerald-800/50 whitespace-nowrap">
               <span
                 className={`w-2 h-2 rounded-full ${
                   isLocalCsv

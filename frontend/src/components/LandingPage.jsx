@@ -574,24 +574,24 @@ export function LandingPage({
             </span>
           </div>
 
-          <nav className="hidden lg:flex items-center gap-6 text-xs font-medium text-emerald-200/70">
-            <a href="#features" className="hover:text-white transition-colors">
+          <nav className="hidden xl:flex items-center gap-5 text-xs font-medium text-emerald-200/70">
+            <a href="#features" className="hover:text-white transition-colors whitespace-nowrap">
               Why FundTrack
             </a>
-            <a href="#how-to-start" className="hover:text-white transition-colors">
+            <a href="#how-to-start" className="hover:text-white transition-colors whitespace-nowrap">
               How to Start
             </a>
-            <a href="#preview" className="hover:text-white transition-colors">
+            <a href="#preview" className="hover:text-white transition-colors whitespace-nowrap">
               Preview
             </a>
-            <a href="#security" className="hover:text-white transition-colors">
+            <a href="#security" className="hover:text-white transition-colors whitespace-nowrap">
               Security
             </a>
             <a
               href={GITHUB_REPO_URL}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1 hover:text-white transition-colors"
+              className="inline-flex items-center gap-1 hover:text-white transition-colors whitespace-nowrap"
             >
               <Github className="w-3.5 h-3.5" />
               <span>GitHub</span>
@@ -632,7 +632,7 @@ export function LandingPage({
             )}
 
             {/* Compact 4-Theme Dot Switcher */}
-            <div className="hidden md:flex items-center gap-1 px-2 py-1.5 rounded-xl bg-white/5 border border-white/10">
+            <div className="hidden xl:flex items-center gap-1 px-2 py-1.5 rounded-xl bg-white/5 border border-white/10">
               <Palette className="w-3.5 h-3.5 text-lime-400 mr-1" />
               {FUNDTRACK_THEMES.map((t) => (
                 <button
@@ -654,7 +654,7 @@ export function LandingPage({
             <button
               type="button"
               onClick={onOpenSetupWizard}
-              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold text-emerald-100 transition-all cursor-pointer"
+              className="hidden lg:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold text-emerald-100 transition-all cursor-pointer whitespace-nowrap"
             >
               <Terminal className="w-3.5 h-3.5 text-lime-400" />
               <span>Setup Wizard</span>

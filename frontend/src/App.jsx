@@ -817,8 +817,8 @@ export default function App() {
               </p>
             </div>
 
-            <div className="flex items-center gap-3 font-mono text-[11px] self-end sm:self-auto">
-              <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 text-emerald-300">
+            <div className="flex items-center gap-3 font-mono text-[11px] self-end sm:self-auto flex-shrink-0">
+              <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 text-emerald-300 whitespace-nowrap">
                 <ShieldCheck className="w-3.5 h-3.5 text-lime-400" />
                 <span>
                   {dataSource === 'local-csv'
