@@ -1,7 +1,6 @@
 import React from 'react';
 import { Card } from './tremor/Card';
-import { ScopeBadge, IntentionCue } from './ScopeBadge';
-import { Eye, EyeOff, GitBranch, SlidersHorizontal } from 'lucide-react';
+import { Eye, EyeOff, SlidersHorizontal } from 'lucide-react';
 
 export function PaycheckSankeyCard({
   flow,
@@ -11,15 +10,16 @@ export function PaycheckSankeyCard({
 }) {
   if (!flow) {
     return (
-      <Card showContour={false} className="p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <Card showContour={false} className="p-5 sm:p-6 border border-emerald-400/30 border-dashed flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
-            <GitBranch className="w-4 h-4 text-lime-400" />
-            <h3 className="text-sm font-bold text-white">Where Every Paycheck Goes</h3>
-            <ScopeBadge scope="FILTERED PERIOD" />
+            <h3 className="text-base font-bold text-white">Where Every Paycheck Goes</h3>
+            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider bg-emerald-400/15 text-emerald-300 border border-emerald-400/30">
+              OPT-IN
+            </span>
           </div>
           <p className="text-xs text-emerald-200/70 mt-1.5">
-            Add your Monthly Take-Home in local settings to see your 4-bucket paycheck flow (Essentials, Bills &amp; Subs, Flex &amp; Fun, Left to Save).
+            Add your Monthly Take-Home in local settings to see your 4-bucket paycheck flow (Essentials, Future You, Safety Cushion, Guilt-Free Fun).
           </p>
         </div>
         <button
@@ -34,87 +34,153 @@ export function PaycheckSankeyCard({
   }
 
   const fmt = (val) =>
-    hideAmounts ? '$••••' : `$${Number(val || 0).toLocaleString('en-US', { maximumFractionDigits: 0 })}`;
+    hideAmounts ? '••••' : `$${Number(val || 0).toLocaleString('en-US', { maximumFractionDigits: 0 })}`;
+
+  const takeHomeDisplay = hideAmounts
+    ? '100% Pay'
+    : `$${Number(flow.takeHome || 0).toLocaleString('en-US', { maximumFractionDigits: 0 })}`;
 
   const totalFlow = Math.max(flow.takeHome, flow.avgTotalSpend, 1);
 
+  // Compute ribbon vertical bands from source (0..160) to 4 stacked targets
+  let srcCursor = 10;
+  const srcTotalH = 140;
+  const targetSlots = [
+    { yTop: 4, height: 48 },
+    { yTop: 58, height: 32 },
+    { yTop: 96, height: 28 },
+    { yTop: 130, height: 32 },
+  ];
+
+  const ribbons = flow.buckets.map((b, idx) => {
+    const share = Math.max(0.06, Math.min(0.65, (Number(b.amount) || 0) / totalFlow));
+    const srcH = Math.max(8, share * srcTotalH);
+    const sy0 = srcCursor;
+    const sy1 = Math.min(156, sy0 + srcH);
+    srcCursor = Math.min(150, sy1 + 2);
+
+    const slot = targetSlots[idx] || { yTop: idx * 40, height: 30 };
+    const ty0 = slot.yTop + 2;
+    const ty1 = slot.yTop + slot.height - 2;
+
+    const d = [
+      `M 0 ${sy0.toFixed(1)}`,
+      `C 85 ${sy0.toFixed(1)}, 95 ${ty0.toFixed(1)}, 180 ${ty0.toFixed(1)}`,
+      `L 180 ${ty1.toFixed(1)}`,
+      `C 95 ${ty1.toFixed(1)}, 85 ${sy1.toFixed(1)}, 0 ${sy1.toFixed(1)}`,
+      'Z',
+    ].join(' ');
+
+    return { id: b.id, d, color: b.color };
+  });
+
   return (
-    <Card showContour={false} className="p-5 sm:p-6">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
-          <GitBranch className="w-4 h-4 text-lime-400" />
-          <h3 className="text-sm font-bold text-white">Where Every Paycheck Goes</h3>
+    <Card showContour={false} className="p-5 sm:p-6 border border-emerald-400/30 border-dashed">
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <div>
+          <h3 className="text-base font-bold text-white tracking-tight">Where Every Paycheck Goes</h3>
+          <p className="text-xs text-emerald-200/75 font-mono mt-0.5 flex flex-wrap items-center gap-2">
+            <span>
+              4 simple buckets &middot; {hideAmounts ? 'Hidden $' : `$${flow.takeHome.toLocaleString('en-US', { maximumFractionDigits: 0 })} monthly take-home`}
+            </span>
+            {onToggleHideAmounts && (
+              <button
+                type="button"
+                onClick={onToggleHideAmounts}
+                className="inline-flex items-center gap-1 text-lime-400 hover:underline cursor-pointer"
+              >
+                {hideAmounts ? <Eye className="w-3 h-3" /> : <EyeOff className="w-3 h-3" />}
+                <span>{hideAmounts ? 'Show $' : 'Hide $ (% only)'}</span>
+              </button>
+            )}
+          </p>
         </div>
         <div className="flex items-center gap-2">
-          {onToggleHideAmounts && (
+          {onOpenProfileModal && (
             <button
-              onClick={onToggleHideAmounts}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] font-mono text-emerald-200 cursor-pointer"
+              onClick={onOpenProfileModal}
+              className="text-[11px] font-mono text-lime-400 hover:underline cursor-pointer"
             >
-              {hideAmounts ? <Eye className="w-3.5 h-3.5 text-lime-400" /> : <EyeOff className="w-3.5 h-3.5 text-lime-400" />}
-              <span>{hideAmounts ? 'Show $' : 'Hide $'}</span>
+              Edit
             </button>
           )}
-          <ScopeBadge scope="FILTERED PERIOD" />
+          <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider bg-emerald-400/15 text-emerald-300 border border-emerald-400/30">
+            OPT-IN
+          </span>
         </div>
       </div>
 
-      {/* Responsive SVG 4-Bucket Flow + Clean Cards */}
-      <div className="mt-4 grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
-        <div className="lg:col-span-3 p-4 rounded-2xl bg-white/5 border border-white/10">
-          <div className="text-[10px] font-mono uppercase tracking-wider text-emerald-200/60">
-            Monthly Take-Home
+      {/* INTENTION Callout */}
+      <div className="mt-3 px-3.5 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 text-[11px] text-emerald-100/80 leading-relaxed flex items-start gap-2">
+        <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-lime-400 flex-shrink-0 mt-0.5">
+          INTENTION
+        </span>
+        <span>
+          How to read this: Once your essentials and future are covered, the last bucket is 100% guilt-free to enjoy.
+        </span>
+      </div>
+
+      {/* True Sankey Ribbon Layout */}
+      <div className="mt-5 grid grid-cols-1 lg:grid-cols-12 gap-3 lg:gap-0 items-stretch">
+        {/* Left Source Box */}
+        <div className="lg:col-span-3 rounded-2xl bg-white/[0.04] border border-white/15 p-5 flex flex-col items-center justify-center text-center">
+          <div className="text-[10px] font-mono uppercase tracking-widest text-emerald-200/65">
+            TAKE-HOME PAY
           </div>
-          <div className="text-2xl font-extrabold font-mono text-white mt-1">
-            {fmt(flow.takeHome)}
+          <div className="text-2xl sm:text-3xl font-black font-mono text-white mt-1.5">
+            {takeHomeDisplay}
           </div>
-          <div className="text-[11px] font-mono text-lime-400 mt-1">
-            {flow.overBudget > 0
-              ? `Over by ${fmt(flow.overBudget)}/mo`
-              : `${flow.savingsRatePct}% savings rate`}
+          <div className="text-xs font-mono text-emerald-300 mt-1">
+            {flow.overBudget > 0 ? `Over by ${fmt(flow.overBudget)}` : '100%'}
           </div>
         </div>
 
-        {/* SVG Flow Curves (Desktop) */}
-        <div className="hidden lg:block lg:col-span-3">
-          <svg viewBox="0 0 180 140" className="w-full h-32 overflow-visible" aria-hidden="true">
-            {flow.buckets.map((b, idx) => {
-              const yEnd = 16 + idx * 36;
-              const strokeW = Math.max(2, Math.min(14, (b.amount / totalFlow) * 26));
-              return (
-                <path
-                  key={b.id}
-                  d={`M 0 70 C 75 70, 105 ${yEnd}, 180 ${yEnd}`}
-                  fill="none"
-                  stroke={b.color}
-                  strokeWidth={strokeW}
-                  strokeOpacity="0.65"
-                  strokeLinecap="round"
-                />
-              );
-            })}
+        {/* Center Filled Bezier Ribbons */}
+        <div className="hidden lg:flex lg:col-span-3 items-center">
+          <svg viewBox="0 0 180 166" preserveAspectRatio="none" className="w-full h-full min-h-[166px]" aria-hidden="true">
+            {ribbons.map((r) => (
+              <path
+                key={r.id}
+                d={r.d}
+                fill={r.color}
+                fillOpacity="0.22"
+                stroke={r.color}
+                strokeOpacity="0.35"
+                strokeWidth="0.75"
+              />
+            ))}
           </svg>
         </div>
 
-        <div className="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        {/* Right 4 Stacked Horizontal Bucket Bars */}
+        <div className="lg:col-span-6 flex flex-col justify-between gap-2">
           {flow.buckets.map((b) => (
-            <div key={b.id} className="p-3 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-between gap-2">
-              <div className="min-w-0">
-                <div className="flex items-center gap-1.5">
-                  <span className="w-2 h-2 rounded-full flex-shrink-0" style={{ backgroundColor: b.color }} />
-                  <span className="text-xs font-medium text-emerald-100 truncate">{b.label}</span>
-                </div>
-                <div className="text-[11px] font-mono text-emerald-200/60 mt-0.5">{b.pct}% of paycheck</div>
+            <div
+              key={b.id}
+              className="px-4 py-2.5 rounded-xl border border-white/15 bg-white/[0.04] flex flex-wrap items-center justify-between gap-2 relative overflow-hidden"
+            >
+              <div
+                className="absolute inset-y-0 left-0 opacity-15 pointer-events-none"
+                style={{
+                  width: `${Math.min(100, Math.max(6, b.pct))}%`,
+                  backgroundColor: b.color,
+                }}
+              />
+              <div className="relative z-10 flex items-center gap-2 min-w-0">
+                <span className="w-2 h-2 rounded-full flex-shrink-0" style={{ backgroundColor: b.color }} />
+                <span className="text-xs font-semibold text-white truncate">{b.label}</span>
               </div>
-              <div className="text-sm font-bold font-mono text-white flex-shrink-0">
-                {fmt(b.amount)}
+              <div className="relative z-10 text-xs font-mono text-emerald-100/90">
+                <strong className="text-white">{fmt(b.amount)}</strong>
+                <span className="text-emerald-200/70"> &middot; {b.pct}%</span>
+                {b.targetNote && (
+                  <span className="text-emerald-300/70 ml-1">({b.targetNote})</span>
+                )}
               </div>
             </div>
           ))}
         </div>
       </div>
-
-      <IntentionCue text="Splits your monthly take-home into 4 clear buckets so you can see immediately how much room is left to save." />
     </Card>
   );
 }

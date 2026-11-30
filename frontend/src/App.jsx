@@ -21,6 +21,8 @@ import {
   saveLocalProfile,
   loadLifeMoments,
   saveLifeMoments,
+  loadManualAprs,
+  DEMO_LOCAL_PROFILE,
 } from './data/localProfile';
 import {
   computeMonthPace,
@@ -31,6 +33,7 @@ import {
   computeSafetyCushion,
   computePaycheckFlow,
   computeMoneyPulse,
+  computeCardPayoffPlan,
 } from './data/healthMetricsEngine';
 
 import { OverviewTab } from './tabs/OverviewTab';
@@ -38,9 +41,7 @@ import { MonthlyPeaksTab } from './tabs/MonthlyPeaksTab';
 import { FoodDeepDiveTab } from './tabs/FoodDeepDiveTab';
 import { SubscriptionsTab } from './tabs/SubscriptionsTab';
 import { SavingsSimulatorTab } from './tabs/SavingsSimulatorTab';
-import { MaslowPyramidTab } from './tabs/MaslowPyramidTab';
 import { TransactionsTab } from './tabs/TransactionsTab';
-import HowTheWorldSeesYouSection from './components/HowTheWorldSeesYouSection';
 
 import {
   HeartPulse,
@@ -127,12 +128,13 @@ export default function App() {
     applyTheme(themeId);
   }, [themeId]);
 
-  // Local-only Phase 6 state (Profile & Life Moments)
+  // Local-only Phase 6 state (Profile, Life Moments, Card Payoff)
   const [localProfile, setLocalProfile] = useState(() => loadLocalProfile());
   const [lifeMomentIds, setLifeMomentIds] = useState(() => loadLifeMoments());
+  const [manualAprs] = useState(() => loadManualAprs());
+  const [extraMonthlyPayoff, setExtraMonthlyPayoff] = useState(400);
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
   const [isCheckInOpen, setIsCheckInOpen] = useState(false);
-  const [showMaslowInHabits, setShowMaslowInHabits] = useState(false);
 
   // Initialize chapter from URL search params (supports legacy tab names)
   const [activeTab, setActiveTab] = useState(() => {
@@ -347,6 +349,37 @@ export default function App() {
     setLocalProfile(saved);
   };
 
+  const handleSaveCardEntry = (cardEntry) => {
+    if (!cardEntry || !cardEntry.account) return;
+    const baseCards =
+      localProfile.carriedCards && localProfile.carriedCards.length > 0
+        ? localProfile.carriedCards
+        : isDemoDataset
+        ? DEMO_LOCAL_PROFILE.carriedCards
+        : [];
+    const existingIdx = baseCards.findIndex(
+      (c) => c.account.toLowerCase() === cardEntry.account.toLowerCase()
+    );
+    const nextCards = [...baseCards];
+    if (existingIdx >= 0) {
+      nextCards[existingIdx] = { ...nextCards[existingIdx], ...cardEntry };
+    } else {
+      nextCards.push(cardEntry);
+    }
+    const saved = saveLocalProfile({ ...effectiveProfile, carriedCards: nextCards });
+    setLocalProfile(saved);
+  };
+
+  const handleSaveCreditPulse = ({ creditScore, creditScoreMonth, creditLimitTotal }) => {
+    const saved = saveLocalProfile({
+      ...effectiveProfile,
+      creditScore,
+      creditScoreMonth,
+      creditLimitTotal,
+    });
+    setLocalProfile(saved);
+  };
+
   const handleToggleLifeMoment = (txId) => {
     const key = String(txId);
     setLifeMomentIds((prev) => {
@@ -476,6 +509,24 @@ export default function App() {
     dataSource === 'auth-required' ||
     dataSource === 'local-csv';
 
+  // In Demo mode, populate synthetic defaults for unconfigured local fields so every v2 module renders 1:1
+  const effectiveProfile = useMemo(() => {
+    if (!isDemoDataset) return localProfile;
+    return {
+      monthlyTakeHome: localProfile.monthlyTakeHome ?? DEMO_LOCAL_PROFILE.monthlyTakeHome,
+      liquidCash: localProfile.liquidCash ?? DEMO_LOCAL_PROFILE.liquidCash,
+      hourlyRate: localProfile.hourlyRate ?? DEMO_LOCAL_PROFILE.hourlyRate,
+      hideAmounts: Boolean(localProfile.hideAmounts),
+      creditScore: localProfile.creditScore ?? DEMO_LOCAL_PROFILE.creditScore,
+      creditScoreMonth: localProfile.creditScoreMonth ?? DEMO_LOCAL_PROFILE.creditScoreMonth,
+      creditLimitTotal: localProfile.creditLimitTotal ?? DEMO_LOCAL_PROFILE.creditLimitTotal,
+      carriedCards:
+        localProfile.carriedCards && localProfile.carriedCards.length > 0
+          ? localProfile.carriedCards
+          : DEMO_LOCAL_PROFILE.carriedCards,
+    };
+  }, [isDemoDataset, localProfile]);
+
   const personaIntelligence = useMemo(() => {
     return computePersonaIntelligence(
       activeData.activeTransactions || effectiveTransactions,
@@ -535,33 +586,61 @@ export default function App() {
   }, [baselineAnalytics.summary]);
 
   const safetyCushion = useMemo(
-    () => computeSafetyCushion(localProfile.liquidCash, monthlyEssentialBurn),
-    [localProfile.liquidCash, monthlyEssentialBurn]
+    () => computeSafetyCushion(effectiveProfile.liquidCash, monthlyEssentialBurn),
+    [effectiveProfile.liquidCash, monthlyEssentialBurn]
   );
 
   const paycheckFlow = useMemo(
     () =>
       computePaycheckFlow(
-        localProfile.monthlyTakeHome,
+        effectiveProfile.monthlyTakeHome,
         activeData.summary,
         activeData.recurringSubscriptions,
         activeData.summary?.monthsCount || 1
       ),
     [
-      localProfile.monthlyTakeHome,
+      effectiveProfile.monthlyTakeHome,
       activeData.summary,
       activeData.recurringSubscriptions,
     ]
   );
 
+  const recurringMonthlyTotal = useMemo(
+    () =>
+      (activeData.recurringSubscriptions || []).reduce(
+        (s, r) => s + (r.cadence === 'annual' ? 0 : Number(r.avgAmount) || 0),
+        0
+      ),
+    [activeData.recurringSubscriptions]
+  );
+
   const moneyPulse = useMemo(
     () =>
       computeMoneyPulse({
-        profile: localProfile,
+        profile: effectiveProfile,
         activeSummary: activeData.summary,
         flexPaceStatus: monthPace?.status || 'calm',
+        recurringMonthly: recurringMonthlyTotal,
+        hikesCount: priceHikesAndOverlaps.hikes.length,
       }),
-    [localProfile, activeData.summary, monthPace?.status]
+    [effectiveProfile, activeData.summary, monthPace?.status, recurringMonthlyTotal, priceHikesAndOverlaps.hikes.length]
+  );
+
+  const cardPayoffPlan = useMemo(
+    () =>
+      computeCardPayoffPlan(
+        effectiveTransactions,
+        rawData?.liabilities || [],
+        manualAprs,
+        extraMonthlyPayoff,
+        {
+          carriedCards: effectiveProfile.carriedCards,
+          creditScore: effectiveProfile.creditScore,
+          creditScoreMonth: effectiveProfile.creditScoreMonth,
+          creditLimitTotal: effectiveProfile.creditLimitTotal,
+        }
+      ),
+    [effectiveTransactions, rawData?.liabilities, manualAprs, extraMonthlyPayoff, effectiveProfile]
   );
 
   // Default Cashflow target month to peak or latest month once available
@@ -755,6 +834,7 @@ export default function App() {
                 active={activeTab === 'pulse'}
                 onClick={() => handleTabChange('pulse')}
                 icon={HeartPulse}
+                badge="Today"
               >
                 Pulse
               </Tab>
@@ -763,7 +843,7 @@ export default function App() {
                 active={activeTab === 'cashflow'}
                 onClick={() => handleTabChange('cashflow')}
                 icon={TrendingUp}
-                badge="Flow & Peaks"
+                badge="Income & Peaks"
               >
                 Cashflow
               </Tab>
@@ -781,7 +861,7 @@ export default function App() {
                 active={activeTab === 'bills'}
                 onClick={() => handleTabChange('bills')}
                 icon={CreditCard}
-                badge="Recurring"
+                badge="Autopay & APR"
               >
                 Bills &amp; Cards
               </Tab>
@@ -790,7 +870,7 @@ export default function App() {
                 active={activeTab === 'future'}
                 onClick={() => handleTabChange('future')}
                 icon={Compass}
-                badge="1Y–10Y"
+                badge="Goals & Identity"
               >
                 Future
               </Tab>
@@ -809,26 +889,18 @@ export default function App() {
           {/* 6-Chapter Content Display */}
           <div className="transition-all duration-300">
             {activeTab === 'pulse' && (
-              <div className="space-y-8">
-                <OverviewTab
-                  data={activeData}
-                  baselineMonths={baselineAnalytics.months}
-                  onNavigateToMonth={handleNavigateToMonth}
-                  onNavigateToTab={handleNavigateToTab}
-                  monthPace={monthPace}
-                  moneyPulse={moneyPulse}
-                  safetyCushion={safetyCushion}
-                  oneOffsVsEveryday={oneOffsVsEveryday}
-                  onOpenProfileModal={() => setIsProfileModalOpen(true)}
-                  onOpenCheckIn={() => setIsCheckInOpen(true)}
-                />
-                <HowTheWorldSeesYouSection
-                  allTransactions={effectiveTransactions}
-                  activeTransactions={activeData.activeTransactions}
-                  activeMonth={dateFilter.mode === 'month' ? dateFilter.month : undefined}
-                  isDemo={isDemoDataset}
-                />
-              </div>
+              <OverviewTab
+                data={activeData}
+                baselineMonths={baselineAnalytics.months}
+                onNavigateToMonth={handleNavigateToMonth}
+                onNavigateToTab={handleNavigateToTab}
+                monthPace={monthPace}
+                moneyPulse={moneyPulse}
+                safetyCushion={safetyCushion}
+                spendingRhythm={spendingRhythm}
+                onOpenProfileModal={() => setIsProfileModalOpen(true)}
+                onOpenCheckIn={() => setIsCheckInOpen(true)}
+              />
             )}
 
             {activeTab === 'cashflow' && (
@@ -838,61 +910,32 @@ export default function App() {
                 fullHorizonTransactions={effectiveTransactions}
                 fullHorizonMonths={availableMonths}
                 paycheckFlow={paycheckFlow}
-                hideAmounts={localProfile.hideAmounts}
+                oneOffsVsEveryday={oneOffsVsEveryday}
+                onNavigateToTab={handleNavigateToTab}
+                hideAmounts={effectiveProfile.hideAmounts}
                 onToggleHideAmounts={handleToggleHideAmounts}
                 onOpenProfileModal={() => setIsProfileModalOpen(true)}
               />
             )}
 
             {activeTab === 'habits' && (
-              <div className="space-y-8">
-                <FoodDeepDiveTab
-                  data={activeData}
-                  spendingRhythm={spendingRhythm}
-                  littleTaps={littleTaps}
-                />
-
-                <div className="rounded-[28px] border border-white/10 bg-[#0D1A10]/95 p-5 sm:p-6">
-                  <button
-                    type="button"
-                    onClick={() => setShowMaslowInHabits((v) => !v)}
-                    className="w-full flex items-center justify-between text-left cursor-pointer"
-                  >
-                    <div>
-                      <h3 className="text-base font-bold text-white">
-                        Life Priorities Pyramid (Maslow Stratum)
-                      </h3>
-                      <p className="text-xs text-emerald-200/70 mt-0.5">
-                        See how your spending splits across Survival, Security, Belonging, Esteem, and Growth.
-                      </p>
-                    </div>
-                    <span className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 text-xs font-mono text-lime-300">
-                      {showMaslowInHabits ? (
-                        <>
-                          <span>Hide</span>
-                          <ChevronDown className="w-4 h-4" />
-                        </>
-                      ) : (
-                        <>
-                          <span>Expand</span>
-                          <ChevronRight className="w-4 h-4" />
-                        </>
-                      )}
-                    </span>
-                  </button>
-                  {showMaslowInHabits && (
-                    <div className="mt-6">
-                      <MaslowPyramidTab data={activeData} />
-                    </div>
-                  )}
-                </div>
-              </div>
+              <FoodDeepDiveTab
+                data={activeData}
+                spendingRhythm={spendingRhythm}
+                littleTaps={littleTaps}
+              />
             )}
 
             {activeTab === 'bills' && (
               <SubscriptionsTab
                 data={activeData}
                 priceHikesAndOverlaps={priceHikesAndOverlaps}
+                cardPayoffPlan={cardPayoffPlan}
+                extraMonthly={extraMonthlyPayoff}
+                onChangeExtraMonthly={setExtraMonthlyPayoff}
+                walletCards={walletCards}
+                onSaveCardEntry={handleSaveCardEntry}
+                onSaveCreditPulse={handleSaveCreditPulse}
               />
             )}
 
@@ -900,7 +943,12 @@ export default function App() {
               <SavingsSimulatorTab
                 data={activeData}
                 fullHorizonMonths={baselineAnalytics.months}
-                hourlyRate={localProfile.hourlyRate}
+                hourlyRate={effectiveProfile.hourlyRate}
+                safetyCushion={safetyCushion}
+                effectiveTransactions={effectiveTransactions}
+                activeMonth={dateFilter.mode === 'month' ? dateFilter.month : undefined}
+                isDemo={isDemoDataset}
+                personaIntelligence={personaIntelligence}
               />
             )}
 
@@ -928,7 +976,7 @@ export default function App() {
         <ProfileSettingsModal
           isOpen={isProfileModalOpen}
           onClose={() => setIsProfileModalOpen(false)}
-          profile={localProfile}
+          profile={effectiveProfile}
           onSaveProfile={handleSaveProfile}
         />
 

@@ -11,6 +11,8 @@ export function ProfileSettingsModal({
   const [takeHome, setTakeHome] = useState('');
   const [liquidCash, setLiquidCash] = useState('');
   const [hourlyRate, setHourlyRate] = useState('');
+  const [creditScore, setCreditScore] = useState('');
+  const [creditLimitTotal, setCreditLimitTotal] = useState('');
   const [hideAmounts, setHideAmounts] = useState(false);
   const [apiTokenInput, setApiTokenInput] = useState('');
 
@@ -25,6 +27,8 @@ export function ProfileSettingsModal({
           : ''
       );
       setHourlyRate(profile?.hourlyRate ? String(profile.hourlyRate) : '');
+      setCreditScore(profile?.creditScore ? String(profile.creditScore) : '');
+      setCreditLimitTotal(profile?.creditLimitTotal ? String(profile.creditLimitTotal) : '');
       setHideAmounts(Boolean(profile?.hideAmounts));
       if (!demoMode) {
         setApiTokenInput(getApiToken());
@@ -36,10 +40,15 @@ export function ProfileSettingsModal({
 
   const handleSave = (e) => {
     e.preventDefault();
+    const monthAbbr = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][new Date().getMonth()];
     onSaveProfile({
+      ...profile,
       monthlyTakeHome: takeHome ? Number(takeHome) : null,
       liquidCash: liquidCash !== '' ? Number(liquidCash) : null,
       hourlyRate: hourlyRate ? Number(hourlyRate) : null,
+      creditScore: creditScore ? Number(creditScore) : null,
+      creditScoreMonth: creditScore ? (profile?.creditScoreMonth || monthAbbr) : null,
+      creditLimitTotal: creditLimitTotal ? Number(creditLimitTotal) : null,
       hideAmounts,
     });
     if (!demoMode) {
@@ -59,11 +68,17 @@ export function ProfileSettingsModal({
     setTakeHome('');
     setLiquidCash('');
     setHourlyRate('');
+    setCreditScore('');
+    setCreditLimitTotal('');
     setHideAmounts(false);
     onSaveProfile({
       monthlyTakeHome: null,
       liquidCash: null,
       hourlyRate: null,
+      creditScore: null,
+      creditScoreMonth: null,
+      creditLimitTotal: null,
+      carriedCards: [],
       hideAmounts: false,
     });
     if (!demoMode && getApiToken()) {
@@ -142,6 +157,37 @@ export function ProfileSettingsModal({
               onChange={(e) => setHourlyRate(e.target.value)}
               className="w-full px-3.5 py-2.5 rounded-xl bg-[#08120A] border border-white/15 text-white font-mono text-sm focus:outline-none focus:border-lime-400"
             />
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="block text-[11px] font-mono uppercase tracking-wider text-emerald-200/70 mb-1.5">
+                Credit Score (optional)
+              </label>
+              <input
+                type="number"
+                min="300"
+                max="850"
+                placeholder="e.g. 748"
+                value={creditScore}
+                onChange={(e) => setCreditScore(e.target.value)}
+                className="w-full px-3 py-2 rounded-xl bg-[#08120A] border border-white/15 text-white font-mono text-sm focus:outline-none focus:border-lime-400"
+              />
+            </div>
+            <div>
+              <label className="block text-[11px] font-mono uppercase tracking-wider text-emerald-200/70 mb-1.5">
+                Total Credit Limit ($)
+              </label>
+              <input
+                type="number"
+                min="0"
+                step="500"
+                placeholder="e.g. 20000"
+                value={creditLimitTotal}
+                onChange={(e) => setCreditLimitTotal(e.target.value)}
+                className="w-full px-3 py-2 rounded-xl bg-[#08120A] border border-white/15 text-white font-mono text-sm focus:outline-none focus:border-lime-400"
+              />
+            </div>
           </div>
 
           <div className="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-white/5 border border-white/10">

@@ -55,8 +55,37 @@ export function computeMonthPace(activeTxs = [], fullHorizonMonths = [], dateFil
   const remainingBudget = Math.max(flexBaseline - flexSpent, 0);
   const dailyAllowanceRemaining = daysRemaining > 0 ? ROUND2(remainingBudget / daysRemaining) : 0;
 
+  // Build Day 1..daysInMonth cumulative burn-down series
+  const dailyFlexMap = {};
+  flexTxs.forEach((t) => {
+    const d = Number((t.date || '').slice(8, 10));
+    if (d >= 1 && d <= daysInMonth) {
+      dailyFlexMap[d] = (dailyFlexMap[d] || 0) + (Number(t.amount) || 0);
+    }
+  });
+
+  const MONTH_ABBR = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const monthAbbr = MONTH_ABBR[(m || 1) - 1] || 'Mo';
+  const dailyCumulativeSeries = [];
+  let runningActual = 0;
+  for (let d = 1; d <= daysInMonth; d++) {
+    runningActual += dailyFlexMap[d] || 0;
+    const baselineCumulative = ROUND2((flexBaseline / daysInMonth) * d);
+    dailyCumulativeSeries.push({
+      day: d,
+      dateLabel: `${monthAbbr} ${d}`,
+      actualCumulative: d <= effectiveElapsedDays ? ROUND2(runningActual) : null,
+      baselineCumulative,
+    });
+  }
+
+  const baselineAtToday = ROUND2((flexBaseline / daysInMonth) * effectiveElapsedDays);
+  const aheadOrBehindAmount = ROUND2(baselineAtToday - flexSpent);
+  const leftToPlayWith = ROUND2(Math.max(0, flexBaseline - flexSpent));
+
   return {
     month: targetMonth,
+    monthLabel: monthAbbr,
     flexSpent,
     flexBaseline,
     dayOfMonth: effectiveElapsedDays,
@@ -66,12 +95,17 @@ export function computeMonthPace(activeTxs = [], fullHorizonMonths = [], dateFil
     deltaPct,
     status,
     dailyAllowanceRemaining,
+    dailyCumulativeSeries,
+    baselineAtToday,
+    aheadOrBehindAmount,
+    leftToPlayWith,
   };
 }
 
 /**
  * 2. Spending Rhythm — Wave 1
- * 1M mode: 7x5 Calendar Heatmap; Multi-M mode: 7-Day Avg Bars
+ * Always computes BOTH 7x5 Mon–Sun Calendar Heatmap (for latest/selected month)
+ * AND 7-Day Avg Bars, plus weekend vs. weekday fun-spend breakdown.
  */
 export function computeSpendingRhythm(activeTxs = [], dateFilter = { mode: 'all' }) {
   const uniqueMonths = Array.from(
@@ -79,12 +113,18 @@ export function computeSpendingRhythm(activeTxs = [], dateFilter = { mode: 'all'
   ).sort();
 
   const isSingleMonth = dateFilter?.mode === 'month' || uniqueMonths.length === 1;
-  const targetMonth = (dateFilter?.mode === 'month' && dateFilter?.month) || uniqueMonths[0] || '';
+  const targetMonth =
+    (dateFilter?.mode === 'month' && dateFilter?.month) ||
+    uniqueMonths[uniqueMonths.length - 1] ||
+    '';
 
-  if (isSingleMonth && targetMonth) {
+  // Build 7x5 Mon–Sun Calendar for targetMonth
+  let calendar = null;
+  if (targetMonth) {
     const [y, m] = targetMonth.split('-').map(Number);
-    const daysInMonth = new Date(y, m, 0).getDate();
-    const firstWeekday = new Date(y, m - 1, 1).getDay(); // 0=Sun..6=Sat
+    const daysInMonth = y && m ? new Date(y, m, 0).getDate() : 30;
+    const firstSunBased = y && m ? new Date(y, m - 1, 1).getDay() : 0; // 0=Sun..6=Sat
+    const firstMonBased = (firstSunBased + 6) % 7; // 0=Mon..6=Sun
 
     const dayTotals = {};
     const dayCounts = {};
@@ -102,7 +142,7 @@ export function computeSpendingRhythm(activeTxs = [], dateFilter = { mode: 'all'
     let zeroSpendDays = 0;
 
     const cells = [];
-    for (let pad = 0; pad < firstWeekday; pad++) {
+    for (let pad = 0; pad < firstMonBased; pad++) {
       cells.push({ day: null, empty: true });
     }
     for (let d = 1; d <= daysInMonth; d++) {
@@ -123,12 +163,12 @@ export function computeSpendingRhythm(activeTxs = [], dateFilter = { mode: 'all'
         spend,
         count,
         level,
+        isPeak: maxDaySpend > 0 && spend >= maxDaySpend * 0.78,
         empty: false,
       });
     }
 
-    return {
-      mode: 'calendar',
+    calendar = {
       month: targetMonth,
       cells,
       maxDaySpend: ROUND2(maxDaySpend),
@@ -137,21 +177,38 @@ export function computeSpendingRhythm(activeTxs = [], dateFilter = { mode: 'all'
     };
   }
 
-  // Multi-month 7-day average bars (Mon..Sun)
+  // Multi-month / active-horizon 7-day average bars (Mon..Sun) + Weekend vs Weekday split
   const LABELS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
   const ORDER = [1, 2, 3, 4, 5, 6, 0]; // Mon..Sun
   const totals = [0, 0, 0, 0, 0, 0, 0];
   const counts = [0, 0, 0, 0, 0, 0, 0];
   const distinctDates = [new Set(), new Set(), new Set(), new Set(), new Set(), new Set(), new Set()];
 
+  let weekendFunTotal = 0;
+  let weekdayFunTotal = 0;
+  const weekendDates = new Set();
+  const weekdayDates = new Set();
+
   activeTxs.forEach((t) => {
     if (!t.date) return;
     const [yy, mm, dd] = t.date.split('-').map(Number);
     if (!yy || !mm || !dd) return;
     const dow = new Date(yy, mm - 1, dd).getDay();
-    totals[dow] += Number(t.amount) || 0;
+    const amt = Number(t.amount) || 0;
+    totals[dow] += amt;
     counts[dow] += 1;
     distinctDates[dow].add(t.date);
+
+    // Fri(5), Sat(6), Sun(0) as weekend rhythm vs Mon-Thu(1-4)
+    const isWeekend = dow === 0 || dow === 5 || dow === 6;
+    const funAmt = t.isDiscretionary ? amt : 0;
+    if (isWeekend) {
+      weekendFunTotal += funAmt;
+      weekendDates.add(t.date);
+    } else {
+      weekdayFunTotal += funAmt;
+      weekdayDates.add(t.date);
+    }
   });
 
   const days = ORDER.map((dow) => {
@@ -164,18 +221,48 @@ export function computeSpendingRhythm(activeTxs = [], dateFilter = { mode: 'all'
     };
   });
 
+  const totalFun = weekendFunTotal + weekdayFunTotal;
+  const weekendPctOfSpend = totalFun > 0 ? Math.round((weekendFunTotal / totalFun) * 100) : 0;
+  const weekendDailyAvg = Math.round(weekendFunTotal / Math.max(weekendDates.size, 1));
+  const weekdayDailyAvg = Math.round(weekdayFunTotal / Math.max(weekdayDates.size, 1));
+
   const sortedByAvg = [...days].sort((a, b) => b.avgSpend - a.avgSpend);
+
   return {
-    mode: 'weekday',
+    mode: isSingleMonth ? 'calendar' : 'weekday',
+    month: targetMonth,
+    cells: calendar?.cells || [],
+    maxDaySpend: calendar?.maxDaySpend || 0,
+    zeroSpendDays: calendar?.zeroSpendDays || 0,
+    calendar,
     days,
-    peakDay: sortedByAvg[0] || null,
+    peakDay: isSingleMonth ? calendar?.peakDay || null : sortedByAvg[0] || null,
+    weekdayPeakDay: sortedByAvg[0] || null,
     calmestDay: sortedByAvg[sortedByAvg.length - 1] || null,
+    weekendPctOfSpend,
+    weekendDailyAvg,
+    weekdayDailyAvg,
   };
 }
 
 /**
  * 3. Little Taps, Big Total (<$25 transactions) — Wave 1
  */
+const TAP_CLUSTERS = [
+  {
+    label: 'Coffee & Matcha',
+    pattern: /coffee|matcha|starbucks|blue bottle|la colombe|blank street|cafe|espresso|bakery|tea|boba/i,
+  },
+  {
+    label: 'Short Rideshares',
+    pattern: /uber(?!\s*eats)|lyft|citibike|mta|metro|subway|taxi|transit/i,
+  },
+  {
+    label: 'Late-Night Snacks & Quick Bites',
+    pattern: /snack|chipotle|sweetgreen|shake shack|bodega|7-eleven|deli|pizza|ubereats|doordash|grubhub|seamless/i,
+  },
+];
+
 export function computeLittleTaps(activeTxs = [], monthsCount = 1) {
   const safeMonths = Math.max(1, Number(monthsCount) || 1);
   const totalPortfolioSpend = activeTxs.reduce((s, t) => s + (Number(t.amount) || 0), 0);
@@ -188,15 +275,43 @@ export function computeLittleTaps(activeTxs = [], monthsCount = 1) {
   const monthlyAvg = ROUND2(total / safeMonths);
   const annualized = ROUND2(monthlyAvg * 12);
   const pctOfTotal = totalPortfolioSpend > 0 ? ROUND2((total / totalPortfolioSpend) * 100) : 0;
+  const avgTap = smallTxs.length > 0 ? ROUND2(total / smallTxs.length) : 0;
+
+  // Latest month's <$25 spend
+  const sortedMonths = Array.from(
+    new Set(smallTxs.map((t) => t.month || (t.date || '').slice(0, 7)).filter(Boolean))
+  ).sort();
+  const latestMonth = sortedMonths[sortedMonths.length - 1] || '';
+  const thisMonthTotal = ROUND2(
+    smallTxs
+      .filter((t) => (t.month || (t.date || '').slice(0, 7)) === latestMonth)
+      .reduce((s, t) => s + (Number(t.amount) || 0), 0)
+  );
 
   const merchantMap = {};
+  const clusterTotals = {};
   smallTxs.forEach((t) => {
     const payee = t.payee || t.merchantName || 'Unknown';
+    const amt = Number(t.amount) || 0;
     if (!merchantMap[payee]) {
       merchantMap[payee] = { payee, count: 0, total: 0 };
     }
     merchantMap[payee].count += 1;
-    merchantMap[payee].total += Number(t.amount) || 0;
+    merchantMap[payee].total += amt;
+
+    const hay = `${payee} ${t.category || ''}`;
+    let matchedCluster = 'Other Quick Taps';
+    for (const def of TAP_CLUSTERS) {
+      if (def.pattern.test(hay)) {
+        matchedCluster = def.label;
+        break;
+      }
+    }
+    if (!clusterTotals[matchedCluster]) {
+      clusterTotals[matchedCluster] = { label: matchedCluster, count: 0, total: 0 };
+    }
+    clusterTotals[matchedCluster].count += 1;
+    clusterTotals[matchedCluster].total += amt;
   });
 
   const topMerchants = Object.values(merchantMap)
@@ -209,13 +324,30 @@ export function computeLittleTaps(activeTxs = [], monthsCount = 1) {
     .sort((a, b) => b.total - a.total)
     .slice(0, 5);
 
+  const clusters = Object.values(clusterTotals)
+    .map((c) => {
+      const cMonthly = ROUND2(c.total / safeMonths);
+      return {
+        label: c.label,
+        count: c.count,
+        total: ROUND2(c.total),
+        monthlyAvg: cMonthly,
+        annualized: ROUND2(cMonthly * 12),
+      };
+    })
+    .sort((a, b) => b.total - a.total)
+    .slice(0, 3);
+
   return {
     count: smallTxs.length,
     total,
+    thisMonthTotal,
     monthlyAvg,
     annualized,
+    avgTap,
     pctOfTotal,
     topMerchants,
+    clusters,
   };
 }
 
@@ -364,7 +496,7 @@ export function computeOneOffsVsEveryday(activeTxs = [], lifeMomentIds = new Set
 }
 
 /**
- * 6. Safety Cushion (Months of Essential Runway) — Wave 2
+ * 6. Safety Cushion (Days & Months of Essential Runway) — Wave 2
  */
 export function computeSafetyCushion(liquidCash, monthlyEssentialBurn) {
   if (liquidCash === null || liquidCash === undefined || Number.isNaN(Number(liquidCash))) {
@@ -372,6 +504,8 @@ export function computeSafetyCushion(liquidCash, monthlyEssentialBurn) {
   }
   const cash = Math.max(0, Number(liquidCash));
   const burn = Math.max(1, Number(monthlyEssentialBurn) || 1);
+  const dailyBurn = Math.max(1, Math.round(burn / 30));
+  const runwayDays = Math.round(cash / dailyBurn);
   const runwayMonths = Math.round((cash / burn) * 10) / 10;
 
   let tier = 'building';
@@ -380,10 +514,16 @@ export function computeSafetyCushion(liquidCash, monthlyEssentialBurn) {
 
   const targetMonths = runwayMonths < 3 ? 3 : runwayMonths < 6 ? 6 : 12;
   const nextTargetAmount = Math.max(0, ROUND2(targetMonths * burn - cash));
+  const daysTo90Target = Math.max(0, 90 - runwayDays);
+  const progressTo90Pct = Math.min(100, Math.round((runwayDays / 90) * 100));
 
   return {
     liquidCash: ROUND2(cash),
     monthlyEssentialBurn: ROUND2(burn),
+    dailyBurn,
+    runwayDays,
+    daysTo90Target,
+    progressTo90Pct,
     runwayMonths,
     tier,
     targetMonths,
@@ -393,6 +533,10 @@ export function computeSafetyCushion(liquidCash, monthlyEssentialBurn) {
 
 /**
  * 7. Where Every Paycheck Goes (4-Bucket Flow) — Wave 2
+ * 1. Essentials (Rent, Bills, Groceries)
+ * 2. Future You (401k / Index)
+ * 3. Safety Cushion
+ * 4. Guilt-Free Fun
  */
 export function computePaycheckFlow(monthlyTakeHome, activeSummary = {}, recurringSubscriptions = [], monthsCount = 1) {
   if (!monthlyTakeHome || Number(monthlyTakeHome) <= 0) return null;
@@ -406,37 +550,69 @@ export function computePaycheckFlow(monthlyTakeHome, activeSummary = {}, recurri
     (recurringSubscriptions || []).reduce((s, r) => s + (Number(r.avgAmount) || 0), 0)
   );
 
-  const billsAndSubs = ROUND2(Math.min(recurringMonthly, avgTotalSpend));
-  const essentials = ROUND2(Math.max(0, avgFixed - billsAndSubs));
-  const flexAndFun = ROUND2(Math.max(0, avgTotalSpend - essentials - billsAndSubs));
-  const leftToSave = ROUND2(Math.max(0, takeHome - avgTotalSpend));
+  const essentials = ROUND2(Math.min(takeHome, Math.max(avgFixed, Math.min(avgTotalSpend, recurringMonthly))));
+  const guiltFreeFun = ROUND2(Math.max(0, avgTotalSpend - essentials));
+  const surplus = ROUND2(Math.max(0, takeHome - avgTotalSpend));
+  const futureYou = ROUND2(surplus * 0.65);
+  const safetyCushionBucket = ROUND2(Math.max(0, surplus - futureYou));
   const overBudget = ROUND2(Math.max(0, avgTotalSpend - takeHome));
 
   const buckets = [
-    { id: 'essentials', label: 'Essentials', amount: essentials, pct: Math.round((essentials / takeHome) * 100), color: '#2DD4BF' },
-    { id: 'bills', label: 'Subscriptions & Bills', amount: billsAndSubs, pct: Math.round((billsAndSubs / takeHome) * 100), color: '#38BDF8' },
-    { id: 'flex', label: 'Flex & Fun', amount: flexAndFun, pct: Math.round((flexAndFun / takeHome) * 100), color: '#E5B869' },
-    { id: 'save', label: 'Left to Save', amount: leftToSave, pct: Math.round((leftToSave / takeHome) * 100), color: '#A3E635' },
+    {
+      id: 'essentials',
+      label: '1. Essentials (Rent, Bills, Groceries)',
+      shortLabel: 'Essentials',
+      amount: essentials,
+      pct: Math.round((essentials / takeHome) * 100),
+      targetNote: 'Target ≤ 55%',
+      color: '#94A3B8',
+    },
+    {
+      id: 'future',
+      label: '2. Future You (401k / Index)',
+      shortLabel: 'Future You',
+      amount: futureYou,
+      pct: Math.round((futureYou / takeHome) * 100),
+      color: '#4ADE80',
+    },
+    {
+      id: 'cushion',
+      label: '3. Safety Cushion',
+      shortLabel: 'Safety Cushion',
+      amount: safetyCushionBucket,
+      pct: Math.round((safetyCushionBucket / takeHome) * 100),
+      color: '#2DD4BF',
+    },
+    {
+      id: 'fun',
+      label: '4. Guilt-Free Fun',
+      shortLabel: 'Guilt-Free Fun',
+      amount: guiltFreeFun,
+      pct: Math.round((guiltFreeFun / takeHome) * 100),
+      color: '#38BDF8',
+    },
   ];
 
   return {
     takeHome,
     avgTotalSpend,
     overBudget,
-    savingsRatePct: ROUND2((leftToSave / takeHome) * 100),
+    savingsRatePct: ROUND2((surplus / takeHome) * 100),
     buckets,
     avgFlexRaw: avgFlex,
   };
 }
 
 /**
- * 8. Money Pulse (0-100 Composite Health Score) — Wave 2
+ * 8. Money Pulse (0-100 Composite 4-Part Health Checkup) — Wave 2
  * Explicitly excludes Credit Score.
  */
 export function computeMoneyPulse({
   profile,
   activeSummary = {},
   flexPaceStatus = 'calm',
+  recurringMonthly = 0,
+  hikesCount = 0,
 }) {
   if (!profile || !profile.monthlyTakeHome || profile.liquidCash === null || profile.liquidCash === undefined) {
     return null;
@@ -449,27 +625,47 @@ export function computeMoneyPulse({
       ? (Number(activeSummary.fixedTotal) || 0) / activeSummary.monthsCount
       : Number(activeSummary.fixedTotal) || avgMonthlySpend * 0.5;
 
-  // 1. Savings Rate (max 40 pts: >=25% gets full 40)
+  // 1. Cashflow (0-100 sub-score, >=25% savings rate = 100)
   const savingsRate = takeHome > 0 ? Math.max(0, (takeHome - avgMonthlySpend) / takeHome) : 0;
-  const savingsPts = Math.round(Math.min(1, savingsRate / 0.25) * 40);
+  const cashflowScore = Math.round(Math.min(1, savingsRate / 0.25) * 100);
 
-  // 2. Safety Cushion (max 35 pts: >=6 months gets full 35)
-  const runwayMonths = fixedMonthly > 0 ? cash / fixedMonthly : 6;
-  const cushionPts = Math.round(Math.min(1, runwayMonths / 6) * 35);
+  // 2. Safety Cushion (0-100 sub-score, >=90 days = 100)
+  const dailyBurn = Math.max(1, fixedMonthly / 30);
+  const runwayDays = cash / dailyBurn;
+  const cushionScore = Math.round(Math.min(1, runwayDays / 90) * 100);
 
-  // 3. Flex Pace Stability (max 25 pts)
-  const pacePts = flexPaceStatus === 'calm' ? 25 : flexPaceStatus === 'warm' ? 16 : 8;
+  // 3. Steady Habits (0-100 sub-score based on flex pace stability)
+  const habitsScore = flexPaceStatus === 'calm' ? 88 : flexPaceStatus === 'warm' ? 68 : 42;
 
-  const score = Math.max(0, Math.min(100, savingsPts + cushionPts + pacePts));
-  const label = score >= 80 ? 'Thriving' : score >= 60 ? 'Steady' : score >= 40 ? 'Building' : 'Needs Focus';
+  // 4. Bill Health (0-100 sub-score based on recurring ratio <= 30% & price hikes)
+  const recurringRatio = takeHome > 0 ? recurringMonthly / takeHome : 0.2;
+  const baseBill = Math.round(Math.max(40, Math.min(100, (1 - Math.max(0, recurringRatio - 0.15)) * 100)));
+  const billScore = Math.max(30, baseBill - Math.min(3, hikesCount) * 6);
+
+  const score = Math.max(
+    0,
+    Math.min(
+      100,
+      Math.round(cashflowScore * 0.35 + cushionScore * 0.3 + habitsScore * 0.2 + billScore * 0.15)
+    )
+  );
+  const label =
+    score >= 85
+      ? 'Thriving'
+      : score >= 70
+      ? 'Solid Ground'
+      : score >= 50
+      ? 'Steady'
+      : 'Building';
 
   return {
     score,
     label,
     breakdown: [
-      { label: 'Savings Rate', pts: savingsPts, max: 40 },
-      { label: 'Safety Cushion', pts: cushionPts, max: 35 },
-      { label: 'Month Pace', pts: pacePts, max: 25 },
+      { label: 'Cashflow', score: cashflowScore, pts: cashflowScore, max: 100, color: '#4ADE80' },
+      { label: 'Safety Cushion', score: cushionScore, pts: cushionScore, max: 100, color: '#2DD4BF' },
+      { label: 'Steady Habits', score: habitsScore, pts: habitsScore, max: 100, color: '#38BDF8' },
+      { label: 'Bill Health', score: billScore, pts: billScore, max: 100, color: '#A3E635' },
     ],
   };
 }
@@ -556,12 +752,44 @@ function simulatePayoffSchedule(debts, extraMonthly = 0, strategy = 'avalanche')
   };
 }
 
+const LATE_FEE_RE = /late\s*fee|returned\s*payment|overlimit\s*fee/i;
+
+function computeDaysUntilMonthEnd(promoEnds, referenceDate = new Date()) {
+  if (!promoEnds || typeof promoEnds !== 'string') return null;
+  const match = promoEnds.trim().match(/^(\d{4})-(\d{2})(?:-(\d{2}))?$/);
+  if (!match) return null;
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = match[3] ? Number(match[3]) : new Date(year, month, 0).getDate();
+  const target = new Date(year, month - 1, day, 23, 59, 59);
+  const diffMs = target.getTime() - referenceDate.getTime();
+  return Math.ceil(diffMs / (1000 * 60 * 60 * 24));
+}
+
+function formatPromoMonth(promoEnds) {
+  if (!promoEnds || typeof promoEnds !== 'string') return '';
+  const match = promoEnds.trim().match(/^(\d{4})-(\d{2})/);
+  if (!match) return promoEnds;
+  const MONTH_ABBR = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const mo = Number(match[2]);
+  return `${MONTH_ABBR[(mo || 1) - 1]} ${match[1]}`;
+}
+
 export function computeCardPayoffPlan(
   fullHorizonTxs = [],
   liabilities = [],
   manualAprs = {},
-  extraMonthly = 150
+  extraMonthly = 400,
+  options = {}
 ) {
+  const {
+    carriedCards = [],
+    creditScore = null,
+    creditScoreMonth = null,
+    creditLimitTotal = null,
+    referenceDate = new Date(),
+  } = options || {};
+
   const cardMap = {};
 
   // Tier 1: Plaid /liabilities/get
@@ -573,6 +801,9 @@ export function computeCardPayoffPlan(
         account,
         apr: ROUND2(item.apr || 0),
         balance: ROUND2(item.balance || 0),
+        minPayment: Math.max(25, ROUND2(item.minPayment || (item.balance || 0) * 0.02)),
+        dueDay: item.dueDay || null,
+        promoEnds: item.promoEnds || '',
         monthlyInterest: ROUND2(((item.balance || 0) * ((item.apr || 0) / 100)) / 12),
         source: 'plaid',
       };
@@ -609,6 +840,9 @@ export function computeCardPayoffPlan(
         account: acc,
         apr: 22.99,
         balance: estimatedBalance,
+        minPayment: Math.max(25, ROUND2(estimatedBalance * 0.02)),
+        dueDay: null,
+        promoEnds: '',
         monthlyInterest: monthlyInt,
         totalInterestCharged: ROUND2(info.totalInterest),
         source: 'ledger',
@@ -624,22 +858,82 @@ export function computeCardPayoffPlan(
     const apr = Number(entry.apr);
     const balance = Number(entry.balance);
     if ((apr > 0 || balance > 0) && acc) {
+      const prev = cardMap[acc] || { account: acc };
+      const finalBal = balance >= 0 ? ROUND2(balance) : prev.balance || 0;
+      const finalApr = apr >= 0 ? ROUND2(apr) : prev.apr || 0;
       cardMap[acc] = {
-        ...(cardMap[acc] || { account: acc }),
+        ...prev,
         account: acc,
-        apr: apr > 0 ? ROUND2(apr) : cardMap[acc]?.apr || 0,
-        balance: balance >= 0 ? ROUND2(balance) : cardMap[acc]?.balance || 0,
-        monthlyInterest: ROUND2(
-          ((balance >= 0 ? balance : cardMap[acc]?.balance || 0) *
-            ((apr > 0 ? apr : cardMap[acc]?.apr || 0) / 100)) /
-            12
-        ),
+        apr: finalApr,
+        balance: finalBal,
+        minPayment: Number(entry.minPayment) > 0 ? ROUND2(entry.minPayment) : prev.minPayment || Math.max(25, ROUND2(finalBal * 0.02)),
+        dueDay: entry.dueDay || prev.dueDay || null,
+        promoEnds: entry.promoEnds !== undefined ? entry.promoEnds : prev.promoEnds || '',
+        monthlyInterest: ROUND2((finalBal * (finalApr / 100)) / 12),
         source: 'statement',
       };
     }
   });
 
-  const cards = Object.values(cardMap).sort((a, b) => b.apr - a.apr);
+  // Tier 4: User-managed / Demo carriedCards
+  if (Array.isArray(carriedCards)) {
+    carriedCards.forEach((c) => {
+      if (!c || !c.account) return;
+      const bal = Math.max(0, ROUND2(c.balance));
+      const apr = Math.max(0, ROUND2(c.apr));
+      cardMap[c.account] = {
+        ...(cardMap[c.account] || {}),
+        id: c.id || c.account,
+        account: c.account,
+        apr,
+        balance: bal,
+        minPayment: Math.max(0, ROUND2(c.minPayment || Math.max(25, bal * 0.02))),
+        dueDay: c.dueDay || null,
+        promoEnds: c.promoEnds || '',
+        monthlyInterest: ROUND2((bal * (apr / 100)) / 12),
+        source: cardMap[c.account]?.source || 'local',
+      };
+    });
+  }
+
+  // Sort: highest APR first, then highest balance
+  const sortedCards = Object.values(cardMap).sort((a, b) => b.apr - a.apr || b.balance - a.balance);
+
+  // Apply 3-Rule Deterministic Engine
+  let assignedPrimaryAttack = false;
+  const cards = sortedCards.map((c, idx) => {
+    const isZeroPromo = c.apr === 0 && c.balance > 0;
+    const daysUntilPromoEnd = isZeroPromo ? computeDaysUntilMonthEnd(c.promoEnds, referenceDate) : null;
+    const promoWarning = daysUntilPromoEnd !== null && daysUntilPromoEnd <= 60 && daysUntilPromoEnd >= -7;
+
+    let rule = 'PAY_MINIMUM';
+    let ruleLabel = `${idx + 1}. PAY MINIMUM`;
+    if (!assignedPrimaryAttack && c.apr > 0 && c.balance > 0) {
+      rule = 'PAY_EXTRA_HERE';
+      ruleLabel = `${idx + 1}. PAY EXTRA HERE`;
+      assignedPrimaryAttack = true;
+    } else if (isZeroPromo) {
+      rule = 'MIN_ONLY_SHIELDED';
+      ruleLabel = `${idx + 1}. MIN ONLY (SHIELDED)`;
+    }
+
+    const monthlyInterestSavedWithExtra =
+      rule === 'PAY_EXTRA_HERE'
+        ? ROUND2(Math.min(c.balance, extraMonthly) * (c.apr / 100 / 12) + c.monthlyInterest)
+        : 0;
+
+    return {
+      ...c,
+      rank: idx + 1,
+      rule,
+      ruleLabel,
+      promoLabel: formatPromoMonth(c.promoEnds),
+      daysUntilPromoEnd,
+      promoWarning,
+      monthlyInterestSavedWithExtra,
+    };
+  });
+
   const totalInterestDetected = ROUND2(
     Object.values(interestByCard).reduce((s, i) => s + i.totalInterest, 0)
   );
@@ -650,6 +944,38 @@ export function computeCardPayoffPlan(
   const snowball = simulatePayoffSchedule(cards, extraMonthly, 'snowball');
   const interestSavedAvalanche = ROUND2(Math.max(0, snowball.totalInterest - avalanche.totalInterest));
 
+  // Credit Pulse (Utilization % + On-Time Streak)
+  const monthsWithLateFee = new Set();
+  const allMonths = new Set();
+  fullHorizonTxs.forEach((t) => {
+    const mo = t.month || (t.date || '').slice(0, 7);
+    if (!mo) return;
+    allMonths.add(mo);
+    if (LATE_FEE_RE.test(`${t.payee || ''} ${t.notes || ''} ${t.category || ''}`)) {
+      monthsWithLateFee.add(mo);
+    }
+  });
+  const sortedAllMonths = Array.from(allMonths).sort().reverse();
+  let onTimeStreakMonths = 0;
+  for (const mo of sortedAllMonths) {
+    if (monthsWithLateFee.has(mo)) break;
+    onTimeStreakMonths += 1;
+  }
+
+  const utilizationPct =
+    creditLimitTotal && Number(creditLimitTotal) > 0
+      ? Math.round((totalDebtBalance / Number(creditLimitTotal)) * 100)
+      : null;
+
+  const creditPulse = {
+    creditScore: creditScore ? Math.round(Number(creditScore)) : null,
+    creditScoreMonth: creditScoreMonth || null,
+    utilizationPct,
+    totalBalance: totalDebtBalance,
+    creditLimitTotal: creditLimitTotal ? Math.round(Number(creditLimitTotal)) : null,
+    onTimeStreakMonths,
+  };
+
   return {
     cards,
     hasInterestOrDebt,
@@ -658,6 +984,7 @@ export function computeCardPayoffPlan(
     avalanche,
     snowball,
     interestSavedAvalanche,
+    creditPulse,
   };
 }
 

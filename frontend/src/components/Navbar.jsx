@@ -41,66 +41,48 @@ export function Navbar({
   return (
     <header className="sticky top-0 z-40 w-full border-b border-white/10 bg-[#08120A]/90 backdrop-blur-xl">
       <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between gap-1.5 sm:gap-4 h-16 sm:h-20">
+        <div className="flex items-center justify-between gap-2 sm:gap-3 h-16 sm:h-20">
           {/* Pure Clean Typography (No Logo) + Explicit Home Exit in Demo */}
-          <div className="flex items-center gap-1.5 sm:gap-3.5 min-w-0">
+          <div className="flex items-center gap-2 sm:gap-3 flex-shrink-0">
             {showHomeLink && onGoHome && (
               <button
                 type="button"
                 onClick={onGoHome}
                 title="Exit Demo and return to FundTrack Home"
                 aria-label="Back to Home"
-                className="inline-flex items-center gap-1.5 px-2 sm:px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 hover:border-lime-400/50 text-xs font-semibold text-white transition-all cursor-pointer flex-shrink-0"
+                className="inline-flex items-center gap-1.5 px-2 sm:px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 hover:border-lime-400/50 text-xs font-semibold text-white transition-all cursor-pointer flex-shrink-0 whitespace-nowrap"
               >
                 <ArrowLeft className="w-3.5 h-3.5 text-lime-400" />
                 <span className="hidden sm:inline">Home</span>
               </button>
             )}
-            <div className="min-w-0">
-              <div className="flex items-center gap-2.5">
+            <div className="flex-shrink-0">
+              <div className="flex items-center gap-2">
                 {showHomeLink && onGoHome ? (
                   <button
                     type="button"
                     onClick={onGoHome}
                     title="Back to FundTrack Overview"
-                    className="font-extrabold tracking-tight text-white hover:text-lime-300 transition-colors text-[15px] sm:text-2xl font-sans cursor-pointer truncate"
+                    className="font-extrabold tracking-tight text-white hover:text-lime-300 transition-colors text-[15px] sm:text-xl lg:text-2xl font-sans cursor-pointer whitespace-nowrap"
                   >
                     FUNDTRACK
                   </button>
                 ) : (
-                  <span className="font-extrabold tracking-tight text-white text-[15px] sm:text-2xl font-sans truncate">
+                  <span className="font-extrabold tracking-tight text-white text-[15px] sm:text-xl lg:text-2xl font-sans whitespace-nowrap">
                     FUNDTRACK
                   </span>
                 )}
-                <span className="hidden sm:inline-block text-[10px] uppercase font-mono tracking-widest px-2.5 py-0.5 rounded-full bg-white/10 text-emerald-300 border border-white/15">
+                <span className="hidden md:inline-block text-[10px] uppercase font-mono tracking-widest px-2 py-0.5 rounded-full bg-white/10 text-emerald-300 border border-white/15 whitespace-nowrap">
                   OSS
                 </span>
               </div>
-              <p className="text-[11px] text-emerald-200/60 hidden sm:block tracking-wide mt-0.5">
+              <p className="text-[11px] text-emerald-200/60 hidden 2xl:block tracking-wide mt-0.5 whitespace-nowrap">
                 Living Expense Intelligence &bull; Continuous Financial Forensics
               </p>
             </div>
           </div>
 
-          {/* Quick Metrics in Header (Desktop) */}
-          <div className="hidden lg:flex items-center gap-3 font-mono text-xs">
-            <div className="px-3.5 py-2 rounded-xl bg-white/5 border border-white/10 flex items-center gap-2 shadow-xs">
-              <span className="text-emerald-200/60 uppercase text-[10px] tracking-wider">Total:</span>
-              <span className="font-bold text-white tracking-tight">
-                ${total.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}
-              </span>
-            </div>
-            <div className="px-3.5 py-2 rounded-xl bg-white/5 border border-white/10 flex items-center gap-2 shadow-xs">
-              <span className="text-emerald-200/60 uppercase text-[10px] tracking-wider">Burn:</span>
-              <span className="font-bold text-lime-400 tracking-tight">
-                ${avg.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}/mo
-              </span>
-            </div>
-            <div className="px-3.5 py-2 rounded-xl bg-white/5 border border-white/10 flex items-center gap-2 shadow-xs">
-              <span className="text-emerald-200/60 uppercase text-[10px] tracking-wider">Discretionary:</span>
-              <span className="font-bold text-emerald-300 tracking-tight">{discretionaryPct}%</span>
-            </div>
-          </div>
+          {/* Quick Metrics omitted from Navbar to preserve single-row breathing room */}
 
           {/* Controls & Actions */}
           <div className="flex items-center gap-1.5 sm:gap-2.5 flex-shrink-0">
@@ -178,7 +160,7 @@ export function Navbar({
                 }`}
               >
                 <Wallet className="w-3.5 h-3.5 text-lime-400 flex-shrink-0" />
-                <span className="hidden md:inline">My Numbers</span>
+                <span className="hidden xl:inline">My Numbers</span>
               </button>
             )}
 
@@ -191,7 +173,7 @@ export function Navbar({
                 className="hidden sm:flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 hover:border-lime-400/40 text-xs font-medium text-emerald-100 hover:text-white whitespace-nowrap transition-all cursor-pointer"
               >
                 <Upload className="w-3.5 h-3.5 text-lime-400 flex-shrink-0" />
-                <span className="hidden lg:inline">Load My CSV</span>
+                <span className="hidden xl:inline">Load My CSV</span>
               </button>
             )}
 

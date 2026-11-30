@@ -17,11 +17,18 @@ import {
   Zap,
 } from 'lucide-react';
 import { PriceHikesAndOverlapsCard } from '../components/PriceHikesAndOverlapsCard';
+import { CardPayoffCard } from '../components/CardPayoffCard';
 import { ScopeBadge } from '../components/ScopeBadge';
 
 export function SubscriptionsTab({
   data,
   priceHikesAndOverlaps,
+  cardPayoffPlan,
+  extraMonthly = 400,
+  onChangeExtraMonthly,
+  walletCards = [],
+  onSaveCardEntry,
+  onSaveCreditPulse,
 }) {
   const recurring = data?.recurringSubscriptions || [];
   const summary = data?.summary || {};
@@ -160,8 +167,75 @@ export function SubscriptionsTab({
 
   return (
     <div className="space-y-6">
-      {/* Wave 1: Quiet Price Hikes & Dynamic Overlaps */}
-      <PriceHikesAndOverlapsCard analysis={priceHikesAndOverlaps} />
+      {/* Smart Card Payoff & Credit Pulse (Top of Page 4) */}
+      <CardPayoffCard
+        payoffPlan={cardPayoffPlan}
+        extraMonthly={extraMonthly}
+        onChangeExtraMonthly={onChangeExtraMonthly}
+        walletCards={walletCards}
+        onSaveCardEntry={onSaveCardEntry}
+        onSaveCreditPulse={onSaveCreditPulse}
+      />
+
+      {/* 2-Column Row: Quiet Price Hikes & Overlaps + Recurring Bills Ledger Summary */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
+        <PriceHikesAndOverlapsCard analysis={priceHikesAndOverlaps} compact={true} />
+
+        <Card showContour={false} className="p-5 sm:p-6 flex flex-col justify-between">
+          <div>
+            <div className="flex flex-wrap items-start justify-between gap-2">
+              <div>
+                <h3 className="text-base font-bold text-white tracking-tight">
+                  Recurring Bills Ledger
+                </h3>
+                <p className="text-xs text-emerald-200/70 mt-0.5">
+                  Monthly run-rate, annual VIP dues &amp; payment rails
+                </p>
+              </div>
+              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider bg-white/10 text-emerald-200 border border-white/15">
+                SUBSCRIPTIONS
+              </span>
+            </div>
+
+            <div className="mt-4 grid grid-cols-3 gap-3">
+              <div>
+                <div className="text-[11px] text-emerald-200/65">Monthly Run-Rate</div>
+                <div className="text-xl sm:text-2xl font-black font-mono text-white mt-0.5">
+                  ${Math.round(totalMonthlyRunRate).toLocaleString('en-US')}/mo
+                </div>
+              </div>
+              <div>
+                <div className="text-[11px] text-emerald-200/65">Active Providers</div>
+                <div className="text-xl sm:text-2xl font-black font-mono text-white mt-0.5">
+                  {recurring.length}
+                </div>
+              </div>
+              <div>
+                <div className="text-[11px] text-emerald-200/65">Annual VIP Dues</div>
+                <div className="text-xl sm:text-2xl font-black font-mono text-white mt-0.5">
+                  ${Math.round(totalAnnualDues).toLocaleString('en-US')}/yr
+                </div>
+              </div>
+            </div>
+
+            <div className="mt-4 space-y-2">
+              {recurring.slice(0, 3).map((item, idx) => (
+                <div
+                  key={`${item.payee}-${idx}`}
+                  className="px-3.5 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 flex items-center justify-between gap-3 text-xs"
+                >
+                  <span className="text-emerald-100 font-medium truncate">
+                    {item.payee} &middot; {item.cadence === 'annual' ? 'Annual' : 'Monthly'}
+                  </span>
+                  <span className="font-mono font-bold text-white flex-shrink-0">
+                    ${Math.round(Number(item.avgAmount) || 0).toLocaleString('en-US')}/{item.cadence === 'annual' ? 'yr' : 'mo'}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </Card>
+      </div>
 
       {/* Header Summary */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">

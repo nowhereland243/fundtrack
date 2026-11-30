@@ -8,7 +8,6 @@ import { DollarSign, Flame, ShieldAlert, Utensils, TrendingUp, Sparkles, AlertCi
 import { ScopeBadge } from '../components/ScopeBadge';
 import { MonthPaceCard } from '../components/MonthPaceCard';
 import { MoneyPulseAndCushionCard } from '../components/MoneyPulseAndCushionCard';
-import { OneOffsVsEverydayCard } from '../components/OneOffsVsEverydayCard';
 
 export function OverviewTab({
   data,
@@ -18,7 +17,7 @@ export function OverviewTab({
   monthPace,
   moneyPulse,
   safetyCushion,
-  oneOffsVsEveryday,
+  spendingRhythm,
   onOpenProfileModal,
   onOpenCheckIn,
 }) {
@@ -159,18 +158,79 @@ export function OverviewTab({
         )}
       </div>
 
-      {/* Wave 1 & Wave 2 Pulse Modules */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-5">
-        <MonthPaceCard pace={monthPace} />
-        <MoneyPulseAndCushionCard
-          moneyPulse={moneyPulse}
-          safetyCushion={safetyCushion}
-          onOpenProfileModal={onOpenProfileModal}
-        />
-        <OneOffsVsEverydayCard
-          split={oneOffsVsEveryday}
-          onOpenReceipts={onNavigateToTab ? () => onNavigateToTab('receipts') : undefined}
-        />
+      {/* Wave 2: Money Pulse + Safety Cushion (2 separate cards) */}
+      <MoneyPulseAndCushionCard
+        moneyPulse={moneyPulse}
+        safetyCushion={safetyCushion}
+        onOpenProfileModal={onOpenProfileModal}
+      />
+
+      {/* Wave 1: Full-Width Month Pace Cumulative Burn-Down */}
+      <MonthPaceCard pace={monthPace} />
+
+      {/* Two Column Grid: Where It Went & Why (Spike Attribution) + Top Merchants & Monthly Check-In */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {/* Left: Where It Went & Why (Spike Attribution) */}
+        <Card showContour={true}>
+          <div className="flex items-center justify-between pb-4 border-b border-white/10">
+            <div>
+              <Title>Where It Went &amp; Why (Spike Attribution)</Title>
+              <Subtitle>Click any slice to see Top-4 merchant drivers vs. your baseline</Subtitle>
+            </div>
+            <Badge color="lime">Top 6 Categories</Badge>
+          </div>
+          <div className="mt-4">
+            <DonutChart
+              data={categoryDonutData}
+              category="amount"
+              index="name"
+              driversByCategory={driversByCategory}
+              onInspectCategory={(cat) => onNavigateToTab && onNavigateToTab('transactions', { category: cat })}
+            />
+          </div>
+        </Card>
+
+        {/* Right: Top Merchants & Monthly Check-In */}
+        <Card showContour={true} className="flex flex-col justify-between">
+          <div>
+            <div className="flex items-center justify-between pb-4 border-b border-white/10">
+              <div>
+                <Title>Top Merchants &amp; Monthly Check-In</Title>
+                <Subtitle>Your highest-volume payees + 30-second monthly recap</Subtitle>
+              </div>
+              <button
+                onClick={() => onNavigateToTab && onNavigateToTab('transactions')}
+                className="text-xs text-lime-400 hover:text-lime-300 font-mono flex items-center gap-1 cursor-pointer"
+              >
+                <span>Receipts</span>
+                <ArrowUpRight className="w-3 h-3" />
+              </button>
+            </div>
+            <div className="mt-4">
+              <BarList data={merchantBarData.slice(0, 6)} color="lime" />
+            </div>
+          </div>
+
+          {onOpenCheckIn && (
+            <button
+              type="button"
+              onClick={onOpenCheckIn}
+              className="mt-5 w-full text-left px-4 py-3 rounded-2xl bg-emerald-400/10 hover:bg-emerald-400/15 border border-emerald-400/35 border-dashed flex flex-wrap items-center justify-between gap-2 transition-colors cursor-pointer"
+            >
+              <div className="flex flex-wrap items-center gap-2 text-xs">
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase bg-lime-400 text-neutral-950">
+                  CHECK-IN
+                </span>
+                <span className="text-emerald-100 font-medium">
+                  Your {monthPace?.month || 'Monthly'} Check-In is ready: 3 wins ({Math.round(food.groceriesPct ?? 0)}% home cooking, {spendingRhythm?.zeroSpendDays ?? 0} no-spend days)
+                </span>
+              </div>
+              <span className="text-xs font-mono font-bold text-lime-400 underline">
+                Open 30s Recap &rarr;
+              </span>
+            </button>
+          )}
+        </Card>
       </div>
 
       {/* 4 Core Fintech Metric Cards - 2 cols on narrow/tablet/small laptops, 4 cols on wide screens */}
@@ -340,49 +400,6 @@ export function OverviewTab({
           </div>
         )}
       </Card>
-
-      {/* Two Column Grid: Top Merchants & Category Donut */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Left: Top Merchants BarList */}
-        <Card showContour={true}>
-          <div className="flex items-center justify-between pb-4 border-b border-white/10">
-            <div>
-              <Title>Top 10 Merchants by Spend Volume</Title>
-              <Subtitle>Core payees capturing major lifestyle budget shares</Subtitle>
-            </div>
-            <button
-              onClick={() => onNavigateToTab && onNavigateToTab('transactions')}
-              className="text-xs text-lime-400 hover:text-lime-300 font-mono flex items-center gap-1"
-            >
-              <span>Ledger</span>
-              <ArrowUpRight className="w-3 h-3" />
-            </button>
-          </div>
-          <div className="mt-4">
-            <BarList data={merchantBarData} color="lime" />
-          </div>
-        </Card>
-
-        {/* Right: Category Donut Chart */}
-        <Card showContour={true}>
-          <div className="flex items-center justify-between pb-4 border-b border-white/10">
-            <div>
-              <Title>Macro Category Distribution</Title>
-              <Subtitle>Click any category to reveal top merchant drivers &amp; baseline delta</Subtitle>
-            </div>
-            <Badge color="lime">Top 6 Categories</Badge>
-          </div>
-          <div className="mt-4">
-            <DonutChart
-              data={categoryDonutData}
-              category="amount"
-              index="name"
-              driversByCategory={driversByCategory}
-              onInspectCategory={(cat) => onNavigateToTab && onNavigateToTab('transactions', { category: cat })}
-            />
-          </div>
-        </Card>
-      </div>
     </div>
   );
 }

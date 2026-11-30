@@ -23,8 +23,22 @@ import {
 import { computeCompoundProjection } from '../data/healthMetricsEngine';
 import { ScopeBadge, IntentionCue } from '../components/ScopeBadge';
 import { AreaChart } from '../components/tremor/AreaChart';
+import { MaslowPyramidTab } from './MaslowPyramidTab';
+import HowTheWorldSeesYouSection from '../components/HowTheWorldSeesYouSection';
+import { ChevronDown, ChevronRight } from 'lucide-react';
 
-export function SavingsSimulatorTab({ data, fullHorizonMonths = [], hourlyRate = null }) {
+export function SavingsSimulatorTab({
+  data,
+  fullHorizonMonths = [],
+  hourlyRate = null,
+  safetyCushion = null,
+  effectiveTransactions = [],
+  activeMonth,
+  isDemo = false,
+  personaIntelligence = null,
+}) {
+  const [showMaslowDetail, setShowMaslowDetail] = useState(false);
+  const [showIdentityDetail, setShowIdentityDetail] = useState(false);
   const summary = data?.summary || {};
   const activeTxs = data?.activeTransactions || data?.allTransactions || [];
   const discTotal = summary.discretionaryTotal ?? 0;
@@ -87,6 +101,275 @@ export function SavingsSimulatorTab({ data, fullHorizonMonths = [], hourlyRate =
 
   return (
     <div className="space-y-6">
+      {/* Hero: What This Turns Into (Upgraded Wave 3) */}
+      {(() => {
+        const proj = computeCompoundProjection(totalMonthlySavings, {
+          annualRate: annualReturnPct / 100,
+          hourlyRate: hourlyRate || 75,
+        });
+        const hoursPerMonth = Math.round((proj.hoursOfLifeSavedPerYear || 0) / 12);
+        const cushionMonthsSaved =
+          safetyCushion && safetyCushion.monthlyEssentialBurn > 0 && totalMonthlySavings > 0
+            ? Math.max(
+                1,
+                Math.round(
+                  (safetyCushion.nextTargetAmount || safetyCushion.monthlyEssentialBurn * 3) /
+                    Math.max(1, totalMonthlySavings * 2)
+                )
+              )
+            : 3;
+
+        return (
+          <Card showContour={false} className="p-5 sm:p-6 border border-emerald-400/30 border-dashed space-y-4">
+            <div className="flex flex-wrap items-start justify-between gap-2">
+              <div>
+                <h3 className="text-base font-bold text-white tracking-tight">What This Turns Into</h3>
+                <p className="text-xs text-emerald-200/75 font-mono mt-0.5">
+                  Your 10-year ripple &middot; +${proj.year10.toLocaleString('en-US', { maximumFractionDigits: 0 })} potential from small everyday tweaks
+                </p>
+              </div>
+              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider bg-emerald-400/15 text-emerald-300 border border-emerald-400/30">
+                UPGRADED &middot; WAVE 3
+              </span>
+            </div>
+
+            <div className="px-3.5 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 text-[11px] text-emerald-100/80 leading-relaxed flex items-start gap-2">
+              <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-lime-400 flex-shrink-0 mt-0.5">
+                INTENTION
+              </span>
+              <span>
+                How to read this: Skip the spreadsheet math—slide a few everyday tweaks to see how fast they move your big goals.
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+              {/* Left: Quick Sliders + Result Summary */}
+              <div className="lg:col-span-6 p-4 rounded-2xl bg-white/[0.04] border border-white/10 space-y-4">
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="font-semibold text-white">Cut Delivery Apps</span>
+                    <span className="font-mono font-bold text-emerald-300">
+                      -{takeoutCut}% (${Math.round(takeoutSavingMo)}/mo)
+                    </span>
+                  </div>
+                  <input
+                    type="range"
+                    min="0"
+                    max="70"
+                    step="5"
+                    value={takeoutCut}
+                    onChange={(e) => setTakeoutCut(Number(e.target.value))}
+                    className="w-full accent-emerald-400 cursor-pointer h-1.5 bg-white/10 rounded-lg"
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="font-semibold text-white">Trim Rideshares</span>
+                    <span className="font-mono font-bold text-emerald-300">
+                      -{rideCut}% (${Math.round(rideSavingMo)}/mo)
+                    </span>
+                  </div>
+                  <input
+                    type="range"
+                    min="0"
+                    max="80"
+                    step="5"
+                    value={rideCut}
+                    onChange={(e) => setRideCut(Number(e.target.value))}
+                    className="w-full accent-emerald-400 cursor-pointer h-1.5 bg-white/10 rounded-lg"
+                  />
+                </div>
+
+                <div className="pt-2 border-t border-white/10 text-xs font-mono text-emerald-100/90">
+                  Result:{' '}
+                  <strong className="text-emerald-300">
+                    3-mo cushion {cushionMonthsSaved} mos sooner
+                  </strong>{' '}
+                  &middot; &#8776; {hoursPerMonth} hrs/mo work saved
+                </div>
+              </div>
+
+              {/* Right: 1Y/5Y/10Y Ripple Curve */}
+              <div className="lg:col-span-6 p-4 rounded-2xl bg-white/[0.04] border border-white/10 space-y-2">
+                <div className="flex items-center justify-between text-xs font-mono">
+                  <span className="text-emerald-200/70">
+                    1Y: <strong className="text-white">${proj.year1.toLocaleString('en-US', { maximumFractionDigits: 0 })}</strong>
+                    {' · '}
+                    5Y: <strong className="text-emerald-300">${proj.year5.toLocaleString('en-US', { maximumFractionDigits: 0 })}</strong>
+                  </span>
+                  <span className="text-emerald-300 font-bold">
+                    +${proj.year10.toLocaleString('en-US', { maximumFractionDigits: 0 })} (10Y)
+                  </span>
+                </div>
+                <AreaChart
+                  data={proj.series}
+                  index="label"
+                  categories={['compounded', 'principalOnly']}
+                  categoryLabels={{ compounded: `${annualReturnPct}% Compounded`, principalOnly: 'Cash Saved Only' }}
+                  colors={['#4ADE80', '#64748B']}
+                  height={145}
+                />
+              </div>
+            </div>
+          </Card>
+        );
+      })()}
+
+      {/* Bottom 2-Column Row: Life Balance (Maslow) + Your Money Identity (4 Pillars) */}
+      {(() => {
+        const pyramid = data?.maslowPyramid || [];
+        const l12 = pyramid.filter((p) => p.level <= 2).reduce((s, p) => s + (Number(p.pct) || 0), 0);
+        const l35 = Math.max(0, 100 - Math.round(l12));
+        const topStratum = [...pyramid].sort((a, b) => (Number(b.amount) || 0) - (Number(a.amount) || 0))[0];
+        const food = data?.foodBreakdown || {};
+        const pillars = personaIntelligence?.pillars || [];
+
+        return (
+          <div className="space-y-4">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-5">
+              {/* Left: Life Balance (Survival vs. Flourishing) */}
+              <Card showContour={false} className="p-5 sm:p-6 flex flex-col justify-between">
+                <div>
+                  <div className="flex flex-wrap items-start justify-between gap-2">
+                    <div>
+                      <h3 className="text-base font-bold text-white tracking-tight">
+                        Life Balance (Survival vs. Flourishing)
+                      </h3>
+                      <p className="text-xs text-emerald-200/70 mt-0.5">
+                        5-tier geological stratum breakdown
+                      </p>
+                    </div>
+                    <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider bg-white/10 text-emerald-200 border border-white/15">
+                      MASLOW STRATUM
+                    </span>
+                  </div>
+
+                  <div className="mt-5 grid grid-cols-3 gap-3">
+                    <div>
+                      <div className="text-[11px] text-emerald-200/65">Survival (L1–L2)</div>
+                      <div className="text-xl sm:text-2xl font-black font-mono text-white mt-0.5">
+                        {Math.round(l12)}%
+                      </div>
+                    </div>
+                    <div>
+                      <div className="text-[11px] text-emerald-200/65">Flourishing (L3–L5)</div>
+                      <div className="text-xl sm:text-2xl font-black font-mono text-emerald-300 mt-0.5">
+                        {l35}%
+                      </div>
+                    </div>
+                    <div>
+                      <div className="text-[11px] text-emerald-200/65">Top Stratum</div>
+                      <div className="text-base sm:text-lg font-bold text-sky-400 mt-1 truncate">
+                        {topStratum?.name?.split(' ')[0] || 'Experiences'}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="mt-4 pt-3 border-t border-white/10 flex justify-end">
+                  <button
+                    type="button"
+                    onClick={() => setShowMaslowDetail((v) => !v)}
+                    className="inline-flex items-center gap-1 text-xs font-mono text-lime-400 hover:underline cursor-pointer"
+                  >
+                    <span>{showMaslowDetail ? 'Hide 5-Tier Stratum' : 'Explore 5-Tier Stratum'}</span>
+                    {showMaslowDetail ? <ChevronDown className="w-3.5 h-3.5" /> : <ChevronRight className="w-3.5 h-3.5" />}
+                  </button>
+                </div>
+              </Card>
+
+              {/* Right: Your Money Identity (4 Pillars) */}
+              <Card showContour={false} className="p-5 sm:p-6 flex flex-col justify-between">
+                <div>
+                  <div className="flex flex-wrap items-start justify-between gap-2">
+                    <div>
+                      <h3 className="text-base font-bold text-white tracking-tight">
+                        Your Money Identity (4 Pillars)
+                      </h3>
+                      <p className="text-xs text-emerald-200/70 mt-0.5">
+                        Relocated from global footer to keep other pages clutter-free
+                      </p>
+                    </div>
+                    <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider bg-white/10 text-emerald-200 border border-white/15">
+                      IDENTITY
+                    </span>
+                  </div>
+
+                  <div className="mt-4 grid grid-cols-2 gap-2.5">
+                    {pillars.length > 0 ? (
+                      pillars.slice(0, 4).map((p) => (
+                        <div key={p.id || p.title} className="p-3 rounded-xl bg-white/[0.04] border border-white/10">
+                          <div className="text-[11px] text-emerald-200/65 truncate">{p.title}</div>
+                          <div className="text-sm sm:text-base font-bold font-mono text-white mt-0.5 truncate">
+                            {p.metric || (p.monthlyAvg ? `$${Math.round(p.monthlyAvg)}/mo` : p.badge || 'Active')}
+                          </div>
+                        </div>
+                      ))
+                    ) : (
+                      <>
+                        <div className="p-3 rounded-xl bg-white/[0.04] border border-white/10">
+                          <div className="text-[11px] text-emerald-200/65">Compute &amp; AI</div>
+                          <div className="text-sm font-bold font-mono text-white mt-0.5">
+                            ${Math.round((catSums['AI + Tech'] || 0) / monthsCount)}/mo
+                          </div>
+                        </div>
+                        <div className="p-3 rounded-xl bg-white/[0.04] border border-white/10">
+                          <div className="text-[11px] text-emerald-200/65">Longevity</div>
+                          <div className="text-sm font-bold font-mono text-white mt-0.5">
+                            ${Math.round(((catSums['Health'] || 0) + (catSums['Medical'] || 0)) / monthsCount)}/mo
+                          </div>
+                        </div>
+                        <div className="p-3 rounded-xl bg-white/[0.04] border border-white/10">
+                          <div className="text-[11px] text-emerald-200/65">Curation</div>
+                          <div className="text-sm font-bold font-mono text-white mt-0.5">
+                            ${Math.round(((catSums['Shopping'] || 0) + (catSums['On the looks'] || 0)) / monthsCount)}/mo
+                          </div>
+                        </div>
+                        <div className="p-3 rounded-xl bg-white/[0.04] border border-white/10">
+                          <div className="text-[11px] text-emerald-200/65">Nutrition</div>
+                          <div className="text-sm font-bold font-mono text-white mt-0.5">
+                            {Math.round(food.groceriesPct ?? 0)}% Home
+                          </div>
+                        </div>
+                      </>
+                    )}
+                  </div>
+                </div>
+
+                <div className="mt-4 pt-3 border-t border-white/10 flex justify-end">
+                  <button
+                    type="button"
+                    onClick={() => setShowIdentityDetail((v) => !v)}
+                    className="inline-flex items-center gap-1 text-xs font-mono text-lime-400 hover:underline cursor-pointer"
+                  >
+                    <span>{showIdentityDetail ? 'Hide Identity Breakdown' : 'Open Full Identity Breakdown'}</span>
+                    {showIdentityDetail ? <ChevronDown className="w-3.5 h-3.5" /> : <ChevronRight className="w-3.5 h-3.5" />}
+                  </button>
+                </div>
+              </Card>
+            </div>
+
+            {showMaslowDetail && (
+              <div className="pt-2">
+                <MaslowPyramidTab data={data} />
+              </div>
+            )}
+
+            {showIdentityDetail && (
+              <div className="pt-2">
+                <HowTheWorldSeesYouSection
+                  allTransactions={effectiveTransactions}
+                  activeTransactions={activeTxs}
+                  activeMonth={activeMonth}
+                  isDemo={isDemo}
+                />
+              </div>
+            )}
+          </div>
+        );
+      })()}
+
       {/* Header Summary */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>

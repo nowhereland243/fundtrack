@@ -5,6 +5,7 @@ import { AreaChart } from '../components/tremor/AreaChart';
 import { BarList } from '../components/tremor/BarList';
 import { MultiMonthCompare } from '../components/MultiMonthCompare';
 import { PaycheckSankeyCard } from '../components/PaycheckSankeyCard';
+import { OneOffsVsEverydayCard } from '../components/OneOffsVsEverydayCard';
 import { ScopeBadge } from '../components/ScopeBadge';
 import TopographicOverlay from '../components/TopographicOverlay';
 import {
@@ -28,6 +29,8 @@ export function MonthlyPeaksTab({
   fullHorizonTransactions,
   fullHorizonMonths,
   paycheckFlow,
+  oneOffsVsEveryday,
+  onNavigateToTab,
   hideAmounts = false,
   onToggleHideAmounts,
   onOpenProfileModal,
@@ -97,6 +100,128 @@ export function MonthlyPeaksTab({
         onToggleHideAmounts={onToggleHideAmounts}
         onOpenProfileModal={onOpenProfileModal}
       />
+
+      {/* Wave 1 One-Offs vs Everyday + Compact 2-3M Month-to-Month Compare */}
+      {(() => {
+        const sortedAsc = [...months].sort((a, b) => a.month.localeCompare(b.month));
+        const recent3 = sortedAsc.slice(-3);
+        const latestM = recent3[recent3.length - 1];
+        const prevM = recent3.length >= 2 ? recent3[recent3.length - 2] : null;
+        const momDeltas = [];
+        if (latestM && prevM) {
+          const prevMap = {};
+          (prevM.categories || []).forEach((c) => {
+            prevMap[c.name] = c.amount;
+          });
+          const latestMap = {};
+          (latestM.categories || []).forEach((c) => {
+            latestMap[c.name] = c.amount;
+          });
+          const allCats = new Set([...Object.keys(prevMap), ...Object.keys(latestMap)]);
+          allCats.forEach((cat) => {
+            const cur = latestMap[cat] || 0;
+            const prev = prevMap[cat] || 0;
+            const diff = cur - prev;
+            if (Math.abs(diff) >= 25) {
+              const pct = prev > 0 ? Math.round((diff / prev) * 100) : 100;
+              momDeltas.push({ category: cat, diff, pct });
+            }
+          });
+          momDeltas.sort((a, b) => Math.abs(b.diff) - Math.abs(a.diff));
+        }
+
+        return (
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-5">
+            <OneOffsVsEverydayCard
+              split={oneOffsVsEveryday}
+              onOpenReceipts={onNavigateToTab ? () => onNavigateToTab('receipts') : undefined}
+            />
+
+            <Card showContour={false} className="p-5 sm:p-6 flex flex-col justify-between">
+              <div>
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                  <div>
+                    <h3 className="text-base font-bold text-white tracking-tight">
+                      Month-to-Month Compare (2–3M)
+                    </h3>
+                    <p className="text-xs text-emerald-200/70 mt-0.5">
+                      Side-by-side cohort totals &amp; biggest MoM category shifts
+                    </p>
+                  </div>
+                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider bg-white/10 text-emerald-200 border border-white/15">
+                    MONTHLY PEAKS
+                  </span>
+                </div>
+
+                {recent3.length > 0 && (
+                  <div className="mt-4 grid grid-cols-3 gap-3">
+                    {recent3.map((m, i) => {
+                      const isLatest = i === recent3.length - 1;
+                      return (
+                        <div
+                          key={m.month}
+                          className={`p-3 rounded-2xl border ${
+                            isLatest
+                              ? 'bg-sky-400/10 border-sky-400/35'
+                              : 'bg-white/[0.04] border-white/10'
+                          }`}
+                        >
+                          <div className="text-[11px] font-mono text-emerald-200/70">{m.month}</div>
+                          <div
+                            className={`text-lg sm:text-xl font-black font-mono mt-0.5 ${
+                              isLatest ? 'text-sky-400' : 'text-white'
+                            }`}
+                          >
+                            ${Math.round(m.total || 0).toLocaleString('en-US')}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+
+                {momDeltas.length > 0 && (
+                  <div className="mt-4 space-y-2">
+                    {momDeltas.slice(0, 3).map((d) => {
+                      const up = d.diff > 0;
+                      return (
+                        <div
+                          key={d.category}
+                          className="px-3.5 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 flex items-center justify-between text-xs"
+                        >
+                          <span className="text-emerald-100 font-medium truncate pr-2">
+                            {d.category} (MoM Delta)
+                          </span>
+                          <span
+                            className={`font-mono font-bold flex-shrink-0 ${
+                              up ? 'text-amber-300' : 'text-emerald-300'
+                            }`}
+                          >
+                            {up ? '+' : '-'}${Math.abs(Math.round(d.diff)).toLocaleString('en-US')} ({up ? '+' : ''}{d.pct}%)
+                          </span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+
+              <div className="mt-4 pt-3 border-t border-white/10 flex justify-end">
+                <button
+                  type="button"
+                  onClick={() => setViewMode(viewMode === 'compare' ? 'single' : 'compare')}
+                  className="inline-flex items-center gap-1.5 text-xs font-mono text-lime-400 hover:underline cursor-pointer"
+                >
+                  <GitCompare className="w-3.5 h-3.5" />
+                  <span>
+                    {viewMode === 'compare' ? 'Back to Single Month Drilldown' : 'Open Full 2–3M Side-by-Side Matrix'}
+                  </span>
+                </button>
+              </div>
+            </Card>
+          </div>
+        );
+      })()}
 
       {/* Top View Mode Switcher */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
