@@ -219,14 +219,15 @@ export const BANK_CONNECTIONS = [
   {
     id: 'plaid',
     name: 'Plaid',
+    regions: ['us'],
     priceBadge: '$0 · Free up to 10 Links',
     tag: 'Best for ≤10 Cards',
     pricingUrl: 'https://plaid.com/pricing/',
     pricingLabel: 'Plaid Pay-as-you-go pricing',
     proDesc:
-      'Best choice under 10 cards. Free Trial includes up to 10 live OAuth bank logins (US & Canada) with zero stored passwords. Past 10 links, Plaid bills per active login on Pay-as-you-go (no monthly minimum).',
+      'Best choice under 10 cards. Free Trial includes up to 10 live OAuth bank logins (US & Canada) with zero stored passwords. Past 10 links switches to Pay-as-you-go.',
     eli5Desc:
-      'Best if you have 10 cards or fewer. Free up to 10 bank logins with official OAuth (never share your password). Over 10 logins switches to Plaid Pay-as-you-go.',
+      'Best if you have 10 cards or fewer. Free up to 10 bank logins with official OAuth (never share your password). Over 10 logins switches to Pay-as-you-go.',
     highlights: [
       'Free up to 10 live OAuth bank links (US/CA)',
       'Pay-as-you-go per login past 10 (no minimum)',
@@ -235,34 +236,34 @@ export const BANK_CONNECTIONS = [
   },
   {
     id: 'simplefin',
-    name: 'SimpleFIN / Synci',
-    priceBadge: '~$1.25 / mo ($15/yr) · US/CA + EU',
+    name: 'SimpleFIN Bridge',
+    regions: ['us'],
+    priceBadge: '~$1.25 / mo ($15/yr) · Up to 25 Banks',
     tag: 'Best for 10+ Cards',
     pricingUrl: 'https://beta-bridge.simplefin.org/',
-    pricingLabel: 'SimpleFIN Bridge (US/CA · $15/yr)',
-    secondaryUrl: 'https://synci.io/',
-    secondaryLabel: 'Synci (EU/NZ SimpleFIN · €4.99+/mo)',
+    pricingLabel: 'SimpleFIN Bridge ($1.50/mo or $15/yr)',
     proDesc:
-      'Best for 10–25+ cards. SimpleFIN Bridge ($1.50/mo or $15/yr) covers up to 25 US/CA banks; EU & NZ users can drop in a Synci SimpleFIN-protocol token with zero code changes.',
+      'Best for 10–25+ US & Canadian cards. Flat $1.50/mo or $15/yr covers up to 25 bank institutions with zero-maintenance daily sync — no developer approval needed.',
     eli5Desc:
-      'Best if you carry 10+ cards. SimpleFIN Bridge ($15/yr) covers up to 25 US/CA banks, and Synci brings the exact same 1-token sync to Europe & New Zealand.',
+      'Best if you carry 10+ US or Canadian cards. Flat $1.50/mo (or $15/yr) covers up to 25 banks — just paste one token and it syncs every morning.',
     highlights: [
-      'Up to 25 US/CA banks (SimpleFIN Bridge $15/yr)',
-      'EU/NZ ready via Synci SimpleFIN protocol',
+      'Up to 25 US/CA bank institutions (10–50+ cards)',
+      'Flat $1.50/mo or $15/yr · No developer approval',
       'Zero-maintenance daily auto-sync · 1-token setup',
     ],
   },
   {
     id: 'enablebanking',
     name: 'Enable Banking',
+    regions: ['eu'],
     priceBadge: '$0 Personal · 2,500+ EU/UK Banks',
     tag: 'Best for EU / UK (Free)',
     pricingUrl: 'https://enablebanking.com/',
     pricingLabel: 'Enable Banking PSD2 docs',
     proDesc:
-      'Official EU/UK PSD2 Open Banking adapter replacing the deprecated GoCardless free tier. Uses RS256 JWT + 90-day OAuth consent across 2,500+ European & UK banks — free for personal use.',
+      'Official EU/UK PSD2 Open Banking adapter replacing the deprecated GoCardless free tier. Uses RS256 JWT + 90-day OAuth consent across 2,500+ banks — free for personal use.',
     eli5Desc:
-      'Free official bank connector for Europe & UK (2,500+ banks), replacing GoCardless. Connect your own European cards safely with PSD2 OAuth and daily auto-sync.',
+      'Free official bank connector for Europe & UK (2,500+ banks), replacing GoCardless. Connect your own European cards safely with PSD2 OAuth and daily sync.',
     highlights: [
       'Free personal access across 2,500+ EU & UK banks',
       'Replaces deprecated GoCardless/Nordigen free tier',
@@ -270,8 +271,27 @@ export const BANK_CONNECTIONS = [
     ],
   },
   {
+    id: 'synci',
+    name: 'Synci',
+    regions: ['eu'],
+    priceBadge: '€4.99 / mo · SimpleFIN Protocol',
+    tag: 'Hands-Off EU / NZ',
+    pricingUrl: 'https://synci.io/',
+    pricingLabel: 'Synci EU/NZ plans',
+    proDesc:
+      'Zero-setup European & New Zealand SimpleFIN-protocol bridge. Paste one Synci Access URL into FundTrack — works out of the box with no developer app setup.',
+    eli5Desc:
+      'The easiest plug-and-play option for Europe & New Zealand if you do not want to set up developer keys — just paste one token and it syncs daily.',
+    highlights: [
+      'Native SimpleFIN protocol for EU & NZ banks',
+      'Zero developer app setup · 1-token paste',
+      '14-day free trial · Daily auto-sync',
+    ],
+  },
+  {
     id: 'csv',
     name: 'Local CSV Drop',
+    regions: ['us', 'eu'],
     priceBadge: '$0 Forever · Any Country',
     tag: 'Global / History / Offline',
     proDesc:
@@ -427,8 +447,8 @@ export const LANDING_COPY = {
           'Search every transaction, tag Life Moments (one-offs vs. everyday), export formula-safe CSVs, or reclassify merchants across all 6 chapters.',
       },
     },
-    onboardingEyebrow: 'Automated Setup',
-    onboardingHeading: 'Pick your path — clear time & setup requirements',
+    onboardingEyebrow: 'How to Start',
+    onboardingHeading: 'Start in 3 minutes — zero coding needed',
     onboardingSteps: [
       {
         tag: '01 / DEPLOY (~2–3 MIN)',
@@ -495,8 +515,8 @@ export const LANDING_COPY = {
           'Tag one-off vacations so they do not ruin your monthly average, fix wrong categories in one tap, and download clean spreadsheets.',
       },
     },
-    onboardingEyebrow: 'Stupid-Simple Automated Setup',
-    onboardingHeading: 'Set it up once, then let it run on autopilot (zero tech degree required)',
+    onboardingEyebrow: 'How to Start',
+    onboardingHeading: 'Pick one option — we walk you through every click',
     onboardingSteps: [
       {
         tag: 'STEP 1 · ~3 MIN',
@@ -560,6 +580,122 @@ export const LAZY_MODE_PROMPTS = [
 4. Run \`tailscale serve --bg 8080\` and print my private \`https://<machine>.<tailnet>.ts.net\` URL.`,
   },
 ];
+
+export const BEGINNER_START_GUIDES = {
+  cloud: {
+    id: 'cloud',
+    label: 'Free 24/7 Cloud',
+    badge: 'Recommended · ~3 min · $0/mo',
+    summary: 'Your own private website that works on your phone 24/7. No credit card required.',
+    checklist: [
+      {
+        id: 'github',
+        title: '1. Free GitHub Account',
+        why: 'Holds your private copy of FundTrack so your cloud updates automatically.',
+        cost: 'Free · 30 sec',
+        optional: false,
+        url: 'https://github.com/signup',
+        urlLabel: 'Sign up free',
+      },
+      {
+        id: 'cloudflare',
+        title: '2. Free Cloudflare (or Vercel) Account',
+        why: 'Runs your personal dashboard 24/7 for $0/month (no credit card needed).',
+        cost: 'Free · 1 min',
+        optional: false,
+        url: 'https://dash.cloudflare.com/sign-up',
+        urlLabel: 'Create free account',
+      },
+      {
+        id: 'bank',
+        title: '3. Pick 1 Bank Connector',
+        why: 'US/CA ≤10 cards: Plaid ($0). US/CA 10+ cards: SimpleFIN ($15/yr). EU/UK: Enable Banking ($0).',
+        cost: 'Free or ~$1.25/mo',
+        optional: false,
+        url: 'https://plaid.com/pricing/',
+        urlLabel: 'Compare connectors',
+      },
+      {
+        id: 'ai',
+        title: '4. Your AI Key (Optional)',
+        why: 'Bring a Gemini, Claude, or OpenAI key if you want smart auto-tagging & AI chat.',
+        cost: 'Optional · Pay-per-use',
+        optional: true,
+        url: 'https://aistudio.google.com/apikey',
+        urlLabel: 'Get Gemini key',
+      },
+    ],
+    finishSteps: [
+      {
+        num: '01',
+        title: 'Open your brand-new private URL',
+        desc: 'The AI will print your private `*.pages.dev` or `*.vercel.app` link and a secret password token — bookmark it.',
+      },
+      {
+        num: '02',
+        title: 'Connect your cards once (no bank passwords)',
+        desc: 'Run the 1-line bank link helper or drop in a CSV. You never give FundTrack your bank username or password.',
+      },
+      {
+        num: '03',
+        title: 'Add to your iPhone / Android Home Screen',
+        desc: 'Tap Share → "Add to Home Screen" in Safari or Chrome. It works just like a native mobile app.',
+      },
+    ],
+  },
+  laptop: {
+    id: 'laptop',
+    label: 'Run on My Laptop',
+    badge: '100% Local · ~2 min · $0',
+    summary: 'Everything stays on your Mac or Windows PC. Nothing ever touches a cloud server.',
+    checklist: [
+      {
+        id: 'docker',
+        title: '1. Install Docker Desktop (Free)',
+        why: 'Lets you run FundTrack in 1 click without installing Python or Node manually.',
+        cost: 'Free · 1 min',
+        optional: false,
+        url: 'https://www.docker.com/products/docker-desktop/',
+        urlLabel: 'Download Docker',
+      },
+      {
+        id: 'git',
+        title: '2. Git (already on most Macs)',
+        why: 'Downloads the FundTrack folder onto your computer.',
+        cost: 'Free · Built-in',
+        optional: false,
+        url: 'https://git-scm.com/downloads',
+        urlLabel: 'Check Git',
+      },
+      {
+        id: 'bank-local',
+        title: '3. Bank Connector or CSVs',
+        why: 'Use Plaid ($0 ≤10 cards), SimpleFIN ($15/yr 10+ cards), Enable Banking (EU $0), or bank CSVs.',
+        cost: 'Free or ~$1.25/mo',
+        optional: false,
+        url: 'https://beta-bridge.simplefin.org/',
+        urlLabel: 'View SimpleFIN',
+      },
+    ],
+    finishSteps: [
+      {
+        num: '01',
+        title: 'Open http://localhost:8080',
+        desc: 'Once Docker finishes starting (~30s), your private FundTrack dashboard opens right in your browser.',
+      },
+      {
+        num: '02',
+        title: 'Drop CSVs or run `python3 ingestion/onboard.py`',
+        desc: 'The interactive wizard asks which bank connector you want and saves everything locally in `data/`.',
+      },
+      {
+        num: '03',
+        title: 'Optional: Peek from your phone with Tailscale',
+        desc: 'Install free Tailscale on your laptop & phone to check your dashboard privately from anywhere.',
+      },
+    ],
+  },
+};
 
 export function buildMcpConfigJson({
   client = 'claude-stdio',

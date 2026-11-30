@@ -5,6 +5,7 @@ import {
   CORE_PILLARS,
   ENRICHMENT_SAMPLES,
   BANK_CONNECTIONS,
+  BEGINNER_START_GUIDES,
   SAFETY_CERTIFICATIONS,
   LAZY_MODE_PROMPTS,
   SETUP_PATHS,
@@ -33,11 +34,15 @@ test('CORE_PILLARS preserves exact #1-#8 priority order leading with multi-card 
   });
 });
 
-test('BANK_CONNECTIONS lists Plaid, SimpleFIN/Synci, Enable Banking (EU/UK), and Local CSV with pricing and highlights', () => {
+test('BANK_CONNECTIONS lists Plaid, SimpleFIN, Enable Banking, Synci, and Local CSV with region filtering', () => {
   assert.deepEqual(
     BANK_CONNECTIONS.map((c) => c.id),
-    ['plaid', 'simplefin', 'enablebanking', 'csv']
+    ['plaid', 'simplefin', 'enablebanking', 'synci', 'csv']
   );
+  const usCards = BANK_CONNECTIONS.filter((c) => c.regions.includes('us'));
+  const euCards = BANK_CONNECTIONS.filter((c) => c.regions.includes('eu'));
+  assert.equal(usCards.length, 3);
+  assert.equal(euCards.length, 3);
   BANK_CONNECTIONS.forEach((conn) => {
     assert.ok(conn.priceBadge.length > 0);
     assert.ok(Array.isArray(conn.highlights) && conn.highlights.length >= 3);
@@ -48,7 +53,14 @@ test('BANK_CONNECTIONS lists Plaid, SimpleFIN/Synci, Enable Banking (EU/UK), and
   });
   const simplefin = BANK_CONNECTIONS.find((c) => c.id === 'simplefin');
   assert.ok(simplefin.priceBadge.includes('/ mo'));
-  assert.ok(simplefin.secondaryUrl && simplefin.secondaryUrl.startsWith('https://'));
+});
+
+test('BEGINNER_START_GUIDES provides cloud and laptop checklists and finish steps', () => {
+  ['cloud', 'laptop'].forEach((track) => {
+    const guide = BEGINNER_START_GUIDES[track];
+    assert.ok(guide && Array.isArray(guide.checklist) && guide.checklist.length >= 3);
+    assert.ok(Array.isArray(guide.finishSteps) && guide.finishSteps.length === 3);
+  });
 });
 
 test('ENRICHMENT_SAMPLES lists 3 valid raw-to-structured examples', () => {

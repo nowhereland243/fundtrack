@@ -11,12 +11,13 @@ import {
   Sparkles,
   ShieldCheck,
   ArrowRight,
+  ArrowLeft,
   Clock,
   CheckCircle2,
   Star,
 } from 'lucide-react';
 import {
-  SETUP_PATHS,
+  BEGINNER_START_GUIDES,
   LAZY_MODE_PROMPTS,
   DEPLOY_GUIDE_URL,
   MCP_GUIDE_URL,
@@ -31,6 +32,9 @@ export function SetupWizardModal({
   onChangeCopyTone,
 }) {
   const [activeSection, setActiveSection] = useState('paths'); // 'paths' | 'mcp'
+  const [guideTrack, setGuideTrack] = useState('cloud'); // 'cloud' | 'laptop'
+  const [guideStep, setGuideStep] = useState(1); // 1 | 2 | 3
+  const [checkedItems, setCheckedItems] = useState({});
   const [selectedPromptId, setSelectedPromptId] = useState('cloudflare');
   const [copiedKey, setCopiedKey] = useState('');
 
@@ -54,8 +58,19 @@ export function SetupWizardModal({
     }
   };
 
+  const activeGuide = BEGINNER_START_GUIDES[guideTrack] || BEGINNER_START_GUIDES.cloud;
+  const availablePrompts =
+    guideTrack === 'laptop'
+      ? LAZY_MODE_PROMPTS.filter((p) => p.id === 'docker')
+      : LAZY_MODE_PROMPTS.filter((p) => p.id !== 'docker');
   const activePrompt =
-    LAZY_MODE_PROMPTS.find((p) => p.id === selectedPromptId) || LAZY_MODE_PROMPTS[0];
+    availablePrompts.find((p) => p.id === selectedPromptId) || availablePrompts[0] || LAZY_MODE_PROMPTS[0];
+
+  const toggleChecked = (id) => {
+    setCheckedItems((prev) => ({ ...prev, [id]: !prev[id] }));
+  };
+
+  const readyCount = activeGuide.checklist.filter((item) => checkedItems[item.id]).length;
 
   const mcpJson = buildMcpConfigJson({
     client: mcpClient,
@@ -63,12 +78,6 @@ export function SetupWizardModal({
     repoPath,
     remoteUrl,
   });
-
-  const pathIcons = {
-    cloud: Cloud,
-    docker: Terminal,
-    sandbox: FileSpreadsheet,
-  };
 
   return (
     <div
@@ -110,12 +119,12 @@ export function SetupWizardModal({
               )}
             </div>
             <h2 id="setup-wizard-title" className="text-xl font-bold text-white tracking-tight">
-              {isEli5 ? 'Pick How You Want to Run FundTrack' : 'Get Started With FundTrack'}
+              {isEli5 ? 'How to Start (Step-by-Step)' : 'How to Start With FundTrack'}
             </h2>
             <p className="text-xs text-emerald-200/70 mt-1">
               {isEli5
-                ? '100% of your data stays yours. Check how long each option takes and what you need below.'
-                : '100% data sovereignty. Compare estimated setup time, prerequisites, or generate your Claude / ChatGPT MCP config.'}
+                ? 'Just follow 3 tiny steps: check off what to grab, paste 1 prompt, and link your cards.'
+                : 'Follow 3 simple steps: collect free prerequisites, paste 1 AI prompt, and link your cards.'}
             </p>
           </div>
           <button
@@ -139,7 +148,7 @@ export function SetupWizardModal({
                 : 'bg-white/5 text-emerald-100/80 hover:bg-white/10 border border-white/10'
             }`}
           >
-            3 Quickstart Paths
+            Step-by-Step Guide
           </button>
           <button
             type="button"
@@ -158,179 +167,295 @@ export function SetupWizardModal({
         {/* Body */}
         <div className="p-6 space-y-6 max-h-[70vh] overflow-y-auto">
           {activeSection === 'paths' ? (
-            <>
-              {/* 3 Path Cards */}
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                {SETUP_PATHS.map((path) => {
-                  const Icon = pathIcons[path.id] || Terminal;
+            <div className="space-y-5">
+              {/* Track Selector */}
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-2xl bg-black/30 border border-white/10">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setGuideTrack('cloud');
+                      setSelectedPromptId('cloudflare');
+                    }}
+                    className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+                      guideTrack === 'cloud'
+                        ? 'bg-lime-400 text-neutral-950 font-bold'
+                        : 'bg-white/5 text-emerald-100/80 hover:bg-white/10 border border-white/10'
+                    }`}
+                  >
+                    <Cloud className="w-3.5 h-3.5" />
+                    <span>Free 24/7 Cloud</span>
+                    <span className="text-[10px] opacity-80">(Recommended)</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setGuideTrack('laptop');
+                      setSelectedPromptId('docker');
+                    }}
+                    className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+                      guideTrack === 'laptop'
+                        ? 'bg-lime-400 text-neutral-950 font-bold'
+                        : 'bg-white/5 text-emerald-100/80 hover:bg-white/10 border border-white/10'
+                    }`}
+                  >
+                    <Terminal className="w-3.5 h-3.5" />
+                    <span>Run on My Laptop</span>
+                  </button>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    onClose();
+                    onOpenCsvModal();
+                  }}
+                  className="inline-flex items-center gap-1.5 text-xs font-medium text-lime-300 hover:text-lime-200 transition-colors cursor-pointer self-start sm:self-auto"
+                >
+                  <FileSpreadsheet className="w-3.5 h-3.5" />
+                  <span>Or just test 10s in browser →</span>
+                </button>
+              </div>
+
+              {/* 3-Step Visual Progress Bar */}
+              <div className="grid grid-cols-3 gap-2">
+                {[
+                  { num: 1, label: '1. What to Collect' },
+                  { num: 2, label: '2. Copy AI Prompt' },
+                  { num: 3, label: '3. Connect & Done' },
+                ].map((s) => {
+                  const active = guideStep === s.num;
+                  const done = guideStep > s.num;
                   return (
-                    <div
-                      key={path.id}
-                      className={`rounded-2xl border p-5 flex flex-col justify-between gap-4 ${
-                        path.recommended
-                          ? 'border-lime-400/35 bg-[#132516]/80'
-                          : 'border-white/10 bg-white/[0.03]'
+                    <button
+                      key={s.num}
+                      type="button"
+                      onClick={() => setGuideStep(s.num)}
+                      className={`px-3 py-2.5 rounded-xl text-left text-xs font-semibold border transition-all cursor-pointer ${
+                        active
+                          ? 'bg-lime-400/15 border-lime-400/50 text-lime-300'
+                          : done
+                          ? 'bg-emerald-950/60 border-emerald-700/50 text-emerald-200'
+                          : 'bg-white/[0.03] border-white/10 text-emerald-200/60 hover:text-white'
                       }`}
                     >
-                      <div className="space-y-3">
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="p-2 rounded-xl bg-lime-400/15 border border-lime-400/30 text-lime-400">
-                            <Icon className="w-4 h-4" />
-                          </span>
-                          <div className="flex items-center gap-1.5 flex-wrap justify-end">
-                            <span className="inline-flex items-center gap-1 text-[10px] font-mono px-2 py-0.5 rounded-full bg-white/10 text-emerald-200 border border-white/15">
-                              <Clock className="w-2.5 h-2.5 text-lime-400" />
-                              <span>Est. {path.estimatedTime}</span>
-                            </span>
-                            {path.recommended && (
-                              <span className="inline-flex items-center gap-1 text-[10px] font-mono uppercase px-2 py-0.5 rounded-full bg-lime-400/15 text-lime-300 border border-lime-400/30">
-                                <Star className="w-2.5 h-2.5 fill-lime-400 text-lime-400" />
-                                <span>Recommended</span>
-                              </span>
-                            )}
-                          </div>
-                        </div>
-
-                        <div>
-                          <h3 className="text-sm font-bold text-white">
-                            {isEli5 ? path.eli5Title : path.proTitle}
-                          </h3>
-                          <p className="text-xs text-emerald-200/70 mt-1.5 leading-relaxed">
-                            {isEli5 ? path.eli5Desc : path.proDesc}
-                          </p>
-                        </div>
-
-                        <div className="pt-2 border-t border-white/10 space-y-1.5">
-                          <div className="text-[10px] font-mono uppercase tracking-wider text-emerald-300/80">
-                            What you need ({path.cost})
-                          </div>
-                          <ul className="space-y-1">
-                            {path.needs.map((req) => (
-                              <li
-                                key={req}
-                                className="flex items-start gap-1.5 text-[11px] text-emerald-100/85"
-                              >
-                                <CheckCircle2 className="w-3.5 h-3.5 text-lime-400 flex-shrink-0 mt-0.5" />
-                                <span>{req}</span>
-                              </li>
-                            ))}
-                          </ul>
-                        </div>
-                      </div>
-
-                      {path.id === 'sandbox' && (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            onClose();
-                            onOpenCsvModal();
-                          }}
-                          className="w-full inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-semibold text-white transition-all cursor-pointer"
-                        >
-                          <span>Open Statement Sandbox</span>
-                          <ArrowRight className="w-3.5 h-3.5 text-lime-400" />
-                        </button>
-                      )}
-
-                      {path.id === 'cloud' && (
-                        <a
-                          href={DEPLOY_GUIDE_URL}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="w-full inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-lime-400 hover:bg-lime-300 text-xs font-bold text-neutral-950 transition-all"
-                        >
-                          <span>Open Cloud Guide</span>
-                          <ExternalLink className="w-3.5 h-3.5" />
-                        </a>
-                      )}
-
-                      {path.id === 'docker' && (
-                        <button
-                          type="button"
-                          onClick={() =>
-                            handleCopy(
-                              'docker-cmd',
-                              'git clone https://github.com/nowhereland243/fundtrack.git && cd fundtrack && cp .env.example .env && docker compose up --build'
-                            )
-                          }
-                          className="w-full inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-semibold text-white transition-all cursor-pointer"
-                        >
-                          {copiedKey === 'docker-cmd' ? (
-                            <>
-                              <Check className="w-3.5 h-3.5 text-lime-400" />
-                              <span>Copied Docker Command</span>
-                            </>
-                          ) : (
-                            <>
-                              <Copy className="w-3.5 h-3.5 text-lime-400" />
-                              <span>Copy Docker Quickstart</span>
-                            </>
-                          )}
-                        </button>
-                      )}
-                    </div>
+                      <div className="truncate">{s.label}</div>
+                    </button>
                   );
                 })}
               </div>
 
-              {/* Lazy Mode AI Agent 1-Click Deploy Prompt */}
-              <div className="rounded-2xl border border-white/15 bg-black/30 p-5 space-y-3">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <span className="text-sm font-bold text-white">
-                        Lazy Mode: AI Agent 1-Click Deploy Prompt
-                      </span>
-                      <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-lime-400/15 text-lime-300 border border-lime-400/30">
-                        Claude Code / Cursor / Antigravity
-                      </span>
+              {/* Step 1: Interactive Checklist */}
+              {guideStep === 1 && (
+                <div className="space-y-4">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                      <h3 className="text-sm font-bold text-white">
+                        Grab these first ({activeGuide.badge})
+                      </h3>
+                      <p className="text-xs text-emerald-200/70 mt-0.5">{activeGuide.summary}</p>
                     </div>
-                    <p className="text-xs text-emerald-200/60 mt-0.5">
-                      Human step: {activePrompt.humanStep}. Paste this prompt into your coding agent to automate the rest.
+                    <span className="text-[11px] font-mono px-2.5 py-1 rounded-full bg-white/5 border border-white/15 text-lime-300 self-start sm:self-auto">
+                      {readyCount} / {activeGuide.checklist.length} checked
+                    </span>
+                  </div>
+
+                  <div className="space-y-2.5">
+                    {activeGuide.checklist.map((item) => {
+                      const checked = Boolean(checkedItems[item.id]);
+                      return (
+                        <div
+                          key={item.id}
+                          className={`p-4 rounded-2xl border transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
+                            checked
+                              ? 'bg-[#132516]/80 border-lime-400/40'
+                              : 'bg-black/25 border-white/10 hover:border-white/20'
+                          }`}
+                        >
+                          <button
+                            type="button"
+                            onClick={() => toggleChecked(item.id)}
+                            className="flex items-start gap-3 text-left flex-1 cursor-pointer"
+                          >
+                            <span
+                              className={`mt-0.5 w-5 h-5 rounded-md border flex items-center justify-center flex-shrink-0 transition-colors ${
+                                checked
+                                  ? 'bg-lime-400 border-lime-400 text-neutral-950'
+                                  : 'bg-white/5 border-white/25 text-transparent'
+                              }`}
+                            >
+                              <Check className="w-3.5 h-3.5" />
+                            </span>
+                            <div className="space-y-1">
+                              <div className="flex items-center gap-2 flex-wrap">
+                                <span
+                                  className={`text-sm font-bold ${
+                                    checked ? 'text-lime-200 line-through' : 'text-white'
+                                  }`}
+                                >
+                                  {item.title}
+                                </span>
+                                <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-emerald-200/80">
+                                  {item.cost}
+                                </span>
+                              </div>
+                              <p className="text-xs text-emerald-200/70 leading-relaxed">{item.why}</p>
+                            </div>
+                          </button>
+
+                          <a
+                            href={item.url}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-xs font-semibold text-lime-300 whitespace-nowrap self-start sm:self-center flex-shrink-0"
+                          >
+                            <span>{item.urlLabel}</span>
+                            <ExternalLink className="w-3 h-3" />
+                          </a>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              {/* Step 2: Copy 1 Magic Prompt (Zero Coding) */}
+              {guideStep === 2 && (
+                <div className="space-y-4">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                      <h3 className="text-sm font-bold text-white">
+                        Paste this 1 prompt into an AI coding app — zero coding!
+                      </h3>
+                      <p className="text-xs text-emerald-200/70 mt-0.5">
+                        Open Claude Code, Cursor, or Antigravity, paste this prompt, and press Enter.
+                        Human step: {activePrompt.humanStep}.
+                      </p>
+                    </div>
+                    {availablePrompts.length > 1 && (
+                      <div className="flex items-center gap-1.5 flex-wrap">
+                        {availablePrompts.map((item) => (
+                          <button
+                            key={item.id}
+                            type="button"
+                            onClick={() => setSelectedPromptId(item.id)}
+                            className={`px-2.5 py-1.5 rounded-lg text-[11px] font-mono transition-all cursor-pointer ${
+                              activePrompt.id === item.id
+                                ? 'bg-lime-400 text-neutral-950 font-bold'
+                                : 'bg-white/5 text-emerald-200/80 hover:bg-white/10 border border-white/10'
+                            }`}
+                          >
+                            {item.label}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="relative rounded-2xl bg-black/60 border border-white/15 p-4">
+                    <pre className="text-[11px] font-mono text-emerald-100/90 whitespace-pre-wrap leading-relaxed max-h-52 overflow-y-auto pr-28">
+                      {activePrompt.prompt}
+                    </pre>
+                    <button
+                      type="button"
+                      onClick={() => handleCopy(`prompt-${activePrompt.id}`, activePrompt.prompt)}
+                      className="absolute top-3 right-3 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-lime-400 hover:bg-lime-300 text-xs font-bold text-neutral-950 transition-all cursor-pointer shadow-lg"
+                    >
+                      {copiedKey === `prompt-${activePrompt.id}` ? (
+                        <>
+                          <Check className="w-3.5 h-3.5" />
+                          <span>Copied!</span>
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="w-3.5 h-3.5" />
+                          <span>Copy Magic Prompt</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
+
+                  <details className="rounded-xl bg-white/[0.03] border border-white/10 px-4 py-3 text-xs text-emerald-200/75">
+                    <summary className="cursor-pointer font-semibold text-white">
+                      Prefer typing terminal commands yourself? (Optional)
+                    </summary>
+                    <div className="mt-2.5 space-y-2">
+                      <code className="block p-2.5 rounded-lg bg-black/50 border border-white/10 font-mono text-[11px] text-lime-300 overflow-x-auto">
+                        git clone https://github.com/nowhereland243/fundtrack.git &amp;&amp; cd fundtrack &amp;&amp; docker compose up --build
+                      </code>
+                      <a
+                        href={DEPLOY_GUIDE_URL}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-1 text-lime-300 hover:text-lime-200 underline underline-offset-4"
+                      >
+                        <span>Read full self-hosting guide</span>
+                        <ExternalLink className="w-3 h-3" />
+                      </a>
+                    </div>
+                  </details>
+                </div>
+              )}
+
+              {/* Step 3: Connect & Done */}
+              {guideStep === 3 && (
+                <div className="space-y-4">
+                  <div>
+                    <h3 className="text-sm font-bold text-white">
+                      Almost done! Hook up your cards in 60 seconds:
+                    </h3>
+                    <p className="text-xs text-emerald-200/70 mt-0.5">
+                      Once your AI finishes Step 2, do these 3 quick things and you are set for life.
                     </p>
                   </div>
-                  <div className="flex items-center gap-1.5 flex-wrap">
-                    {LAZY_MODE_PROMPTS.map((item) => (
-                      <button
-                        key={item.id}
-                        type="button"
-                        onClick={() => setSelectedPromptId(item.id)}
-                        className={`px-2.5 py-1.5 rounded-lg text-[11px] font-mono transition-all cursor-pointer ${
-                          selectedPromptId === item.id
-                            ? 'bg-lime-400 text-neutral-950 font-bold'
-                            : 'bg-white/5 text-emerald-200/80 hover:bg-white/10 border border-white/10'
-                        }`}
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+                    {activeGuide.finishSteps.map((fs) => (
+                      <div
+                        key={fs.num}
+                        className="p-4 rounded-2xl bg-black/30 border border-white/10 space-y-2"
                       >
-                        {item.label}
-                      </button>
+                        <div className="text-xs font-mono font-bold text-lime-400">STEP {fs.num}</div>
+                        <h4 className="text-sm font-bold text-white">{fs.title}</h4>
+                        <p className="text-xs text-emerald-200/75 leading-relaxed">{fs.desc}</p>
+                      </div>
                     ))}
                   </div>
                 </div>
+              )}
 
-                <div className="relative rounded-xl bg-black/60 border border-white/10 p-4">
-                  <pre className="text-[11px] font-mono text-emerald-100/90 whitespace-pre-wrap leading-relaxed max-h-48 overflow-y-auto pr-20">
-                    {activePrompt.prompt}
-                  </pre>
+              {/* Stepper Footer Navigation */}
+              <div className="flex items-center justify-between pt-3 border-t border-white/10">
+                <button
+                  type="button"
+                  onClick={() => setGuideStep((s) => Math.max(1, s - 1))}
+                  disabled={guideStep === 1}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold text-white disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer"
+                >
+                  <ArrowLeft className="w-3.5 h-3.5" />
+                  <span>Back</span>
+                </button>
+
+                {guideStep < 3 ? (
                   <button
                     type="button"
-                    onClick={() => handleCopy(`prompt-${activePrompt.id}`, activePrompt.prompt)}
-                    className="absolute top-3 right-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-lime-400 hover:bg-lime-300 text-[11px] font-bold text-neutral-950 transition-all cursor-pointer"
+                    onClick={() => setGuideStep((s) => Math.min(3, s + 1))}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-lime-400 hover:bg-lime-300 text-xs font-bold text-neutral-950 transition-all cursor-pointer"
                   >
-                    {copiedKey === `prompt-${activePrompt.id}` ? (
-                      <>
-                        <Check className="w-3.5 h-3.5" />
-                        <span>Copied</span>
-                      </>
-                    ) : (
-                      <>
-                        <Copy className="w-3.5 h-3.5" />
-                        <span>Copy Prompt</span>
-                      </>
-                    )}
+                    <span>Next Step</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
                   </button>
-                </div>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={onClose}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-lime-400 hover:bg-lime-300 text-xs font-bold text-neutral-950 transition-all cursor-pointer"
+                  >
+                    <CheckCircle2 className="w-3.5 h-3.5" />
+                    <span>Done — Close Guide</span>
+                  </button>
+                )}
               </div>
-            </>
+            </div>
           ) : (
             /* Claude / ChatGPT MCP Config Generator */
             <div className="space-y-5">

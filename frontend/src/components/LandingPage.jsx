@@ -154,6 +154,16 @@ function renderConnectionLogo(id) {
       </svg>
     );
   }
+  if (id === 'synci') {
+    // Globe-arc emblem for Synci (EU/NZ SimpleFIN protocol)
+    return (
+      <svg viewBox="0 0 36 36" className="w-9 h-9" aria-hidden="true">
+        <rect width="36" height="36" rx="10" fill="rgba(45, 212, 191, 0.12)" stroke="rgba(45, 212, 191, 0.35)" />
+        <circle cx="18" cy="18" r="8" fill="none" stroke="#2DD4BF" strokeWidth="1.8" />
+        <path d="M10.5 18h15M18 10c2.8 2.4 2.8 13.6 0 16M18 10c-2.8 2.4-2.8 13.6 0 16" fill="none" stroke="#2DD4BF" strokeWidth="1.4" />
+      </svg>
+    );
+  }
   if (id === 'enablebanking') {
     // EU/UK PSD2 Open Banking ring-node emblem
     return (
@@ -513,6 +523,7 @@ export function LandingPage({
   const [copiedCmd, setCopiedCmd] = useState(false);
   const [activeChapterId, setActiveChapterId] = useState('pulse');
   const [activeSampleIdx, setActiveSampleIdx] = useState(0);
+  const [bankRegion, setBankRegion] = useState('us');
 
   const isEli5 = copyTone === 'eli5' || copyTone === 'genz';
   const copy = LANDING_COPY[isEli5 ? 'eli5' : 'pro'];
@@ -559,8 +570,8 @@ export function LandingPage({
             <a href="#features" className="hover:text-white transition-colors">
               Why FundTrack
             </a>
-            <a href="#onboarding" className="hover:text-white transition-colors">
-              Onboarding
+            <a href="#how-to-start" className="hover:text-white transition-colors">
+              How to Start
             </a>
             <a href="#preview" className="hover:text-white transition-colors">
               Preview
@@ -944,46 +955,78 @@ export function LandingPage({
           </div>
         </section>
 
-        {/* 2B. TRUSTED BANK CONNECTIONS (WITH LOGOS, PRICING & STRENGTHS) */}
+        {/* 2B. TRUSTED BANK CONNECTIONS WITH US / EU REGION SWITCH */}
         <section id="connections" className="space-y-6">
-          <div>
-            <span className="text-[11px] font-mono uppercase tracking-widest text-lime-400">
-              {copy.connectionsEyebrow}
-            </span>
-            <h2 className="text-2xl sm:text-3xl font-bold text-white tracking-tight mt-1">
-              {copy.connectionsHeading}
-            </h2>
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <div>
+              <span className="text-[11px] font-mono uppercase tracking-widest text-lime-400">
+                {copy.connectionsEyebrow}
+              </span>
+              <h2 className="text-2xl sm:text-3xl font-bold text-white tracking-tight mt-1">
+                {copy.connectionsHeading}
+              </h2>
+            </div>
+
+            {/* Clean US/CA vs EU/UK Switcher */}
+            <div
+              className="inline-flex items-center p-1 rounded-2xl bg-white/5 border border-white/15 self-start md:self-auto flex-shrink-0"
+              role="group"
+              aria-label="Bank region selector"
+            >
+              <button
+                type="button"
+                onClick={() => setBankRegion('us')}
+                className={`px-3.5 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
+                  bankRegion === 'us'
+                    ? 'bg-lime-400 text-neutral-950 font-bold shadow-sm'
+                    : 'text-emerald-200/75 hover:text-white'
+                }`}
+              >
+                US &amp; Canada
+              </button>
+              <button
+                type="button"
+                onClick={() => setBankRegion('eu')}
+                className={`px-3.5 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
+                  bankRegion === 'eu'
+                    ? 'bg-lime-400 text-neutral-950 font-bold shadow-sm'
+                    : 'text-emerald-200/75 hover:text-white'
+                }`}
+              >
+                Europe &amp; UK
+              </button>
+            </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
-            {BANK_CONNECTIONS.map((conn) => (
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+            {BANK_CONNECTIONS.filter((c) => c.regions.includes(bankRegion)).map((conn) => (
               <div
                 key={conn.id}
-                className={`rounded-[28px] border p-6 flex flex-col justify-between gap-4 ${
-                  conn.id === 'plaid'
+                className={`rounded-[28px] border p-6 flex flex-col justify-between gap-5 ${
+                  conn.id === 'plaid' || conn.id === 'enablebanking'
                     ? 'border-lime-400/35 bg-[#132516]/85 shadow-xl'
                     : 'border-white/10 bg-[#0D1A10]/95'
                 }`}
               >
                 <div className="space-y-3.5">
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="flex items-center gap-3">
-                      {renderConnectionLogo(conn.id)}
-                      <div>
-                        <h3 className="text-base font-bold text-white">{conn.name}</h3>
-                        <span className="text-[11px] font-mono text-lime-300">{conn.priceBadge}</span>
+                  <div className="space-y-2.5">
+                    <div className="flex items-center justify-between gap-2 flex-wrap">
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div className="flex-shrink-0">{renderConnectionLogo(conn.id)}</div>
+                        <h3 className="text-base font-bold text-white truncate">{conn.name}</h3>
                       </div>
+                      <span className="text-[10px] font-mono px-2.5 py-1 rounded-full bg-white/5 border border-white/15 text-emerald-200 whitespace-nowrap flex-shrink-0">
+                        {conn.tag}
+                      </span>
                     </div>
-                    <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-white/5 border border-white/15 text-emerald-200 whitespace-nowrap">
-                      {conn.tag}
-                    </span>
+                    <div className="text-xs font-mono text-lime-300">{conn.priceBadge}</div>
                   </div>
 
                   <p className="text-xs text-emerald-200/75 leading-relaxed">
                     {isEli5 ? conn.eli5Desc : conn.proDesc}
                   </p>
 
-                  <ul className="space-y-1.5 pt-1 border-t border-white/10">
+                  <ul className="space-y-1.5 pt-2 border-t border-white/10">
                     {conn.highlights.map((item) => (
                       <li
                         key={item}
@@ -997,31 +1040,16 @@ export function LandingPage({
                 </div>
 
                 <div className="space-y-2.5">
-                  {(conn.pricingUrl || conn.secondaryUrl) && (
-                    <div className="flex flex-col gap-1">
-                      {conn.pricingUrl && (
-                        <a
-                          href={conn.pricingUrl}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="inline-flex items-center gap-1.5 text-[11px] font-mono text-lime-300 hover:text-lime-200 underline underline-offset-4 decoration-lime-400/40 transition-colors"
-                        >
-                          <span>{conn.pricingLabel}</span>
-                          <ExternalLink className="w-3 h-3 flex-shrink-0" />
-                        </a>
-                      )}
-                      {conn.secondaryUrl && (
-                        <a
-                          href={conn.secondaryUrl}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="inline-flex items-center gap-1.5 text-[11px] font-mono text-sky-300 hover:text-sky-200 underline underline-offset-4 decoration-sky-400/40 transition-colors"
-                        >
-                          <span>{conn.secondaryLabel}</span>
-                          <ExternalLink className="w-3 h-3 flex-shrink-0" />
-                        </a>
-                      )}
-                    </div>
+                  {conn.pricingUrl && (
+                    <a
+                      href={conn.pricingUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1.5 text-[11px] font-mono text-lime-300 hover:text-lime-200 underline underline-offset-4 decoration-lime-400/40 transition-colors"
+                    >
+                      <span>{conn.pricingLabel}</span>
+                      <ExternalLink className="w-3 h-3 flex-shrink-0" />
+                    </a>
                   )}
 
                   {conn.id === 'csv' ? (
@@ -1039,7 +1067,7 @@ export function LandingPage({
                       onClick={onOpenSetupWizard}
                       className="w-full inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-xs font-semibold text-white transition-all cursor-pointer"
                     >
-                      <span>Configure in Setup Wizard</span>
+                      <span>Open Step-by-Step Guide</span>
                       <ArrowRight className="w-3.5 h-3.5 text-lime-400" />
                     </button>
                   )}
@@ -1049,9 +1077,9 @@ export function LandingPage({
           </div>
         </section>
 
-        {/* 3. ZERO-FRICTION ONBOARDING + TIME & REQUIREMENTS */}
+        {/* 3. HOW TO START — FOOLPROOF 3-OPTION LAUNCHPAD */}
         <section
-          id="onboarding"
+          id="how-to-start"
           className="rounded-[32px] border border-white/15 bg-[#0D1A10]/95 p-6 sm:p-8 space-y-6"
         >
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -1063,14 +1091,14 @@ export function LandingPage({
                 {copy.onboardingHeading}
               </h2>
             </div>
-            <div className="flex items-center gap-2.5">
+            <div className="flex items-center gap-2.5 flex-wrap">
               <button
                 type="button"
                 onClick={onOpenSetupWizard}
                 className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-lime-400 hover:bg-lime-300 text-xs font-bold text-neutral-950 transition-all cursor-pointer"
               >
-                <Terminal className="w-3.5 h-3.5" />
-                <span>Open Setup Wizard</span>
+                <Sparkles className="w-3.5 h-3.5" />
+                <span>Open Step-by-Step Guide</span>
               </button>
               <button
                 type="button"
@@ -1078,12 +1106,12 @@ export function LandingPage({
                 className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-semibold text-white transition-all cursor-pointer"
               >
                 <Upload className="w-3.5 h-3.5 text-lime-400" />
-                <span>Statement Sandbox</span>
+                <span>Try 10s CSV Sandbox</span>
               </button>
             </div>
           </div>
 
-          {/* 3 Setup Paths with Est. Time, Recommended & What You Need */}
+          {/* 3 Simple Starting Options */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {SETUP_PATHS.map((path) => (
               <div
@@ -1134,17 +1162,21 @@ export function LandingPage({
                     </ul>
                   </div>
                 </div>
-              </div>
-            ))}
-          </div>
 
-          {/* 3-Step Flow Summary */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2 border-t border-white/10">
-            {copy.onboardingSteps.map((step) => (
-              <div key={step.tag} className="p-4 rounded-2xl bg-black/20 border border-white/5 space-y-1.5">
-                <div className="text-[11px] font-mono text-lime-400">{step.tag}</div>
-                <h3 className="text-sm font-bold text-white">{step.title}</h3>
-                <p className="text-xs text-emerald-200/70 leading-relaxed">{step.desc}</p>
+                <button
+                  type="button"
+                  onClick={path.id === 'sandbox' ? onOpenCsvModal : onOpenSetupWizard}
+                  className={`w-full inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                    path.recommended
+                      ? 'bg-lime-400 hover:bg-lime-300 text-neutral-950'
+                      : 'bg-white/5 hover:bg-white/10 border border-white/15 text-white'
+                  }`}
+                >
+                  <span>
+                    {path.id === 'sandbox' ? 'Try in Browser Now' : 'Show Me Step-by-Step'}
+                  </span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </button>
               </div>
             ))}
           </div>
