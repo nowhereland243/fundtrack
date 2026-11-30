@@ -669,8 +669,8 @@ export default function App() {
   };
 
   const hasProfileNumbers = Boolean(
-    localProfile.monthlyTakeHome ||
-      (localProfile.liquidCash !== null && localProfile.liquidCash !== undefined)
+    effectiveProfile.monthlyTakeHome ||
+      (effectiveProfile.liquidCash !== null && effectiveProfile.liquidCash !== undefined)
   );
 
   return (

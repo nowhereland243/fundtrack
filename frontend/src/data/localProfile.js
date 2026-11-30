@@ -40,9 +40,9 @@ export const DEMO_CARRIED_CARDS = [
 ];
 
 export const DEMO_LOCAL_PROFILE = {
-  monthlyTakeHome: 12500,
-  liquidCash: 28500,
-  hourlyRate: 75,
+  monthlyTakeHome: 16500,
+  liquidCash: 36000,
+  hourlyRate: 85,
   hideAmounts: false,
   creditScore: 748,
   creditScoreMonth: 'Nov',
