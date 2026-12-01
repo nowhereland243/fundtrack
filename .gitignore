@@ -67,3 +67,6 @@ monthly_spending.json
 manual_overrides.json
 ai_learned_rules.json
 FundTrack_Snapshot.md
+
+# 8. Isolated Experimental Sandboxes (NEVER COMMIT / DO NOT MIX WITH OSS)
+sandbox-friendly/

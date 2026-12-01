@@ -1,0 +1,1 @@
+"""FundTrack unified CLI package."""

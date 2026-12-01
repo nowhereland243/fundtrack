@@ -27,6 +27,8 @@ _REPO_ROOT = str(Path(__file__).resolve().parent.parent)
 if _REPO_ROOT not in sys.path:
     sys.path.insert(0, _REPO_ROOT)
 
+from backend.audit_log import record_audit_event  # noqa: E402
+from backend.duckdb_engine import execute_readonly_sql, get_duckdb_path  # noqa: E402
 from backend.insights import (  # noqa: E402
     LEVER_SUGGESTIONS,
     MASLOW_LEVEL_META,
@@ -460,6 +462,46 @@ def get_open_alerts(include_coverage_gaps: bool = True) -> Dict[str, Any]:
     }
 
 
+def run_readonly_sql(sql: str, limit: int = 50) -> Dict[str, Any]:
+    """Execute a validated read-only SELECT/WITH SQL query against FundTrack's DuckDB/SQLite store."""
+    sorter_dir = get_sorter_dir()
+    privacy_mode = get_privacy_mode()
+    db_path = get_duckdb_path(sorter_dir)
+    analytics_data = _load_analytics_data()
+    try:
+        res = execute_readonly_sql(
+            db_path,
+            sql,
+            privacy_mode=privacy_mode,
+            limit=limit,
+            analytics_fallback=analytics_data,
+        )
+        record_audit_event(
+            sorter_dir,
+            tool="run_readonly_sql",
+            privacy_mode=privacy_mode,
+            transport="mcp",
+            status="ok",
+            row_count=res.get("rowCount", 0),
+            summary=f"relations={','.join(res.get('referencedRelations') or [])}",
+        )
+        return {
+            "dataNotice": UNTRUSTED_DATA_NOTICE,
+            **res,
+        }
+    except Exception as exc:
+        record_audit_event(
+            sorter_dir,
+            tool="run_readonly_sql",
+            privacy_mode=privacy_mode,
+            transport="mcp",
+            status="blocked",
+            row_count=0,
+            summary=str(exc)[:180],
+        )
+        raise
+
+
 def create_mcp_server(host: Optional[str] = None, port: Optional[int] = None) -> Any:
     """Create and register the FastMCP server instance when `mcp` is installed."""
     try:
@@ -494,6 +536,7 @@ def create_mcp_server(host: Optional[str] = None, port: Optional[int] = None) ->
         (get_tax_and_deductible_summary, None),
         (simulate_cashflow_stress_test, None),
         (get_open_alerts, None),
+        (run_readonly_sql, None),
     ]
     for fn, ui_uri in read_tools:
         if ui_uri and tool_accepts_meta:

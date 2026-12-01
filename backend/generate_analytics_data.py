@@ -446,6 +446,17 @@ def generate_analytics_data(
         f"[Analytics] Generated {tx_count} txs across {months_count} months "
         f"({len(categories_summary)} categories, {len(accounts)} accounts) -> {output_path}"
     )
+
+    try:
+        try:
+            from backend.duckdb_engine import get_duckdb_path, sync_analytics_to_duckdb
+        except ImportError:
+            from duckdb_engine import get_duckdb_path, sync_analytics_to_duckdb
+        db_path = get_duckdb_path(sorter_dir)
+        sync_analytics_to_duckdb(analytics_data, db_path)
+    except Exception as exc:  # noqa: BLE001
+        print(f"[Analytics][WARN] Dual-write to analytical store skipped: {exc}")
+
     return analytics_data
 
 
