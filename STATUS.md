@@ -1,6 +1,6 @@
 # STATUS.md — FundTrack Current Source of Truth
 
-**Last Updated**: `2026-11-29`
+**Last Updated**: `2026-11-30`
 
 ---
 
@@ -16,7 +16,7 @@
 
 ## Git & Deployment Pipeline
 
-- **Current Git State**: Published public GitHub repo [`nowhereland243/fundtrack`](https://github.com/nowhereland243/fundtrack) (`v1.1.0`, branch `main`), GitHub Actions `FundTrack CI`, `CodeQL SAST`, and `OpenSSF Scorecard` enabled and verified. `v1.2` Step ① (`backend/insights.py` + `FundTrack_Snapshot.md` + `get_open_alerts`) implemented in working tree.
+- **Current Git State**: Published public GitHub repo [`nowhereland243/fundtrack`](https://github.com/nowhereland243/fundtrack) (branch `main`), `v1.2.0` release (Phases 9–12 shipped: AI Inbox/Alerts, DuckDB/CLI/13 MCP tools, Tauri 2 Desktop shell preview, Plugin SDK & PWA). GitHub Actions `FundTrack CI`, `CodeQL SAST`, `OpenSSF Scorecard`, `Pages`, and `Desktop Release` configured.
 - **Current Deploy Method**: Manual `rsync` over Tailscale SSH (interim only — migrating to GitHub Actions CI/CD with `demo-public` & `personal-live` deployment audit logs in Phase 4/5).
 
 ---
@@ -33,6 +33,7 @@
 | **AI MCP Server** | `mcp_server/` | `fundtrack-mcp` (11 deterministic tools, built-in OAuth 2.1 + PKCE + DCR, 4 MCP Prompts, 2 MCP Apps UI cards, `privacy_first` & `forensic` modes) | **OSS Ready (`v1.1`)** — unit tests passing |
 | **Free Cloud & Docker/CI** | `cloud/`, `docker-compose.yml`, `frontend/Dockerfile`, `backend/Dockerfile`, `frontend/nginx.conf`, `.env.example`, `.github/workflows/`, `docs/` | Cloudflare Pages Functions + Vercel/Turso + Docker/nginx + `ci.yml` + `daily-sync.yml` + `README.md` + `DEPLOY_FREE_CLOUD.md` + `LICENSE` + `SECURITY.md` | **OSS Ready** — zero-PII verified, drift resolved |
 | **Security Audit & Gate** | `backend/security.py`, `scripts/audit_pii.py`, `tests/test_security.py`, `cloud/tests/`, `frontend/tests/` | Pre-launch Red-Team Security Audit (OWASP Web/API/LLM) completed; all High/Med findings fixed | **Active & Passing** (`32` Python + `6` Cloud + `15` Frontend tests, `audit_pii: clean`) |
+| **FRIENDLY Redesign Sandbox** | `sandbox-friendly/` | Isolated Vite + React + Tailwind web redesign experiment (port `5199`, gitignored, zero shared imports) | **Isolated Sandbox — DO NOT TOUCH** from other sessions |
 
 ---
 
@@ -42,3 +43,4 @@
 2. **Remote Server Rule Diff (`Phase 1`)**: Server-side personal rule diff (`Philanthropy`, `Amex Blue Cash 3000`) sync pending Tailscale SSH reachability (`100.127.65.105`).
 3. **Phase 6 & Free Cloud Verification**: **Completed & Verified** (`6.1`–`6.5` checked off in `PLAN.md`, 4 README showcase screenshots + 11 blurred cloud deploy screenshots in `docs/images/`, `CHANGELOG.md` promoted to `v1.0.0`). Ready for Private-First GitHub push to `nowhereland243/fundtrack` upon Nolan's approval.
 4. **Legacy Private/Demo Sources**: `spade_personal_src/` and `spade_demo_src/` remain untouched as live production/demo fallbacks until GitHub Actions deploy takes over.
+5. **FRIENDLY Redesign Sandbox (`sandbox-friendly/`)**: Isolated, gitignored web redesign experiment owned by the `FundTrack FRIENDLY Version` session (port `5199`). Completely decoupled from `frontend/`, `backend/`, and OSS CI/Pages — other sessions must not modify or merge it.

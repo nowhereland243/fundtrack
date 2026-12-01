@@ -37,6 +37,7 @@ MCP_TOOL_NAMES = {
     "get_tax_and_deductible_summary",
     "simulate_cashflow_stress_test",
     "get_open_alerts",
+    "run_readonly_sql",
 }
 
 

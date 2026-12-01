@@ -7,7 +7,7 @@ description: Auto-generated reference of every deterministic FundTrack MCP tool.
 
 > **Auto-generated** from [`mcp_server/server.py`](https://github.com/nowhereland243/fundtrack/blob/main/mcp_server/server.py) by `scripts/generate_docs.py`. Do not edit manually.
 
-FundTrack exposes **12 deterministic MCP tools** to Claude Desktop, Claude Web, and ChatGPT Developer Mode.
+FundTrack exposes **13 deterministic MCP tools** to Claude Desktop, Claude Web, and ChatGPT Developer Mode.
 
 ## Overview
 
@@ -23,6 +23,7 @@ FundTrack exposes **12 deterministic MCP tools** to Claude Desktop, Claude Web, 
 | [`get_subscriptions_and_leaks`](#get-subscriptions-and-leaks) | Read-Only | Return recurring subscriptions matrix, monthly total, and top discretionary savings levers. |
 | [`get_tax_and_deductible_summary`](#get-tax-and-deductible-summary) | Read-Only | Summarize potentially tax-deductible categories (`Philanthropy`, `Medical`, `AI + Tech`, `Professional Services`). |
 | [`reclassify_transaction`](#reclassify-transaction) | Write (opt-in) | Reclassify a transaction or payee via `backend.api_server._update_overrides_and_rebuild`. |
+| [`run_readonly_sql`](#run-readonly-sql) | Read-Only | Execute a validated read-only SELECT/WITH SQL query against FundTrack's DuckDB/SQLite store. |
 | [`search_transactions`](#search-transactions) | Read-Only | Search transactions with privacy-mode enforcement (`privacy_first` vs `forensic`). |
 | [`simulate_cashflow_stress_test`](#simulate-cashflow-stress-test) | Read-Only | Run a deterministic cashflow stress test, runway calculation, and 1Y/5Y/10Y compound projection. |
 
@@ -130,6 +131,15 @@ Args:
 | `tx_id` | `Optional[str]` | `None` |
 | `payee` | `Optional[str]` | `None` |
 | `persist_rule` | `bool` | `False` |
+
+### `run_readonly_sql`
+
+Execute a validated read-only SELECT/WITH SQL query against FundTrack's DuckDB/SQLite store.
+
+| Parameter | Type | Default |
+| :--- | :--- | :--- |
+| `sql` | `str` | `required` |
+| `limit` | `int` | `50` |
 
 ### `search_transactions`
 

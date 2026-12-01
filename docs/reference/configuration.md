@@ -24,6 +24,8 @@ Copy `.env.example` to `.env` before running Docker Compose or the self-hosted A
 | `FUNDTRACK_MCP_TOKEN` | _empty_ | Configuration variable. |
 | `FUNDTRACK_MCP_PASSPHRASE` | _empty_ | Optional OAuth 2.1 + PKCE passphrase & public HTTPS URL for Claude.ai Web / ChatGPT Developer Mode |
 | `FUNDTRACK_MCP_PUBLIC_URL` | _empty_ | Configuration variable. |
+| `FUNDTRACK_DUCKDB_PATH` | _empty_ | Optional DuckDB analytical store & agent audit log paths (defaults inside FUNDTRACK_SORTER_DIR) |
+| `FUNDTRACK_AUDIT_LOG` | _empty_ | Configuration variable. |
 
 ::: warning Client Build Safety
 Never set `VITE_API_TOKEN` at build time for public or cloud static hosts—Vite bakes `VITE_*` variables into client-side JavaScript. Enter your API token at runtime in **My Numbers -> API access token** instead.

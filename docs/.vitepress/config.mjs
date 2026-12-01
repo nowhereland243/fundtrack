@@ -46,6 +46,9 @@ export default defineConfig({
         text: 'AI & Security',
         items: [
           { text: 'AI & MCP Server', link: '/ai-mcp' },
+          { text: 'DuckDB Engine & CLI', link: '/duckdb-cli' },
+          { text: 'Desktop App (Tauri 2)', link: '/desktop-app' },
+          { text: 'Modules & Plugin SDK', link: '/plugins' },
           { text: 'Security & Privacy', link: '/security' },
         ],
       },

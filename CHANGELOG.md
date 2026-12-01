@@ -7,9 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-11-30
+
 ### Added
 - **Lunch Flow Global Bank Sync Adapter (`ingestion/lunchflow_sync.py`, `ingestion/sync_pipeline.py`, `frontend/`)**: Added full Lunch Flow REST API (`x-api-key`) ingestion support covering 25,000+ institutions across 40+ countries (`normalize_lunchflow_tx`, `/accounts/{id}/transactions` with `/transactions` fallback, `dry-run` + deduplication), wired into `config.example.json`, `sync_pipeline.py --adapter lunchflow`, `LandingPage.jsx`, and `tests/test_lunchflow_sync.py`.
 - **Phase 9.1 — Shared Deterministic Core & Truth Snapshot (`backend/insights.py`, `mcp_server/server.py`, `tests/test_v12_insights.py`)**: Extracted deterministic financial math into `backend/insights.py`, added `compute_coverage_gaps`, `detect_open_alerts`, `render_truth_snapshot_markdown` (`FundTrack_Snapshot.md`), and `mcp_server.get_open_alerts`.
+- **Phase 9.2 / 9.3 — Zero-API-Key AI Inbox, Math Referee & Alert Inbox (`backend/patch_protocol.py`, `backend/api_server.py`, `frontend/`)**: Added `fundtrack-patch` + `fundtrack-claims` fenced-block parser and deterministic math referee, `GET /api/alerts`, `POST /api/patch`, `POST /api/verify-claims`, `AiInboxModal.jsx`, `AlertInboxCard.jsx` ("Watch next bill" + coverage gap banner), and opt-in IndexedDB CSV persistence (`csvStorage.js`).
+- **Phase 10 — DuckDB Analytical Engine, Safe AI SQL & Unified CLI (`backend/duckdb_engine.py`, `backend/audit_log.py`, `cli/fundtrack_cli.py`, `mcp_server/server.py`)**: Added dual-write `fundtrack.duckdb` (with stdlib `sqlite3` fallback), privacy-enforced views (`v_transactions_redacted`, `v_monthly_category_summary`), `run_readonly_sql` MCP tool, append-only `agent_audit.jsonl`, `pyproject.toml`, and `fundtrack` CLI (`status`, `build`, `sync`, `query`, `snapshot`, `alerts`, `audit`, `mcp`, `onboard`).
+- **Phase 11 — Tauri 2 Desktop Shell & Internal Module Registry (`desktop/`, `frontend/src/data/desktopBridge.js`, `frontend/src/modules/registry.js`)**: Added cross-platform Tauri 2 desktop wrapper (`desktop-release.yml`) and toggleable internal Story modules.
+- **Phase 12 — Open Plugin SDK, Built-In Plugins & PWA Shell (`sdk/plugin-sdk/`, `frontend/src/plugins/`, `PluginsModal.jsx`, `manifest.webmanifest`)**: Added read-only sandboxed `@fundtrack/plugin-sdk`, built-in `travel-footprint` and `tax-deductible-tracker` plugins, `PluginsModal.jsx`, and PWA web manifest.
 
 ### Changed
 - **Phase 6 Spec Alignment & Editorial Visual Polish (`frontend/`)**:

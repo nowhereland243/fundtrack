@@ -48,6 +48,7 @@ In all code destined for the public Open-Source repo (`frontend/`, `backend/`, `
 | `/opt/personal/actual/scripts/` & `sorter/` (Remote) | **Active Production Backend** | `build_spending_data.py`, `generate_analytics_data.py`, `api_server.py` (port `8001`). Local `build_spending_data.py` is stale (Oct 6) — see `STATUS.md`. |
 | `bank_statements/`, `MEMORY.md`, `MASTER_PRD.md` | **Private / PII (NEVER COMMIT)** | Personal raw data & historical logs. |
 | `tremor_demo_src/`, `tremor_src/`, `echarts-lab/`, `evidence/`, `scratch/` | **Legacy / Archive / Dev QA** | Classic V1 demo (`/demo/v2/`), archived labs, and Puppeteer QA scripts. Do not add new features here. |
+| `sandbox-friendly/` | **Isolated Experimental Sandbox (Gitignored — DO NOT TOUCH)** | Owned exclusively by the `FundTrack FRIENDLY Version` session (Vite dev port `5199`, preview `4199`). Completely decoupled from `frontend/`, production, and OSS CI/Pages. Other sessions MUST NOT edit, import from, or merge this directory unless explicitly instructed by the user. |
 
 ---
 

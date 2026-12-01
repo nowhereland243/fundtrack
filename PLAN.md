@@ -99,5 +99,28 @@
 ## Phase 9: AI Inbox, Truth Snapshot & Alert Tracking (`v1.2`)
 **Goal**: Turn FundTrack into the deterministic source of truth behind Claude/ChatGPT (zero-API-key `fundtrack-patch` writeback + `fundtrack-claims` math referee + `FundTrack_Snapshot.md` + in-app alert inbox with "Watch next bill").
 - [x] **9.1 — Shared Deterministic Core (`backend/insights.py`) & `FundTrack_Snapshot.md`**: Extracted all deterministic financial math from `mcp_server/server.py` into `backend/insights.py`, added `compute_coverage_gaps`, `detect_open_alerts` (adjacent-cycle price hikes, 3-day duplicates, unfamiliar high-value charges, coverage lags), `render_truth_snapshot_markdown`, and `mcp_server.get_open_alerts` (`tests/test_v12_insights.py`).
-- [ ] **9.2 — Zero-API-Key AI Inbox (`fundtrack-patch` + `fundtrack-claims` + CSV IndexedDB)**: Build `backend/patch_protocol.py`, `/api/patch`, `AiInboxModal.jsx`, and opt-in IndexedDB persistence for local CSV imports.
-- [ ] **9.3 — In-App Alert Inbox, Watch Next Bill & Coverage Gap UI**: Surface deterministic open alerts, statement coverage gap banners, and "Watch next bill" cancellation tracking in the frontend.
+- [x] **9.2 — Zero-API-Key AI Inbox (`fundtrack-patch` + `fundtrack-claims` + CSV IndexedDB)**: Built `backend/patch_protocol.py`, `/api/patch` + `/api/verify-claims`, `AiInboxModal.jsx`, and opt-in IndexedDB persistence (`csvStorage.js`) for local CSV imports.
+- [x] **9.3 — In-App Alert Inbox, Watch Next Bill & Coverage Gap UI**: Built `alertsEngine.js`, `AlertInboxCard.jsx`, and `/api/alerts` surfacing deterministic open alerts, statement coverage gap banners, and "Watch next bill" renewal tracking.
+
+---
+
+## Phase 10: DuckDB Data Engine, Safe AI SQL & Unified CLI (`v2.0`)
+**Goal**: Add an embedded columnar analytical store (`fundtrack.duckdb` + SQLite fallback), privacy-enforced dynamic SQL for AI agents, append-only audit logging, and a unified `fundtrack` CLI.
+- [x] **10.1 — Dual-Write Analytical Store (`backend/duckdb_engine.py`)**: Dual-write `transactions`, `accounts`, `subscriptions`, `monthly_summary`, and redacted views (`v_transactions_redacted`, `v_monthly_category_summary`) on every `generate_analytics_data.py` build.
+- [x] **10.2 — Safe AI SQL & Audit Log (`mcp_server/server.py`, `backend/audit_log.py`)**: Added `run_readonly_sql` MCP tool enforcing single-statement `SELECT`/`WITH`, `enable_external_access = false`, `privacy_first` view isolation, and `agent_audit.jsonl` logging.
+- [x] **10.3 — Unified `fundtrack` CLI (`cli/fundtrack_cli.py`, `pyproject.toml`)**: Added `status`, `build`, `sync`, `query`, `snapshot`, `alerts`, `audit`, `mcp`, and `onboard` subcommands (`tests/test_v20_duckdb_and_cli.py`).
+
+---
+
+## Phase 11: Native Desktop App (Tauri 2) & Internal Modularization (`v2.1`)
+**Goal**: Wrap the shared React + Vite frontend in a lightweight Tauri 2 desktop shell and decouple internal Story modules.
+- [x] **11.1 — Tauri 2 Desktop Shell (`desktop/`, `.github/workflows/desktop-release.yml`)**: Created `tauri.conf.json`, `Cargo.toml`, Rust IPC bridge (`get_app_info`, `get_data_paths`, `get_local_analytics`, `run_readonly_sql_cli`), `frontend/src/data/desktopBridge.js`, and cross-platform CI build matrix.
+- [x] **11.2 — Internal Module Registry (`frontend/src/modules/registry.js`)**: Separated FundTrack Core from toggleable optional Story modules (`fundtrack_enabled_modules_v1`).
+
+---
+
+## Phase 12: Open Plugin SDK, Official Sample Plugins & PWA Shell (`v3.0`)
+**Goal**: Provide a read-only sandboxed Plugin SDK (`@fundtrack/plugin-sdk`), two built-in opt-in plugins, and an installable PWA web manifest.
+- [x] **12.1 — Open Plugin SDK (`sdk/plugin-sdk/`)**: Created `definePlugin`, `validatePluginManifest`, `createReadOnlyPluginContext`, and JSON Schema manifest validation.
+- [x] **12.2 — Built-In Plugins & Host UI (`frontend/src/plugins/`, `PluginsModal.jsx`, `PluginCardSlot.jsx`)**: Shipped `travel-footprint` (Habits) and `tax-deductible-tracker` (Future) plus `PluginsModal.jsx` and `frontend/tests/pluginSdk.test.mjs`.
+- [x] **12.3 — PWA & Mobile Web Shell**: Added `frontend/public/manifest.webmanifest` and mobile web app meta tags in `frontend/index.html`.
