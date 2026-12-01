@@ -61,6 +61,8 @@ jobs:
 
       - name: Install Tauri CLI & build desktop bundle
         working-directory: desktop
+        env:
+          VITE_DEMO_MODE: "false"
         run: |
           npm install
           npx tauri build --target ${{ matrix.target }}
