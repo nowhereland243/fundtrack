@@ -93,6 +93,7 @@ export function AskAiModal({
   selectedCardNames = [],
   walletCards = [],
   personaIntelligence = null,
+  onOpenAiInbox,
 }) {
   const [bridgeMode, setBridgeMode] = useState('context_pack'); // 'context_pack' | 'mcp_connector'
   const [mcpClient, setMcpClient] = useState('claude_web'); // 'claude_desktop' | 'claude_web' | 'chatgpt_dev'
@@ -650,6 +651,18 @@ export function AskAiModal({
               <span>Open ChatGPT</span>
               <ExternalLink className="w-3.5 h-3.5 text-emerald-400" />
             </a>
+
+            {onOpenAiInbox && (
+              <button
+                type="button"
+                onClick={onOpenAiInbox}
+                className="px-3.5 py-2.5 rounded-xl bg-emerald-950/80 hover:bg-emerald-900/80 border border-lime-400/35 text-xs font-semibold text-lime-300 flex items-center gap-1.5 transition cursor-pointer"
+                title="Paste AI output back into FundTrack to verify numbers and apply patches"
+              >
+                <Sparkles className="w-3.5 h-3.5 text-lime-400" />
+                <span>AI Inbox</span>
+              </button>
+            )}
           </div>
         </div>
       </div>

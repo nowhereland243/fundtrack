@@ -4,6 +4,8 @@
  * via VITE_API_URL and runtime browser-stored API token (with optional VITE_API_TOKEN fallback).
  */
 
+import { isDesktopApp, invokeDesktopCommand } from "./desktopBridge";
+
 const API_BASE = (import.meta.env.VITE_API_URL || "").replace(/\/+$/, "");
 const API_TOKEN_STORAGE_KEY = "fundtrack.apiToken";
 
@@ -61,6 +63,17 @@ export async function fetchAnalyticsData() {
   if (isDemoMode()) {
     const demoData = await loadDemoDataset();
     return { data: demoData, source: "demo" };
+  }
+
+  if (isDesktopApp()) {
+    try {
+      const desktopData = await invokeDesktopCommand("get_local_analytics");
+      if (desktopData && Array.isArray(desktopData.allTransactions)) {
+        return { data: desktopData, source: "desktop", endpoint: "tauri://local" };
+      }
+    } catch (err) {
+      console.warn("Desktop local analytics unavailable; falling back to HTTP API.", err);
+    }
   }
 
   const endpoint = `${API_BASE}/api/analytics-data`;
@@ -151,5 +164,44 @@ export async function reclassifyTransaction({
       ok: false,
       error: err instanceof Error ? err.message : "Network error",
     };
+  }
+}
+
+export async function fetchAlertsApi() {
+  if (isDemoMode()) return null;
+  const endpoint = `${API_BASE}/api/alerts`;
+  try {
+    const res = await fetch(endpoint, {
+      headers: buildHeaders(),
+      credentials: API_BASE ? "same-origin" : "include",
+    });
+    if (!res.ok) return null;
+    const json = await res.json();
+    return json && json.success ? json : null;
+  } catch {
+    return null;
+  }
+}
+
+export async function applyPatchOperationsApi(operations) {
+  if (isDemoMode()) {
+    return { ok: true, mode: "demo", appliedCount: Array.isArray(operations) ? operations.length : 0 };
+  }
+  const endpoint = `${API_BASE}/api/patch`;
+  try {
+    const res = await fetch(endpoint, {
+      method: "POST",
+      headers: buildHeaders({ "Content-Type": "application/json" }),
+      credentials: API_BASE ? "same-origin" : "include",
+      body: JSON.stringify({ operations }),
+    });
+    const text = await res.text();
+    const result = text ? JSON.parse(text) : null;
+    if (!res.ok || (result && result.success === false)) {
+      return { ok: false, error: result?.error || `HTTP ${res.status}` };
+    }
+    return { ok: true, mode: "live", result };
+  } catch (err) {
+    return { ok: false, error: err instanceof Error ? err.message : "Network error" };
   }
 }

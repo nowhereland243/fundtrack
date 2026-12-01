@@ -6,7 +6,10 @@ Serves live spending analytics and handles transaction reclassification override
 Endpoints:
   GET  /api/health
   GET  /api/analytics-data
+  GET  /api/alerts
   POST /api/reclassify
+  POST /api/patch
+  POST /api/verify-claims
 """
 
 import json
@@ -28,6 +31,13 @@ try:
         save_json,
     )
     from backend.generate_analytics_data import generate_analytics_data
+    from backend.insights import compute_coverage_gaps, detect_open_alerts
+    from backend.patch_protocol import (
+        apply_patch_operations,
+        load_alert_state,
+        parse_fenced_blocks,
+        verify_claims,
+    )
     from backend.security import (
         bearer_matches,
         is_allowed_loopback_http_host,
@@ -46,6 +56,13 @@ except ImportError:
         save_json,
     )
     from generate_analytics_data import generate_analytics_data
+    from insights import compute_coverage_gaps, detect_open_alerts
+    from patch_protocol import (
+        apply_patch_operations,
+        load_alert_state,
+        parse_fenced_blocks,
+        verify_claims,
+    )
     from security import (
         bearer_matches,
         is_allowed_loopback_http_host,
@@ -256,12 +273,45 @@ class FundTrackRequestHandler(BaseHTTPRequestHandler):
                 )
             return
 
+        if path == "/api/alerts":
+            ok, status, err_msg = self._check_auth()
+            if not ok:
+                self._send_auth_error(status, err_msg)
+                return
+            if not os.path.exists(analytics_path):
+                self._send_json(
+                    HTTPStatus.NOT_FOUND,
+                    {"success": False, "error": "analytics_data.json not found"},
+                )
+                return
+            try:
+                data = load_json_safe(analytics_path, {})
+                alerts = detect_open_alerts(data, privacy_mode="forensic")
+                coverage = compute_coverage_gaps(data)
+                alert_state = load_alert_state(sorter_dir)
+                self._send_json(
+                    HTTPStatus.OK,
+                    {
+                        "success": True,
+                        "alerts": alerts,
+                        "coverage": coverage,
+                        "alertState": alert_state,
+                    },
+                )
+            except Exception:  # noqa: BLE001
+                traceback.print_exc(file=sys.stderr)
+                self._send_json(
+                    HTTPStatus.INTERNAL_SERVER_ERROR,
+                    {"success": False, "error": "Internal server error"},
+                )
+            return
+
         self._send_json(HTTPStatus.NOT_FOUND, {"success": False, "error": "Not Found"})
 
     def do_POST(self) -> None:
         path = urllib.parse.urlparse(self.path).path.rstrip("/") or "/"
 
-        if path != "/api/reclassify":
+        if path not in {"/api/reclassify", "/api/patch", "/api/verify-claims"}:
             self._send_json(HTTPStatus.NOT_FOUND, {"success": False, "error": "Not Found"})
             return
 
@@ -306,7 +356,30 @@ class FundTrackRequestHandler(BaseHTTPRequestHandler):
             return
 
         try:
-            result = _update_overrides_and_rebuild(payload)
+            if path == "/api/reclassify":
+                result = _update_overrides_and_rebuild(payload)
+            elif path == "/api/patch":
+                data_dir, sorter_dir, rules_file = get_config_paths()
+                ops = payload.get("operations")
+                if ops is None and isinstance(payload.get("text"), str):
+                    parsed_blocks = parse_fenced_blocks(payload["text"])
+                    ops = parsed_blocks["patches"]
+                with REBUILD_LOCK:
+                    result = apply_patch_operations(
+                        ops or [],
+                        sorter_dir,
+                        data_dir=data_dir,
+                        rules_file=rules_file,
+                        allow_writes=True,
+                    )
+            else:
+                _, sorter_dir, _ = get_config_paths()
+                analytics_path = os.path.join(sorter_dir, "analytics_data.json")
+                data = load_json_safe(analytics_path, {})
+                claims = payload.get("claims")
+                if claims is None and isinstance(payload.get("text"), str):
+                    claims = parse_fenced_blocks(payload["text"])["claims"]
+                result = verify_claims(claims or [], data)
             self._send_json(HTTPStatus.OK, {"success": True, **result})
         except ValueError as exc:
             self._send_json(HTTPStatus.BAD_REQUEST, {"success": False, "error": str(exc)})

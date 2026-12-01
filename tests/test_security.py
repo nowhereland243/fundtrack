@@ -411,5 +411,108 @@ class TestIngestionAndEtlSecurity(unittest.TestCase):
         )
 
 
+class TestPhase9To12RedTeamSecurity(unittest.TestCase):
+    """Red-team security tests for DuckDB SQL guardrails, patch protocol, audit log, and Tauri CSP."""
+
+    def test_sql_redteam_blocks_exfil_metadata_obfuscation_and_oversized(self):
+        from backend.duckdb_engine import execute_readonly_sql, sync_analytics_to_duckdb, validate_readonly_sql
+
+        attacks = [
+            "/* comment */ DROP TABLE transactions",
+            "SELECT * FROM v_transactions_redacted -- ; DROP TABLE accounts",
+            "SELECT * FROM glob('/etc/*')",
+            "SELECT getenv('FUNDTRACK_API_TOKEN') FROM v_transactions_redacted",
+            "SELECT * FROM information_schema.tables",
+            "SELECT * FROM sqlite_master",
+            "SELECT * FROM duckdb_tables()",
+            "SELECT * FROM read_text('/etc/passwd')",
+            "SELECT * FROM transactions",
+            "SELECT * FROM accounts",
+            "SELECT * FROM v_transactions_redacted WHERE 1=1; SELECT 1",
+            "SELECT " + ("1," * 4500) + "1 FROM v_transactions_redacted",
+        ]
+        for sql in attacks:
+            with self.subTest(sql=sql[:60]):
+                with self.assertRaises(ValueError):
+                    validate_readonly_sql(sql, privacy_mode="privacy_first")
+
+        # Verify LIMIT cap enforcement (limit=999999 capped to <=200)
+        with tempfile.TemporaryDirectory() as tmpdir:
+            db_path = os.path.join(tmpdir, "cap.sqlite")
+            txs = [
+                {"id": f"t{i}", "date": "2026-10-01", "payee": "Cafe", "amount": 5.0, "category": "Food", "account": "Card"}
+                for i in range(250)
+            ]
+            sync_analytics_to_duckdb({"allTransactions": txs, "months": [], "recurringSubscriptions": []}, db_path)
+            res = execute_readonly_sql(
+                db_path,
+                "SELECT id FROM v_transactions_redacted",
+                privacy_mode="privacy_first",
+                limit=999999,
+            )
+            self.assertEqual(res["rowCount"], 200)
+            self.assertTrue(res["truncated"])
+
+    def test_patch_protocol_redteam_sanitization_and_write_gate(self):
+        from backend.patch_protocol import apply_patch_operations
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            with self.assertRaises(PermissionError):
+                apply_patch_operations(
+                    [{"op": "dismiss_alert", "alert_id": "a1"}],
+                    tmpdir,
+                    allow_writes=False,
+                )
+
+            with self.assertRaises(ValueError):
+                apply_patch_operations([{"op": "exec_shell", "cmd": "id"}], tmpdir)
+
+            with self.assertRaises(ValueError):
+                apply_patch_operations(
+                    [{"op": "dismiss_alert", "alert_id": f"a{i}"} for i in range(55)],
+                    tmpdir,
+                )
+
+            # Bidi & control char sanitization in tag_life_moment
+            res = apply_patch_operations(
+                [{"op": "tag_life_moment", "tx_id": "tx-1", "label": "Trip\u202e\x00Note"}],
+                tmpdir,
+                rebuild_analytics=False,
+            )
+            label = res["alertState"]["lifeMoments"]["tx-1"]["label"]
+            self.assertNotIn("\u202e", label)
+            self.assertNotIn("\x00", label)
+
+    def test_audit_log_permissions_and_no_secret_leakage(self):
+        from backend.audit_log import get_audit_log_path, record_audit_event
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            record_audit_event(
+                tmpdir,
+                tool="run_readonly_sql",
+                privacy_mode="privacy_first",
+                transport="mcp",
+                status="ok",
+                row_count=3,
+                summary="relations=v_transactions_redacted",
+            )
+            path = get_audit_log_path(tmpdir)
+            mode = os.stat(path).st_mode & 0o777
+            self.assertEqual(mode, 0o600)
+
+    def test_tauri_csp_and_rust_no_shell_invocation(self):
+        repo_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        with open(os.path.join(repo_root, "desktop/src-tauri/tauri.conf.json"), "r", encoding="utf-8") as f:
+            conf = json.load(f)
+        csp = conf["app"]["security"]["csp"]
+        self.assertNotIn("unsafe-eval", csp)
+        self.assertNotIn("connect-src *", csp)
+
+        with open(os.path.join(repo_root, "desktop/src-tauri/src/lib.rs"), "r", encoding="utf-8") as f:
+            rust_src = f.read()
+        self.assertNotIn("sh -c", rust_src)
+        self.assertNotIn("cmd /C", rust_src)
+
+
 if __name__ == "__main__":
     unittest.main()

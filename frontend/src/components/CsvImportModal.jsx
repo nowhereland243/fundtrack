@@ -28,6 +28,7 @@ export function CsvImportModal({ isOpen, onClose, onImportComplete }) {
   const [parsedResult, setParsedResult] = useState(null);
   const [errorMsg, setErrorMsg] = useState('');
   const [isReading, setIsReading] = useState(false);
+  const [rememberOnDevice, setRememberOnDevice] = useState(false);
   const fileInputRef = useRef(null);
 
   useModalBackClose(isOpen, onClose);
@@ -124,7 +125,7 @@ export function CsvImportModal({ isOpen, onClose, onImportComplete }) {
 
   const handleApply = () => {
     if (!parsedResult) return;
-    onImportComplete(parsedResult);
+    onImportComplete(parsedResult, { rememberOnDevice });
     setParsedResult(null);
     setErrorMsg('');
     onClose();
@@ -389,9 +390,15 @@ export function CsvImportModal({ isOpen, onClose, onImportComplete }) {
 
         {/* Pinned Footer */}
         <div className="flex-shrink-0 flex flex-wrap items-center justify-between gap-2.5 px-4 py-3 sm:px-6 sm:py-4 border-t border-white/10 bg-black/20">
-          <span className="text-[11px] text-emerald-200/60 font-mono hidden sm:inline">
-            Transfers, card autopays &amp; duplicates are automatically filtered out.
-          </span>
+          <label className="inline-flex items-center gap-2 text-[11px] text-emerald-200/80 font-mono cursor-pointer select-none">
+            <input
+              type="checkbox"
+              checked={rememberOnDevice}
+              onChange={(e) => setRememberOnDevice(e.target.checked)}
+              className="w-3.5 h-3.5 rounded border-white/20 bg-black/40 accent-lime-400 cursor-pointer"
+            />
+            <span>Remember on this device (IndexedDB)</span>
+          </label>
           <div className="flex items-center gap-2 ml-auto">
             <button
               type="button"
