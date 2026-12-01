@@ -30,6 +30,7 @@ import { FUNDTRACK_THEMES } from '../data/themes';
 import {
   HERO_COMMAND_TABS,
   CORE_PILLARS,
+  PLATFORM_HIGHLIGHTS,
   ENRICHMENT_SAMPLES,
   BANK_CONNECTIONS,
   SAFETY_CERTIFICATIONS,
@@ -1312,6 +1313,42 @@ export function LandingPage({
                 </div>
               </div>
             </div>
+          </div>
+        </section>
+
+        {/* 4B. EXTENSIBLE PLATFORM HIGHLIGHTS (AI INBOX, DUCKDB CLI, TAURI 2, PLUGIN SDK) */}
+        <section id="platform" className="space-y-5">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+            <div>
+              <span className="text-[11px] font-mono uppercase tracking-widest text-lime-400">
+                v1.2 Shipped · Ready for v2.0
+              </span>
+              <h2 className="text-xl sm:text-2xl font-bold text-white tracking-tight mt-0.5">
+                Extensible Local-First Platform
+              </h2>
+            </div>
+            <span className="text-[11px] font-mono text-emerald-200/60">
+              100% backward compatible · zero vendor lock-in
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {PLATFORM_HIGHLIGHTS.map((item) => (
+              <div
+                key={item.id}
+                className="p-5 rounded-2xl border border-white/10 bg-[#0D1A10]/90 flex flex-col gap-2.5"
+              >
+                <span className="self-start text-[10px] font-mono uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-lime-400/15 text-lime-300 border border-lime-400/30">
+                  {item.badge}
+                </span>
+                <h3 className="text-sm font-bold text-white">
+                  {isEli5 ? item.titleEli5 : item.titlePro}
+                </h3>
+                <p className="text-xs text-emerald-200/70 leading-relaxed">
+                  {isEli5 ? item.descEli5 : item.descPro}
+                </p>
+              </div>
+            ))}
           </div>
         </section>
 

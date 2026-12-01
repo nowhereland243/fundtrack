@@ -13,9 +13,9 @@ import {
   buildMcpConfigJson,
 } from '../src/data/onboardingConfig.js';
 
-test('HERO_COMMAND_TABS contains all 4 deployment/usage tabs with pro and eli5 captions', () => {
+test('HERO_COMMAND_TABS contains all 5 deployment/usage tabs with pro and eli5 captions', () => {
   const ids = HERO_COMMAND_TABS.map((t) => t.id);
-  assert.deepEqual(ids, ['docker', 'cloud', 'mcp', 'csv']);
+  assert.deepEqual(ids, ['docker', 'cloud', 'mcp', 'cli', 'csv']);
   HERO_COMMAND_TABS.forEach((tab) => {
     assert.ok(tab.command.length > 10);
     assert.ok(tab.label.length > 0);

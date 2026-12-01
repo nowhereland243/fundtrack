@@ -66,7 +66,7 @@ jobs:
           npx tauri build --target ${{ matrix.target }}
 
       - name: Upload desktop installers
-        uses: actions/upload-artifact@ea165f8d65b6e26b5d4496e4d0f83c54b91d0844 # v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: fundtrack-desktop-${{ matrix.os }}
           path: desktop/src-tauri/target/**/release/bundle/**

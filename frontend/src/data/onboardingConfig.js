@@ -53,20 +53,72 @@ export const HERO_COMMAND_TABS = [
   {
     id: 'mcp',
     label: 'Claude & GPT MCP',
-    badge: 'MCP Co-Pilot',
+    badge: '13 Tools · Safe SQL',
     command: 'python3 -m mcp_server.server --transport stdio --privacy-mode privacy_first',
-    caption: 'Complements Claude & ChatGPT Finance with deterministic pre-computed baselines, custom rules, and zero-hallucination math via MCP.',
-    captionEli5: 'Supercharges Claude or ChatGPT with your clean charts, custom categories, and exact math — no AI counting mistakes.',
+    caption: '13 deterministic MCP tools + safe DuckDB SQL over redacted views — zero LLM math hallucination.',
+    captionEli5: 'Supercharges Claude or ChatGPT with 13 exact-math tools and safe SQL — zero AI counting mistakes.',
     docsUrl: MCP_GUIDE_URL,
+  },
+  {
+    id: 'cli',
+    label: 'fundtrack CLI',
+    badge: 'DuckDB · Local',
+    command: 'pip install -e ".[all]" && fundtrack status && fundtrack snapshot',
+    caption: 'Run DuckDB/SQLite queries, print FundTrack_Snapshot.md, inspect open alerts, and audit AI SQL calls.',
+    captionEli5: 'One local command for instant snapshots, bill alerts, and super-fast DuckDB spending queries.',
+    docsUrl: `${GITHUB_REPO_URL}/blob/main/docs/duckdb-cli.md`,
   },
   {
     id: 'csv',
     label: 'Local CSV',
     badge: '~10 sec · Offline',
     command: 'python3 ingestion/onboard.py && python3 ingestion/sync_pipeline.py',
-    caption: 'Ingest Chase, Amex, BoA, or generic CSVs offline — or drop a CSV right in your browser above.',
-    captionEli5: 'Export a CSV from your bank and drop it right here. Zero servers, zero uploads, 100% yours.',
+    caption: 'Ingest Chase, Amex, BoA, or generic CSVs offline — or drop a CSV in-browser with IndexedDB persistence.',
+    captionEli5: 'Export a CSV from your bank and drop it right here (saved locally in IndexedDB). Zero servers, 100% yours.',
     docsUrl: `${GITHUB_REPO_URL}#3-path-bank-onboarding-comparison`,
+  },
+];
+
+export const PLATFORM_HIGHLIGHTS = [
+  {
+    id: 'ai-inbox',
+    badge: 'Zero-API-Key',
+    titlePro: 'AI Inbox & Math Referee',
+    titleEli5: 'AI Paste-Back & Fact Checker',
+    descPro:
+      'Paste fundtrack-patch or fundtrack-claims blocks from Claude or ChatGPT to apply verified category rules, track Watch Next Bill alerts, and audit AI math against your real ledger.',
+    descEli5:
+      'No API key needed. Copy a reply from Claude or ChatGPT, paste it into AI Inbox, and FundTrack double-checks every dollar before saving your updates.',
+  },
+  {
+    id: 'duckdb-cli',
+    badge: 'Embedded Analytics',
+    titlePro: 'DuckDB Engine & Unified CLI',
+    titleEli5: 'Fast Local Database & CLI',
+    descPro:
+      'Every build dual-writes into fundtrack.duckdb (with stdlib sqlite3 fallback), redacted SQL views, append-only agent_audit.jsonl, and the fundtrack CLI.',
+    descEli5:
+      'Your spending builds a fast local DuckDB database automatically, with a clean command-line tool for instant snapshots, alerts, and safe SQL.',
+  },
+  {
+    id: 'desktop-pwa',
+    badge: 'Native + Mobile',
+    titlePro: 'Tauri 2 Desktop & PWA Shell',
+    titleEli5: 'Desktop App & Phone Install',
+    descPro:
+      'Wrap the React UI in a lightweight Tauri 2 native shell (macOS, Windows, Linux) or install the responsive PWA straight from your browser.',
+    descEli5:
+      'Run FundTrack as a real native desktop app on Mac, Windows, or Linux — or add it to your phone home screen as a fast PWA.',
+  },
+  {
+    id: 'plugin-sdk',
+    badge: 'Read-Only Sandbox',
+    titlePro: 'Open Plugin SDK (@fundtrack/plugin-sdk)',
+    titleEli5: 'Safe Read-Only Plugins',
+    descPro:
+      'Extend Habits and Future with manifest-validated plugins (built-in Travel Footprint and Tax-Deductible Tracker) that never mutate your ledger.',
+    descEli5:
+      'Turn on built-in extras like Travel Footprint or Tax-Deductible Tracker — or build your own in a safe read-only sandbox.',
   },
 ];
 

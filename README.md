@@ -7,7 +7,7 @@
 
 **Claude & ChatGPT are brilliant financial advisors. Don't make them your database or your calculator.**
 
-FundTrack is an open-source, local-first personal spending analytics platform built for founders, engineers, and privacy-conscious households. It unifies 1 to 100+ cards across Plaid, SimpleFIN, Enable Banking, Lunch Flow, and offline CSV into a math-verified, zero-PII ledger, pairs a calm 6-chapter dark React UI with BYO-API merchant classification (Gemini / Claude / OpenAI), and plugs directly into **Claude** and **ChatGPT** via `fundtrack-mcp` (11 deterministic tools, built-in OAuth 2.1 + PKCE, and MCP Apps UI cards).
+FundTrack is an open-source, local-first personal spending analytics platform built for founders, engineers, and privacy-conscious households. It unifies 1 to 100+ cards across Plaid, SimpleFIN, Enable Banking, Lunch Flow, and offline CSV into a math-verified, zero-PII ledger, pairs a calm 6-chapter dark React UI (plus Tauri 2 desktop preview, PWA shell, and `@fundtrack/plugin-sdk`) with BYO-API merchant classification (Gemini / Claude / OpenAI), an embedded DuckDB/SQLite store + `fundtrack` CLI, a zero-API-key AI Inbox & Math Referee, and plugs directly into **Claude** and **ChatGPT** via `fundtrack-mcp` (13 deterministic tools, built-in OAuth 2.1 + PKCE, and MCP Apps UI cards).
 
 ![FundTrack Pulse — Forest Emerald](docs/images/hero-pulse-forest.png)
 
@@ -23,7 +23,8 @@ FundTrack is an open-source, local-first personal spending analytics platform bu
 - **6-Page Story Architecture & Modern Design**: Navigate effortlessly across **Pulse**, **Cashflow**, **Habits**, **Bills & Cards**, **Future**, and **Receipts**, with 4 built-in dark themes (**Forest Emerald**, **Starry Night Blue**, **Pure Obsidian**, and **Champagne Noir**), crisp `6px` donut rings, and dynamic virtual wallet cards.
 - **Young-Adult Spending Intelligence (Spending v1)**: Built-in **Month Pace** (flex burn-down), **Spending Rhythm** (1M calendar heatmap / 7-day average bars), **Little Taps (`<$25`)**, **Quiet Price Hikes & Dynamic Overlaps**, **One-Offs vs. Everyday** (`Tag Moment`), **Where Every Paycheck Goes** (4-bucket Sankey + `Hide $` toggle), **Money Pulse (`0–100`)**, **What This Turns Into** (1Y–10Y compound curves), and **30s Monthly Check-In**—with zero guessed external credit scores.
 - **At-a-Glance Spike Attribution**: Instant baseline delta pills (`≥25%` vs. full-horizon monthly average), inline Top-4 merchant driver accordions, and one-click deep-links straight into the filtered `Receipts` ledger with persistent inline reclassification.
-- **AI Finance Ready (Without Leaking Raw PII)**: Query your live finances inside **Claude** or **ChatGPT** via `fundtrack-mcp` (default `privacy_first` aggregated mode or opt-in `forensic` drill-down), or export a compact zero-PII prompt pack in one click.
+- **AI Finance Ready (Without Leaking Raw PII)**: Query your live finances inside **Claude** or **ChatGPT** via `fundtrack-mcp` (13 deterministic tools including `run_readonly_sql`, default `privacy_first` aggregated mode, or opt-in `forensic` drill-down), or use the **Zero-API-Key AI Inbox & Math Referee** (`fundtrack-patch` / `fundtrack-claims` + `FundTrack_Snapshot.md`) with zero API keys required.
+- **DuckDB Engine, `fundtrack` CLI, Tauri 2 Desktop & Plugin SDK**: Dual-writes every build into `fundtrack.duckdb` (with stdlib `sqlite3` fallback) and `agent_audit.jsonl`, ships a unified [`fundtrack` CLI](docs/duckdb-cli.md), a cross-platform [Tauri 2 Desktop preview](docs/desktop-app.md) + installable PWA, and a read-only sandboxed [`@fundtrack/plugin-sdk`](docs/plugins.md).
 
 ---
 
@@ -39,16 +40,18 @@ flowchart LR
         C["Local CSV Drop\n($0 · Offline)"]
     end
 
-    subgraph BE["2. Backend ETL & API (backend/)"]
-        ETL["build_spending_data.py\n+ rules.json & Optional Gemini AI"]
+    subgraph BE["2. Backend ETL, DuckDB & API (backend/)"]
+        ETL["build_spending_data.py\n+ rules.json & Optional BYO-API AI"]
         ANA["generate_analytics_data.py\n(Baseline · Maslow · Subscriptions)"]
-        API["api_server.py\n(/api/analytics-data · /api/reclassify)"]
+        DB["DuckDB / SQLite Store\n(Redacted Views · Audit Log)"]
+        API["api_server.py\n(/api/analytics-data · /patch · /alerts)"]
     end
 
-    subgraph FE["3. Surfaces"]
-        SPA["Unified React SPA (frontend/)\nLive Mode or VITE_DEMO_MODE=true"]
-        EXP["Ask Claude / GPT\n1-Click Redacted Exporter"]
-        MCP["fundtrack-mcp (FastMCP)\nprivacy_first / forensic modes"]
+    subgraph FE["3. Surfaces & Extensibility"]
+        SPA["Unified React SPA / Tauri 2 Desktop / PWA\n(Live, Demo, or IndexedDB CSV)"]
+        CLI["fundtrack CLI\n(status · query · snapshot · alerts)"]
+        SDK["@fundtrack/plugin-sdk\n(Read-Only Sandboxed Plugins)"]
+        MCP["fundtrack-mcp (FastMCP)\n13 Tools · OAuth 2.1 · Safe SQL"]
     end
 
     P --> ETL
@@ -57,8 +60,11 @@ flowchart LR
     L --> ETL
     C --> ETL
     ETL --> ANA --> API
+    ANA --> DB
+    DB --> CLI
+    DB --> MCP
     API --> SPA
-    SPA --> EXP
+    SPA --> SDK
     ANA --> MCP
     API --> MCP
 ```
@@ -140,6 +146,20 @@ Then open `http://localhost:8080` (or the port configured in `.env`).
    cd frontend && npm install && npm run dev
    ```
 
+### Option D: Unified CLI, DuckDB & Desktop / Plugin Docs
+
+```bash
+pip install -e ".[all]"
+fundtrack status
+fundtrack snapshot
+fundtrack alerts
+fundtrack query "SELECT month, category, total_spend FROM v_monthly_category_summary ORDER BY month DESC LIMIT 10"
+```
+
+- **DuckDB & CLI Guide**: [`docs/duckdb-cli.md`](docs/duckdb-cli.md)
+- **Tauri 2 Desktop App (Preview)**: [`docs/desktop-app.md`](docs/desktop-app.md)
+- **Open Plugin SDK (`@fundtrack/plugin-sdk`)**: [`docs/plugins.md`](docs/plugins.md)
+
 ---
 
 ## AI Finance Integration (Claude & ChatGPT)
@@ -159,10 +179,10 @@ Directly inside the FundTrack UI, click **Ask Claude / GPT** to either:
 - **Instant Context Pack**: Copy a zero-PII Markdown/JSON prompt pack (`Cashflow Stress Test`, `Subscription & Leak Audit`, `Annual Tax & Philanthropy Review`, `Monthly Check-In`), or
 - **Live MCP Connector**: Generate ready-to-paste configs for **Claude Desktop (`stdio`)**, **Claude.ai Web (OAuth 2.1)**, and **ChatGPT Developer Mode (OAuth 2.1)**.
 
-### 2. `fundtrack-mcp` (11 Deterministic Tools + OAuth 2.1 + MCP Apps)
+### 2. `fundtrack-mcp` (13 Deterministic Tools + Safe DuckDB SQL + OAuth 2.1)
 Connect **Claude** and **ChatGPT** directly to your live analytics engine via `mcp_server/`:
 
-- **11 Deterministic Tools**: `get_spending_baseline` (with date-range & `exclude_life_moments`), `get_maslow_and_persona`, `get_subscriptions_and_leaks`, `get_category_spikes`, `search_transactions`, `compare_periods`, `get_month_pace_and_rhythm`, `detect_price_hikes_and_overlaps`, `get_tax_and_deductible_summary`, `simulate_cashflow_stress_test`, and write-gated `reclassify_transaction`.
+- **13 Deterministic Tools**: `get_spending_baseline` (with date-range & `exclude_life_moments`), `get_maslow_and_persona`, `get_subscriptions_and_leaks`, `get_category_spikes`, `search_transactions`, `compare_periods`, `get_month_pace_and_rhythm`, `detect_price_hikes_and_overlaps`, `get_tax_and_deductible_summary`, `simulate_cashflow_stress_test`, `get_open_alerts`, `run_readonly_sql` (single-statement `SELECT`/`WITH` over `v_transactions_redacted` / `v_monthly_category_summary` with `agent_audit.jsonl` logging), and write-gated `reclassify_transaction`.
 - **Built-In Single-User OAuth 2.1 + PKCE + DCR**: Set `FUNDTRACK_MCP_PASSPHRASE` for persistent (`0o600` JSON) remote connections from Claude.ai Web & ChatGPT Developer Mode without external identity providers.
 - **MCP Prompts & Privacy Modes**: Includes 4 built-in prompt workflows; `privacy_first` *(Default)* masks accounts, strips notes, and redacts addresses; `forensic` *(Opt-In)* exposes full transaction rows locally. (Experimental MCP Apps UI widgets are opt-in via `FUNDTRACK_MCP_EXPERIMENTAL_UI=true`.)
 
