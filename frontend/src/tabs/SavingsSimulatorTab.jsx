@@ -25,6 +25,7 @@ import { ScopeBadge, IntentionCue } from '../components/ScopeBadge';
 import { AreaChart } from '../components/tremor/AreaChart';
 import { MaslowPyramidTab } from './MaslowPyramidTab';
 import HowTheWorldSeesYouSection from '../components/HowTheWorldSeesYouSection';
+import { PluginCardSlot } from '../components/PluginCardSlot';
 import { ChevronDown, ChevronRight } from 'lucide-react';
 
 export function SavingsSimulatorTab({
@@ -36,6 +37,8 @@ export function SavingsSimulatorTab({
   activeMonth,
   isDemo = false,
   personaIntelligence = null,
+  pluginRuns = [],
+  showLongHorizon = true,
 }) {
   const [showMaslowDetail, setShowMaslowDetail] = useState(false);
   const [showIdentityDetail, setShowIdentityDetail] = useState(false);
@@ -102,7 +105,7 @@ export function SavingsSimulatorTab({
   return (
     <div className="space-y-6">
       {/* Hero: What This Turns Into (Upgraded Wave 3) */}
-      {(() => {
+      {showLongHorizon && (() => {
         const proj = computeCompoundProjection(totalMonthlySavings, {
           annualRate: annualReturnPct / 100,
           hourlyRate: hourlyRate || 75,
@@ -706,6 +709,8 @@ export function SavingsSimulatorTab({
           </table>
         </div>
       </Card>
+
+      <PluginCardSlot pluginRuns={pluginRuns} />
     </div>
   );
 }

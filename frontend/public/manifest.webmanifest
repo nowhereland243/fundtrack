@@ -1,0 +1,10 @@
+{
+  "name": "FundTrack — Personal Financial Intelligence",
+  "short_name": "FundTrack",
+  "description": "Local-first personal financial intelligence, DuckDB analytics, and AI MCP privacy firewall.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0B180E",
+  "theme_color": "#0B180E",
+  "orientation": "any"
+}

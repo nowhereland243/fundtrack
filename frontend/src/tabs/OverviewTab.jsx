@@ -8,6 +8,7 @@ import { DollarSign, Flame, ShieldAlert, Utensils, TrendingUp, Sparkles, AlertCi
 import { ScopeBadge } from '../components/ScopeBadge';
 import { MonthPaceCard } from '../components/MonthPaceCard';
 import { MoneyPulseAndCushionCard } from '../components/MoneyPulseAndCushionCard';
+import { AlertInboxCard } from '../components/AlertInboxCard';
 
 export function OverviewTab({
   data,
@@ -20,6 +21,14 @@ export function OverviewTab({
   spendingRhythm,
   onOpenProfileModal,
   onOpenCheckIn,
+  openAlerts = [],
+  coverageGaps = null,
+  watchedBills = {},
+  onToggleWatchBill,
+  onDismissAlert,
+  onInspectAlert,
+  onOpenAiInbox,
+  showAlertInbox = true,
 }) {
   const summary = data?.summary || {};
   const months = data?.months || [];
@@ -400,6 +409,19 @@ export function OverviewTab({
           </div>
         )}
       </Card>
+
+      {showAlertInbox && (
+        <AlertInboxCard
+          alerts={openAlerts}
+          coverage={coverageGaps}
+          watchedBills={watchedBills}
+          onToggleWatch={onToggleWatchBill}
+          onDismissAlert={onDismissAlert}
+          onInspectAlert={onInspectAlert}
+          onOpenAiInbox={onOpenAiInbox}
+          compact
+        />
+      )}
     </div>
   );
 }

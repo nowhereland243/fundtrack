@@ -1,0 +1,32 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "FundTrack",
+  "version": "2.1.0",
+  "identifier": "com.fundtrack.desktop",
+  "build": {
+    "beforeDevCommand": "cd ../frontend && npm run dev",
+    "devUrl": "http://localhost:5173",
+    "beforeBuildCommand": "cd ../frontend && VITE_DEMO_MODE=false npm run build",
+    "frontendDist": "../../frontend/dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "title": "FundTrack — Personal Financial Intelligence",
+        "width": 1280,
+        "height": 840,
+        "minWidth": 390,
+        "minHeight": 640,
+        "resizable": true,
+        "backgroundColor": "#0B180E"
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://127.0.0.1:* http://localhost:*;"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": "all"
+  }
+}

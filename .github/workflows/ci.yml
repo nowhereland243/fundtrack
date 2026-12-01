@@ -29,7 +29,7 @@ jobs:
           python-version: "3.12"
 
       - name: Syntax check Python modules
-        run: python -m py_compile backend/*.py ingestion/*.py mcp_server/*.py scripts/*.py
+        run: python -m py_compile backend/*.py ingestion/*.py mcp_server/*.py scripts/*.py cli/*.py
 
       - name: Run Python unit & security tests
         run: python -m unittest discover -s tests -v

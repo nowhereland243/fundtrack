@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { RefreshCw, Sparkles, Palette, Check, Wallet, Upload, Terminal, ArrowLeft } from 'lucide-react';
+import { RefreshCw, Sparkles, Palette, Check, Wallet, Upload, Terminal, ArrowLeft, Puzzle } from 'lucide-react';
 import { FUNDTRACK_THEMES } from '../data/themes';
 
 export function Navbar({
@@ -15,6 +15,7 @@ export function Navbar({
   onGoHome,
   onOpenCsvModal,
   onOpenSetupWizard,
+  onOpenPluginsModal,
   showHomeLink = false,
 }) {
   const total = summary?.totalSpend || 0;
@@ -187,6 +188,19 @@ export function Navbar({
               >
                 <Terminal className="w-3.5 h-3.5 text-lime-400 flex-shrink-0" />
                 <span className="hidden xl:inline">Get Started</span>
+              </button>
+            )}
+
+            {/* Modules & Plugins */}
+            {onOpenPluginsModal && (
+              <button
+                type="button"
+                onClick={onOpenPluginsModal}
+                title="Toggle optional Story modules & read-only plugins"
+                className="hidden sm:flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 hover:border-lime-400/40 text-xs font-medium text-emerald-100 hover:text-white whitespace-nowrap transition-all cursor-pointer"
+              >
+                <Puzzle className="w-3.5 h-3.5 text-lime-400 flex-shrink-0" />
+                <span className="hidden xl:inline">Plugins</span>
               </button>
             )}
 

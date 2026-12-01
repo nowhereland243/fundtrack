@@ -1,0 +1,18 @@
+[package]
+name = "fundtrack-desktop"
+version = "2.1.0"
+description = "FundTrack Local-First Personal Financial Intelligence Desktop App"
+authors = ["FundTrack Contributors"]
+edition = "2021"
+
+[lib]
+name = "fundtrack_desktop_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"

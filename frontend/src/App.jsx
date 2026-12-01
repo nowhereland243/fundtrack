@@ -8,9 +8,25 @@ import { MonthlyCheckInModal } from './components/MonthlyCheckInModal';
 import { LandingPage } from './components/LandingPage';
 import { CsvImportModal } from './components/CsvImportModal';
 import { SetupWizardModal } from './components/SetupWizardModal';
+import { AiInboxModal } from './components/AiInboxModal';
+import { PluginsModal } from './components/PluginsModal';
 import { TabList, Tab } from './components/tremor/TabGroup';
 import TopographicBackground from './components/TopographicBackground';
-import { fetchAnalyticsData, reclassifyTransaction, isDemoMode } from './data/api';
+import {
+  fetchAnalyticsData,
+  reclassifyTransaction,
+  applyPatchOperationsApi,
+  isDemoMode,
+} from './data/api';
+import { saveCsvDataset, loadCsvDataset, clearCsvDataset } from './data/csvStorage';
+import { loadEnabledModules, saveEnabledModules } from './modules/registry';
+import { loadPluginPrefs, savePluginPrefs, runPluginsForChapter } from './plugins/pluginHost';
+import {
+  computeOpenAlerts,
+  loadAlertState,
+  saveAlertState,
+  normalizeMerchantKey,
+} from './data/alertsEngine';
 import { recalculateAnalytics } from './data/analyticsEngine';
 import { buildCardCatalogFromTransactions } from './data/cardCatalog';
 import { computePersonaIntelligence } from './data/personaIntelligenceEngine';
@@ -135,6 +151,12 @@ export default function App() {
   const [extraMonthlyPayoff, setExtraMonthlyPayoff] = useState(400);
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
   const [isCheckInOpen, setIsCheckInOpen] = useState(false);
+  const [isAiInboxOpen, setIsAiInboxOpen] = useState(false);
+  const [isPluginsModalOpen, setIsPluginsModalOpen] = useState(false);
+  const [alertState, setAlertState] = useState(() => loadAlertState());
+  const [enabledPlugins, setEnabledPlugins] = useState(() => loadPluginPrefs());
+  const [enabledModules, setEnabledModules] = useState(() => loadEnabledModules());
+  const [pluginOptions, setPluginOptions] = useState({});
 
   // Initialize chapter from URL search params (supports legacy tab names)
   const [activeTab, setActiveTab] = useState(() => {
@@ -268,8 +290,11 @@ export default function App() {
     }
   };
 
-  const handleLocalCsvImport = (parsedAnalyticsData) => {
+  const handleLocalCsvImport = (parsedAnalyticsData, options = {}) => {
     if (!parsedAnalyticsData) return;
+    if (options?.rememberOnDevice) {
+      saveCsvDataset(parsedAnalyticsData);
+    }
     setRawData(parsedAnalyticsData);
     setDataSource('local-csv');
     setLocalCsvMeta(parsedAnalyticsData.importMeta || null);
@@ -282,6 +307,7 @@ export default function App() {
   };
 
   const handleResetToDemo = async () => {
+    clearCsvDataset();
     setCategoryOverrides({});
     setExcludedTxIds(new Set());
     setDateFilter({ mode: 'all' });
@@ -292,8 +318,22 @@ export default function App() {
   };
 
   useEffect(() => {
-    loadData();
+    let cancelled = false;
+    (async () => {
+      const remembered = await loadCsvDataset();
+      if (!cancelled && remembered?.analyticsData) {
+        setRawData(remembered.analyticsData);
+        setDataSource('local-csv');
+        setLocalCsvMeta(remembered.analyticsData.importMeta || null);
+        setIsRefreshing(false);
+        return;
+      }
+      if (!cancelled) {
+        loadData();
+      }
+    })();
     return () => {
+      cancelled = true;
       if (statusTimerRef.current) clearTimeout(statusTimerRef.current);
     };
   }, []);
@@ -617,6 +657,145 @@ export default function App() {
     [effectiveProfile.liquidCash, monthlyEssentialBurn]
   );
 
+  const openAlertsData = useMemo(
+    () =>
+      computeOpenAlerts(
+        {
+          allTransactions: effectiveTransactions,
+          recurringSubscriptions: baselineAnalytics.recurringSubscriptions || rawData?.recurringSubscriptions || [],
+        },
+        alertState
+      ),
+    [effectiveTransactions, baselineAnalytics.recurringSubscriptions, rawData?.recurringSubscriptions, alertState]
+  );
+
+  const handleToggleWatchBill = (merchant, expectedAmount = null) => {
+    const key = normalizeMerchantKey(merchant);
+    if (!key) return;
+    setAlertState((prev) => {
+      const nextWatched = { ...(prev.watchedBills || {}) };
+      if (nextWatched[key]) {
+        delete nextWatched[key];
+      } else {
+        nextWatched[key] = {
+          merchant,
+          expectedAmount: expectedAmount ?? null,
+          action: 'cancel',
+          createdAt: new Date().toISOString(),
+        };
+      }
+      return saveAlertState({ ...prev, watchedBills: nextWatched });
+    });
+  };
+
+  const handleDismissAlert = (alertId) => {
+    if (!alertId) return;
+    setAlertState((prev) => {
+      const dismissed = Array.from(new Set([...(prev.dismissed || []), alertId]));
+      return saveAlertState({ ...prev, dismissed });
+    });
+  };
+
+  const handleInspectAlert = (alert) => {
+    if (alert?.category && alert.category !== 'Coverage') {
+      setNavTargetCategory(alert.category);
+    }
+    handleTabChange('receipts');
+  };
+
+  const handleTogglePlugin = (pluginId) => {
+    setEnabledPlugins((prev) => {
+      const next = { ...prev, [pluginId]: !prev[pluginId] };
+      return savePluginPrefs(next);
+    });
+  };
+
+  const handleToggleModule = (moduleId) => {
+    setEnabledModules((prev) => {
+      const next = { ...prev, [moduleId]: prev[moduleId] === false };
+      return saveEnabledModules(next);
+    });
+  };
+
+  const handleTogglePluginOption = (pluginId, key, value) => {
+    setPluginOptions((prev) => ({
+      ...prev,
+      [pluginId]: {
+        ...(prev[pluginId] || {}),
+        [key]: value,
+      },
+    }));
+  };
+
+  const habitsPluginRuns = useMemo(
+    () =>
+      runPluginsForChapter({
+        chapter: 'habits',
+        enabledPlugins,
+        activeData,
+        fullHorizonTransactions: effectiveTransactions,
+        hideAmounts: effectiveProfile.hideAmounts,
+        pluginOptions,
+      }),
+    [enabledPlugins, activeData, effectiveTransactions, effectiveProfile.hideAmounts, pluginOptions]
+  );
+
+  const futurePluginRuns = useMemo(
+    () =>
+      runPluginsForChapter({
+        chapter: 'future',
+        enabledPlugins,
+        activeData,
+        fullHorizonTransactions: effectiveTransactions,
+        hideAmounts: effectiveProfile.hideAmounts,
+        pluginOptions,
+      }),
+    [enabledPlugins, activeData, effectiveTransactions, effectiveProfile.hideAmounts, pluginOptions]
+  );
+
+  const handleApplyPatchOperations = async (operations) => {
+    if (!Array.isArray(operations) || operations.length === 0) {
+      throw new Error('No patch operations found.');
+    }
+    if (dataSource === 'live') {
+      const apiRes = await applyPatchOperationsApi(operations);
+      if (!apiRes.ok) {
+        throw new Error(apiRes.error || 'Failed to persist patch operations to backend.');
+      }
+    }
+    let appliedCount = 0;
+    for (const op of operations) {
+      const kind = String(op?.op || op?.type || '').toLowerCase();
+      if (kind === 'reclassify' && op.category) {
+        if (op.tx_id || op.txId) {
+          await handleReclassifyTransaction(
+            { id: op.tx_id || op.txId, payee: op.payee || '' },
+            op.category,
+            Boolean(op.apply_to_payee || op.applyToPayee)
+          );
+          appliedCount += 1;
+        }
+      } else if (kind === 'tag_life_moment' && (op.tx_id || op.txId)) {
+        const id = op.tx_id || op.txId;
+        setLifeMomentIds((prev) => {
+          const next = new Set(prev);
+          if (op.enabled === false) next.delete(id);
+          else next.add(id);
+          saveLifeMoments(next);
+          return next;
+        });
+        appliedCount += 1;
+      } else if (kind === 'watch_next_bill' && (op.merchant || op.payee)) {
+        handleToggleWatchBill(op.merchant || op.payee, op.expected_amount ?? op.expectedAmount ?? null);
+        appliedCount += 1;
+      } else if (kind === 'dismiss_alert' && (op.alert_id || op.alertId)) {
+        handleDismissAlert(op.alert_id || op.alertId);
+        appliedCount += 1;
+      }
+    }
+    return { appliedCount };
+  };
+
   const paycheckFlow = useMemo(
     () =>
       computePaycheckFlow(
@@ -714,6 +893,7 @@ export default function App() {
             onLaunchDemo={(tab = 'pulse') => handleEnterApp(tab)}
             onOpenCsvModal={() => setIsCsvModalOpen(true)}
             onOpenSetupWizard={() => setIsSetupWizardOpen(true)}
+            onOpenPluginsModal={() => setIsPluginsModalOpen(true)}
           />
         </div>
       ) : (
@@ -733,6 +913,7 @@ export default function App() {
             onGoHome={handleReturnToLanding}
             onOpenCsvModal={() => setIsCsvModalOpen(true)}
             onOpenSetupWizard={() => setIsSetupWizardOpen(true)}
+            onOpenPluginsModal={() => setIsPluginsModalOpen(true)}
           />
 
         {/* Subtle Global Save Status Toast */}
@@ -925,6 +1106,14 @@ export default function App() {
                 spendingRhythm={spendingRhythm}
                 onOpenProfileModal={() => setIsProfileModalOpen(true)}
                 onOpenCheckIn={() => setIsCheckInOpen(true)}
+                openAlerts={openAlertsData.alerts}
+                coverageGaps={openAlertsData.coverage}
+                watchedBills={alertState.watchedBills}
+                onToggleWatchBill={handleToggleWatchBill}
+                onDismissAlert={handleDismissAlert}
+                onInspectAlert={handleInspectAlert}
+                onOpenAiInbox={() => setIsAiInboxOpen(true)}
+                showAlertInbox={enabledModules['alert-inbox'] !== false}
               />
             )}
 
@@ -948,6 +1137,10 @@ export default function App() {
                 data={activeData}
                 spendingRhythm={spendingRhythm}
                 littleTaps={littleTaps}
+                pluginRuns={habitsPluginRuns}
+                showSpendingRhythm={enabledModules['spending-rhythm'] !== false}
+                pluginOptions={pluginOptions}
+                onTogglePluginOption={handleTogglePluginOption}
               />
             )}
 
@@ -961,6 +1154,15 @@ export default function App() {
                 walletCards={walletCards}
                 onSaveCardEntry={handleSaveCardEntry}
                 onSaveCreditPulse={handleSaveCreditPulse}
+                openAlerts={openAlertsData.alerts}
+                coverageGaps={openAlertsData.coverage}
+                watchedBills={alertState.watchedBills}
+                onToggleWatchBill={handleToggleWatchBill}
+                onDismissAlert={handleDismissAlert}
+                onInspectAlert={handleInspectAlert}
+                onOpenAiInbox={() => setIsAiInboxOpen(true)}
+                showCardPayoff={enabledModules['card-payoff'] !== false}
+                showAlertInbox={enabledModules['alert-inbox'] !== false}
               />
             )}
 
@@ -974,6 +1176,8 @@ export default function App() {
                 activeMonth={dateFilter.mode === 'month' ? dateFilter.month : undefined}
                 isDemo={isDemoDataset}
                 personaIntelligence={personaIntelligence}
+                pluginRuns={futurePluginRuns}
+                showLongHorizon={enabledModules['long-horizon-future'] !== false}
               />
             )}
 
@@ -1038,6 +1242,28 @@ export default function App() {
           selectedCardNames={selectedCardNames}
           walletCards={walletCards}
           personaIntelligence={personaIntelligence}
+          onOpenAiInbox={() => {
+            setIsAskAiOpen(false);
+            setIsAiInboxOpen(true);
+          }}
+        />
+
+        {/* Zero-API-Key AI Inbox & Math Referee Modal */}
+        <AiInboxModal
+          isOpen={isAiInboxOpen}
+          onClose={() => setIsAiInboxOpen(false)}
+          analyticsData={baselineAnalytics}
+          onApplyPatchOperations={handleApplyPatchOperations}
+        />
+
+        {/* Modules & Read-Only Plugins Modal */}
+        <PluginsModal
+          isOpen={isPluginsModalOpen}
+          onClose={() => setIsPluginsModalOpen(false)}
+          enabledPlugins={enabledPlugins}
+          onTogglePlugin={handleTogglePlugin}
+          enabledModules={enabledModules}
+          onToggleModule={handleToggleModule}
         />
 
         {/* Clean English Footer */}

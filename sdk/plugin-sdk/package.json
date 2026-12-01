@@ -1,0 +1,12 @@
+{
+  "name": "@fundtrack/plugin-sdk",
+  "version": "3.0.0",
+  "description": "Read-only sandboxed Plugin SDK for FundTrack analytical modules.",
+  "type": "module",
+  "main": "./index.js",
+  "exports": {
+    ".": "./index.js",
+    "./schema": "./schema/manifest.schema.json"
+  },
+  "license": "MIT"
+}

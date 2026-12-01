@@ -7,6 +7,7 @@ import { BarList } from '../components/tremor/BarList';
 import { SpendingRhythmCard } from '../components/SpendingRhythmCard';
 import { LittleTapsCard } from '../components/LittleTapsCard';
 import { ScopeBadge } from '../components/ScopeBadge';
+import { PluginCardSlot } from '../components/PluginCardSlot';
 import {
   Utensils,
   ShoppingBag,
@@ -18,7 +19,15 @@ import {
   Apple,
 } from 'lucide-react';
 
-export function FoodDeepDiveTab({ data, spendingRhythm, littleTaps }) {
+export function FoodDeepDiveTab({
+  data,
+  spendingRhythm,
+  littleTaps,
+  pluginRuns = [],
+  showSpendingRhythm = true,
+  pluginOptions = {},
+  onTogglePluginOption,
+}) {
   const food = data?.foodBreakdown || {};
   const items = food.items || [];
   const months = data?.months || [];
@@ -109,10 +118,12 @@ export function FoodDeepDiveTab({ data, spendingRhythm, littleTaps }) {
   return (
     <div className="space-y-6">
       {/* Wave 1 Habits Modules: Spending Rhythm + Little Taps */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
-        <SpendingRhythmCard rhythm={spendingRhythm} />
-        <LittleTapsCard littleTaps={littleTaps} />
-      </div>
+      {showSpendingRhythm && (
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
+          <SpendingRhythmCard rhythm={spendingRhythm} />
+          <LittleTapsCard littleTaps={littleTaps} />
+        </div>
+      )}
 
       {/* Header Summary */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -327,6 +338,12 @@ export function FoodDeepDiveTab({ data, spendingRhythm, littleTaps }) {
           />
         </div>
       </Card>
+
+      <PluginCardSlot
+        pluginRuns={pluginRuns}
+        pluginOptions={pluginOptions}
+        onTogglePluginOption={onTogglePluginOption}
+      />
     </div>
   );
 }

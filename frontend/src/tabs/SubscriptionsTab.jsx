@@ -19,6 +19,7 @@ import {
 import { PriceHikesAndOverlapsCard } from '../components/PriceHikesAndOverlapsCard';
 import { CardPayoffCard } from '../components/CardPayoffCard';
 import { ScopeBadge } from '../components/ScopeBadge';
+import { AlertInboxCard } from '../components/AlertInboxCard';
 
 export function SubscriptionsTab({
   data,
@@ -29,6 +30,15 @@ export function SubscriptionsTab({
   walletCards = [],
   onSaveCardEntry,
   onSaveCreditPulse,
+  openAlerts = [],
+  coverageGaps = null,
+  watchedBills = {},
+  onToggleWatchBill,
+  onDismissAlert,
+  onInspectAlert,
+  onOpenAiInbox,
+  showCardPayoff = true,
+  showAlertInbox = true,
 }) {
   const recurring = data?.recurringSubscriptions || [];
   const summary = data?.summary || {};
@@ -168,18 +178,22 @@ export function SubscriptionsTab({
   return (
     <div className="space-y-6">
       {/* Smart Card Payoff & Credit Pulse (Top of Page 4) */}
-      <CardPayoffCard
-        payoffPlan={cardPayoffPlan}
-        extraMonthly={extraMonthly}
-        onChangeExtraMonthly={onChangeExtraMonthly}
-        walletCards={walletCards}
-        onSaveCardEntry={onSaveCardEntry}
-        onSaveCreditPulse={onSaveCreditPulse}
-      />
+      {showCardPayoff && (
+        <CardPayoffCard
+          payoffPlan={cardPayoffPlan}
+          extraMonthly={extraMonthly}
+          onChangeExtraMonthly={onChangeExtraMonthly}
+          walletCards={walletCards}
+          onSaveCardEntry={onSaveCardEntry}
+          onSaveCreditPulse={onSaveCreditPulse}
+        />
+      )}
 
       {/* 2-Column Row: Quiet Price Hikes & Overlaps + Recurring Bills Ledger Summary */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
-        <PriceHikesAndOverlapsCard analysis={priceHikesAndOverlaps} compact={true} />
+        {showCardPayoff && (
+          <PriceHikesAndOverlapsCard analysis={priceHikesAndOverlaps} compact={true} />
+        )}
 
         <Card showContour={false} className="p-4 sm:p-6 flex flex-col justify-between">
           <div>
@@ -645,6 +659,18 @@ export function SubscriptionsTab({
           </div>
         </div>
       </Card>
+
+      {showAlertInbox && (
+        <AlertInboxCard
+          alerts={openAlerts}
+          coverage={coverageGaps}
+          watchedBills={watchedBills}
+          onToggleWatch={onToggleWatchBill}
+          onDismissAlert={onDismissAlert}
+          onInspectAlert={onInspectAlert}
+          onOpenAiInbox={onOpenAiInbox}
+        />
+      )}
     </div>
   );
 }
